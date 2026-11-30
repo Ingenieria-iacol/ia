@@ -34,7 +34,8 @@
   /* imagen: foto de terreno o ícono */
   const FT=window.FOTOS||{},fl=((o.fotos)||[]).filter(x=>FT[x]);
   let im='';
-  if(fl.length)im=`<img src="${esc(FT[fl[0]].d)}" alt="">`;
+  if(o.img&&/^(https?:\/\/|data:image\/)/i.test(o.img))im=`<img src="${esc(o.img)}" referrerpolicy="no-referrer" alt="">`;
+  else if(fl.length)im=`<img src="${esc(FT[fl[0]].d)}" alt="">`;
   else{try{if(window.ELEMICO&&ELEMICO.svgFor)im=ELEMICO.svgFor(o,k);}catch(e){}}
   /* título */
   let nm;try{nm=k=='p'?(window.ELEMICO&&ELEMICO.nombre?ELEMICO.nombre(o,'p'):'Tubería'):((window.TY&&TY[o.type])||o.type);}catch(e){nm=k=='p'?'Tubería':o.type;}
@@ -77,5 +78,18 @@
  cv.addEventListener('pointerleave',hide);
  cv.addEventListener('pointerdown',hide);
 
- window.HCARD160={set:v=>{ON=!!v;try{localStorage.setItem('isoflux_hcard',ON?'1':'0');}catch(e){}if(!ON)hide();},on:()=>ON};
+ /* interruptor en Vista ▾, junto a «Foco» */
+ function injToggle(){
+  if(gid('hcard160chk'))return true;
+  const foc=gid('foc');if(!foc)return false;
+  const host=(foc.closest&&foc.closest('span'))||foc.parentElement;if(!host||!host.parentNode)return false;
+  const sp=document.createElement('span');sp.style.cssText='display:flex;align-items:center;width:100%;margin-top:4px';
+  sp.innerHTML=`<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px" title="Muestra una tarjeta con la imagen y los datos del elemento al pasar el cursor"><input type="checkbox" id="hcard160chk"> Tarjeta al señalar</label>`;
+  host.after(sp);
+  const c=gid('hcard160chk');c.checked=ON;c.onchange=()=>{ON=c.checked;try{localStorage.setItem('isoflux_hcard',ON?'1':'0');}catch(e){}if(!ON)hide();};
+  return true;
+ }
+ let tn=0;const tiv=setInterval(()=>{tn++;try{if(injToggle()||tn>60)clearInterval(tiv);}catch(e){if(tn>60)clearInterval(tiv);}},200);
+
+ window.HCARD160={set:v=>{ON=!!v;try{localStorage.setItem('isoflux_hcard',ON?'1':'0');}catch(e){}const c=gid('hcard160chk');if(c)c.checked=ON;if(!ON)hide();},on:()=>ON};
 })();
