@@ -4005,7 +4005,7 @@ document.querySelectorAll('details.ac').forEach(d=>{let tIn=0,tOut=0;const sm=d.
 #srov .sr:hover,#srov .sr.k{background:rgba(47,134,232,.18)}#srov .sr small{opacity:.65}#srov input{width:100%;padding:9px 11px;border-radius:8px}
 </style>
 <script>/* V26: recarga automática, registro de versiones, buscador, Esc → Seleccionar, longitud editable, plantillas de reducción, tee de reducción */
-window.APP_VER='33.57';window.ISO_VER=[{"v":"33.56","f":"2026-12-01","t":"Ficha de trabajo: expediente del hallazgo (observaciones, evidencias y documentos)","c":["La ficha de trabajo deja de ser solo la tarea: ahora permite documentar el tratamiento del hallazgo y hacerle seguimiento. Se agregó, dentro de cada ficha: «Observaciones de las actividades derivadas» (texto); «Evidencias fotográficas» con varias fotos (se comprimen y guardan en el plano); y «Documentos de ejecución» para adjuntar orden de trabajo, acta de recibo en campo, formato de pruebas, permiso, certificado y cualquier otro, por enlace (URL) o subiendo el archivo, uno o varios por ficha.","Las fotos y documentos quedan guardados dentro de la ficha y se conservan al guardar el plano."]},
+window.APP_VER='33.58';window.ISO_VER=[{"v":"33.56","f":"2026-12-01","t":"Ficha de trabajo: expediente del hallazgo (observaciones, evidencias y documentos)","c":["La ficha de trabajo deja de ser solo la tarea: ahora permite documentar el tratamiento del hallazgo y hacerle seguimiento. Se agregó, dentro de cada ficha: «Observaciones de las actividades derivadas» (texto); «Evidencias fotográficas» con varias fotos (se comprimen y guardan en el plano); y «Documentos de ejecución» para adjuntar orden de trabajo, acta de recibo en campo, formato de pruebas, permiso, certificado y cualquier otro, por enlace (URL) o subiendo el archivo, uno o varios por ficha.","Las fotos y documentos quedan guardados dentro de la ficha y se conservan al guardar el plano."]},
 {"v":"33.55","f":"2026-11-30","t":"El panel de propiedades también muestra la imagen cargada del elemento","c":["La miniatura del panel de propiedades (arriba a la derecha) ahora muestra la imagen cargada del elemento (campo «Enlace de imagen» o foto de terreno), igual que la ficha y la tarjeta al señalar. Si el elemento no tiene imagen, muestra su ícono. Así todo queda coherente."]},
 {"v":"33.54","f":"2026-11-30","t":"Las fichas muestran la imagen cargada del elemento (campo «Enlace de imagen»)","c":["Corrige que la ficha y la tarjeta al señalar no mostraban la imagen: ahora leen primero la imagen cargada en el elemento (campo «Enlace de imagen (URL)», en Identificación → Descripción y enlaces, sea una URL o una imagen pegada); si no hay, usan la foto de terreno, y si tampoco, el ícono del elemento.","Se limpiaron los emojis de la ficha (título y botones) para dejar la imagen y los datos.","Nuevo interruptor «Tarjeta al señalar» en Vista ▾ para activar o desactivar la tarjeta flotante a gusto."]},
 {"v":"33.53","f":"2026-11-30","t":"Tarjeta al señalar: imagen y datos del elemento bajo el cursor","c":["Al pasar el cursor sobre una tubería o componente aparece una tarjeta flotante con su foto de terreno (o su ícono si no tiene foto), su etiqueta, tipo, diámetro y material, y los resultados hidráulicos (presión, caudal, velocidad, caída y verificación) cuando hay cálculo. Funciona aunque las etiquetas estén desactivadas.","Nota: la foto solo aparece si el elemento tiene fotos de terreno cargadas (se agregan por elemento en «Ubicación en terreno»). Si el plano no tiene fotos, se muestra el ícono del elemento."]},
@@ -17329,6 +17329,23 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
  const TIPOS=['Orden de trabajo','Acta de recibo en campo','Formato de pruebas','Permiso de trabajo','Certificado / protocolo','Registro fotográfico','Plano / isométrico','Otro'];
  const SEG=['Abierta','Cerrada','Verificada'];                 /* estado de seguimiento del hallazgo */
  const SEGC={Abierta:'#e0a030',Cerrada:'#2e9e4f',Verificada:'#2f86e8'};
+ /* plantilla editable de acciones (solo en fichas nuevas; el ingeniero la ajusta) */
+ const PLANTILLA=[
+  'Actividades ejecutadas:',
+  '1. Aislamiento y purga del tramo; bloqueo y etiquetado; verificación de ausencia de presión.',
+  '2. Identificación del hallazgo e inspección visual del componente afectado.',
+  '3. Reparación / reemplazo del elemento (indicar repuesto, diámetro y material).',
+  '4. Ajuste de uniones y aplicación de sellante apto para gas donde corresponde.',
+  '',
+  'Verificaciones y pruebas:',
+  '- Prueba de hermeticidad a ___ psi durante ___ min: resultado ___.',
+  '- Detección de fugas con solución jabonosa / detector: sin fugas.',
+  '- Verificación de presión de operación y correcto funcionamiento del equipo.',
+  '',
+  'Resultado y recomendaciones:',
+  '- Hallazgo tratado; red puesta nuevamente en servicio normal.',
+  '- Observaciones adicionales / repuestos o pendientes: ___.'
+ ].join('\n');
  const MAXDOC=6*1024*1024; /* 6 MB por archivo embebido */
 
  /* el plano guarda las fotos de los elementos; incluir también las de las fichas */
@@ -17448,7 +17465,7 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
   if(!build())return;
   try{
    const o=FK.k=='n'?N(FK.id):Pi(FK.id);const f=FK.fid?(o.fichas||[]).find(x=>x.id==FK.fid):null;
-   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:'',fotos:[],docs:[],seg:'Abierta'};}
+   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:PLANTILLA,fotos:[],docs:[],seg:'Abierta'};}
    const seg=gid('exp_seg');if(seg)seg.value=CUR.seg||'Abierta';
    gid('exp_obs').value=CUR.obs||'';
    document.querySelectorAll('#exp161 input,#exp161 select,#exp161 textarea,#exp161 button').forEach(e=>{if(e.id!=='exp_fin'&&e.id!=='exp_dfin')e.disabled=isRO();});

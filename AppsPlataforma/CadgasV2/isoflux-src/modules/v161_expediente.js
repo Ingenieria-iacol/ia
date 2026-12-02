@@ -13,6 +13,23 @@
  const TIPOS=['Orden de trabajo','Acta de recibo en campo','Formato de pruebas','Permiso de trabajo','Certificado / protocolo','Registro fotográfico','Plano / isométrico','Otro'];
  const SEG=['Abierta','Cerrada','Verificada'];                 /* estado de seguimiento del hallazgo */
  const SEGC={Abierta:'#e0a030',Cerrada:'#2e9e4f',Verificada:'#2f86e8'};
+ /* plantilla editable de acciones (solo en fichas nuevas; el ingeniero la ajusta) */
+ const PLANTILLA=[
+  'Actividades ejecutadas:',
+  '1. Aislamiento y purga del tramo; bloqueo y etiquetado; verificación de ausencia de presión.',
+  '2. Identificación del hallazgo e inspección visual del componente afectado.',
+  '3. Reparación / reemplazo del elemento (indicar repuesto, diámetro y material).',
+  '4. Ajuste de uniones y aplicación de sellante apto para gas donde corresponde.',
+  '',
+  'Verificaciones y pruebas:',
+  '- Prueba de hermeticidad a ___ psi durante ___ min: resultado ___.',
+  '- Detección de fugas con solución jabonosa / detector: sin fugas.',
+  '- Verificación de presión de operación y correcto funcionamiento del equipo.',
+  '',
+  'Resultado y recomendaciones:',
+  '- Hallazgo tratado; red puesta nuevamente en servicio normal.',
+  '- Observaciones adicionales / repuestos o pendientes: ___.'
+ ].join('\n');
  const MAXDOC=6*1024*1024; /* 6 MB por archivo embebido */
 
  /* el plano guarda las fotos de los elementos; incluir también las de las fichas */
@@ -132,7 +149,7 @@
   if(!build())return;
   try{
    const o=FK.k=='n'?N(FK.id):Pi(FK.id);const f=FK.fid?(o.fichas||[]).find(x=>x.id==FK.fid):null;
-   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:'',fotos:[],docs:[],seg:'Abierta'};}
+   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:PLANTILLA,fotos:[],docs:[],seg:'Abierta'};}
    const seg=gid('exp_seg');if(seg)seg.value=CUR.seg||'Abierta';
    gid('exp_obs').value=CUR.obs||'';
    document.querySelectorAll('#exp161 input,#exp161 select,#exp161 textarea,#exp161 button').forEach(e=>{if(e.id!=='exp_fin'&&e.id!=='exp_dfin')e.disabled=isRO();});
