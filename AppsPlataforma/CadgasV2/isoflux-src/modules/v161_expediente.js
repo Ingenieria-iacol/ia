@@ -11,6 +11,8 @@
  const gid=id=>document.getElementById(id);
  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const TIPOS=['Orden de trabajo','Acta de recibo en campo','Formato de pruebas','Permiso de trabajo','Certificado / protocolo','Registro fotográfico','Plano / isométrico','Otro'];
+ const SEG=['Abierta','Cerrada','Verificada'];                 /* estado de seguimiento del hallazgo */
+ const SEGC={Abierta:'#e0a030',Cerrada:'#2e9e4f',Verificada:'#2f86e8'};
  const MAXDOC=6*1024*1024; /* 6 MB por archivo embebido */
 
  /* el plano guarda las fotos de los elementos; incluir también las de las fichas */
@@ -51,6 +53,9 @@
   css();
   const el=document.createElement('div');el.id='exp161';
   el.innerHTML=`
+   <div><div class="exp-h">Seguimiento del hallazgo</div>
+     <select id="exp_seg" style="width:auto;min-width:160px">${SEG.map(s=>`<option>${s}</option>`).join('')}</select>
+     <span style="font-size:11px;opacity:.6;margin-left:8px">Abierta: pendiente · Cerrada: tratada · Verificada: comprobada en campo</span></div>
    <div><div class="exp-h">Observaciones de las actividades derivadas</div>
      <textarea id="exp_obs" rows="3" placeholder="Acciones realizadas para tratar el hallazgo, verificaciones, resultados de pruebas…"></textarea></div>
    <div><div class="exp-h">📷 Evidencias fotográficas</div>
@@ -108,6 +113,7 @@
   const r=new FileReader();r.onload=()=>{o.docs.push({nombre:nom,tipo,mime:file.type||'',d:r.result});try{hs();}catch(e){}gid('exp_dnom').value='';renderDocs();};r.onerror=()=>alert('No se pudo leer el archivo.');r.readAsDataURL(file);}
 
  function wire(){
+  const seg=gid('exp_seg');if(seg)seg.addEventListener('change',()=>{const o=target();if(o)o.seg=seg.value;});
   const obs=gid('exp_obs');obs.addEventListener('input',()=>{const o=target();if(o)o.obs=obs.value;});
   obs.addEventListener('keydown',e=>e.stopPropagation());
   const fin=gid('exp_fin'),fdrop=gid('exp_fdrop');
@@ -126,7 +132,8 @@
   if(!build())return;
   try{
    const o=FK.k=='n'?N(FK.id):Pi(FK.id);const f=FK.fid?(o.fichas||[]).find(x=>x.id==FK.fid):null;
-   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:'',fotos:[],docs:[]};}
+   if(f){CUR=f;DRAFT=null;}else{CUR=DRAFT={obs:'',fotos:[],docs:[],seg:'Abierta'};}
+   const seg=gid('exp_seg');if(seg)seg.value=CUR.seg||'Abierta';
    gid('exp_obs').value=CUR.obs||'';
    document.querySelectorAll('#exp161 input,#exp161 select,#exp161 textarea,#exp161 button').forEach(e=>{if(e.id!=='exp_fin'&&e.id!=='exp_dfin')e.disabled=isRO();});
    renderFotos();renderDocs();
@@ -144,10 +151,30 @@
     let o=null,before=0,wasFid=null;try{o=FK.k=='n'?N(FK.id):Pi(FK.id);before=(o&&o.fichas||[]).length;wasFid=FK.fid;}catch(e){}
     if(_ok)_ok.call(this,ev);
     try{if(o&&CUR===DRAFT&&DRAFT){const f=wasFid?(o.fichas||[]).find(x=>x.id==wasFid):((o.fichas||[]).length>before?o.fichas[o.fichas.length-1]:null);
-      if(f){if(DRAFT.obs)f.obs=DRAFT.obs;if(DRAFT.fotos&&DRAFT.fotos.length)f.fotos=DRAFT.fotos;if(DRAFT.docs&&DRAFT.docs.length)f.docs=DRAFT.docs;}}}catch(e){}
+      if(f){if(DRAFT.obs)f.obs=DRAFT.obs;if(DRAFT.fotos&&DRAFT.fotos.length)f.fotos=DRAFT.fotos;if(DRAFT.docs&&DRAFT.docs.length)f.docs=DRAFT.docs;if(DRAFT.seg)f.seg=DRAFT.seg;}}}catch(e){}
    };ok.__exp=1;}
   if(fichaOpen.__exp&&ok&&ok.__exp||n>100)clearInterval(iv);
  },150);
+
+ /* contadores (📷 fotos · 📎 documentos) y distintivo de seguimiento en cada ficha del historial */
+ try{if(typeof fichasHTML==='function'&&!fichasHTML.__exp){
+  const _fh=fichasHTML;
+  window.fichasHTML=fichasHTML=function(k,o){
+   let h=_fh(k,o);
+   try{(o&&o.fichas||[]).forEach(f=>{
+    const FT=window.FOTOS||{};
+    const nf=(f.fotos||[]).filter(id=>FT[id]).length,nd=(f.docs||[]).length,seg=f.seg||'';
+    if(!nf&&!nd&&!seg)return;
+    const badge=seg?`<span style="display:inline-block;padding:0 7px;border-radius:9px;font-size:10px;font-weight:700;color:#fff;background:${SEGC[seg]||'#6c7a8c'}">${seg}</span>`:'';
+    const cnt=(nf?`<span title="Evidencias fotográficas">📷 ${nf}</span>`:'')+(nd?`<span title="Documentos de ejecución" style="margin-left:7px">📎 ${nd}</span>`:'');
+    const extra=`<div style="margin-top:4px;font-size:11px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${badge}<span style="opacity:.8">${cnt}</span></div>`;
+    const key=`fichaOpen('${k}','${o.id}','${f.id}')`,idx=h.indexOf(key);if(idx<0)return;
+    const end=h.indexOf('</div>',idx);if(end<0)return;
+    h=h.slice(0,end)+extra+h.slice(end);
+   });}catch(e){}
+   return h;
+  };fichasHTML.__exp=1;
+ }}catch(e){}
 
  window.EXP161={build,populate};
 })();
