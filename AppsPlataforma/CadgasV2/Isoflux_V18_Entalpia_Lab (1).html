@@ -4005,7 +4005,7 @@ document.querySelectorAll('details.ac').forEach(d=>{let tIn=0,tOut=0;const sm=d.
 #srov .sr:hover,#srov .sr.k{background:rgba(47,134,232,.18)}#srov .sr small{opacity:.65}#srov input{width:100%;padding:9px 11px;border-radius:8px}
 </style>
 <script>/* V26: recarga automática, registro de versiones, buscador, Esc → Seleccionar, longitud editable, plantillas de reducción, tee de reducción */
-window.APP_VER='40';window.ISO_VER=[{"v":"40","f":"2026-12-01","t":"Cronograma y expediente: filtro por fechas, imágenes en el PDF y campo Área","c":["Cronograma de mantenimiento: filtro por rango de fechas (Desde/Hasta) en lista, línea de tiempo y exportación a Excel.","PDF de mantenimiento: la sección Expediente de hallazgos ahora incrusta las imágenes (evidencias de la ficha, documentos-imagen y, como respaldo, la foto de terreno o imagen embebida del elemento).","Ficha de trabajo: nuevo campo Nombre del área, visible también en el expediente del PDF.","Las fichas con seguimiento muestran estado (Abierta/Cerrada/Verificada) y contadores de fotos y documentos en el historial."]},{"v":"33.56","f":"2026-12-01","t":"Ficha de trabajo: expediente del hallazgo (observaciones, evidencias y documentos)","c":["La ficha de trabajo deja de ser solo la tarea: ahora permite documentar el tratamiento del hallazgo y hacerle seguimiento. Se agregó, dentro de cada ficha: «Observaciones de las actividades derivadas» (texto); «Evidencias fotográficas» con varias fotos (se comprimen y guardan en el plano); y «Documentos de ejecución» para adjuntar orden de trabajo, acta de recibo en campo, formato de pruebas, permiso, certificado y cualquier otro, por enlace (URL) o subiendo el archivo, uno o varios por ficha.","Las fotos y documentos quedan guardados dentro de la ficha y se conservan al guardar el plano."]},
+window.APP_VER='41';window.ISO_VER=[{"v":"41","f":"2026-12-01","t":"PDF: incrusta también las imágenes puestas como enlace (URL)","c":["El informe de mantenimiento precarga las imágenes de los elementos que están como enlace (URL) y las incrusta en el expediente; antes solo se incrustaban las imágenes ya embebidas.","Si el host de la imagen no permite su descarga (CORS), esa imagen se omite sin romper el informe."]},{"v":"40","f":"2026-12-01","t":"Cronograma y expediente: filtro por fechas, imágenes en el PDF y campo Área","c":["Cronograma de mantenimiento: filtro por rango de fechas (Desde/Hasta) en lista, línea de tiempo y exportación a Excel.","PDF de mantenimiento: la sección Expediente de hallazgos ahora incrusta las imágenes (evidencias de la ficha, documentos-imagen y, como respaldo, la foto de terreno o imagen embebida del elemento).","Ficha de trabajo: nuevo campo Nombre del área, visible también en el expediente del PDF.","Las fichas con seguimiento muestran estado (Abierta/Cerrada/Verificada) y contadores de fotos y documentos en el historial."]},{"v":"33.56","f":"2026-12-01","t":"Ficha de trabajo: expediente del hallazgo (observaciones, evidencias y documentos)","c":["La ficha de trabajo deja de ser solo la tarea: ahora permite documentar el tratamiento del hallazgo y hacerle seguimiento. Se agregó, dentro de cada ficha: «Observaciones de las actividades derivadas» (texto); «Evidencias fotográficas» con varias fotos (se comprimen y guardan en el plano); y «Documentos de ejecución» para adjuntar orden de trabajo, acta de recibo en campo, formato de pruebas, permiso, certificado y cualquier otro, por enlace (URL) o subiendo el archivo, uno o varios por ficha.","Las fotos y documentos quedan guardados dentro de la ficha y se conservan al guardar el plano."]},
 {"v":"33.55","f":"2026-11-30","t":"El panel de propiedades también muestra la imagen cargada del elemento","c":["La miniatura del panel de propiedades (arriba a la derecha) ahora muestra la imagen cargada del elemento (campo «Enlace de imagen» o foto de terreno), igual que la ficha y la tarjeta al señalar. Si el elemento no tiene imagen, muestra su ícono. Así todo queda coherente."]},
 {"v":"33.54","f":"2026-11-30","t":"Las fichas muestran la imagen cargada del elemento (campo «Enlace de imagen»)","c":["Corrige que la ficha y la tarjeta al señalar no mostraban la imagen: ahora leen primero la imagen cargada en el elemento (campo «Enlace de imagen (URL)», en Identificación → Descripción y enlaces, sea una URL o una imagen pegada); si no hay, usan la foto de terreno, y si tampoco, el ícono del elemento.","Se limpiaron los emojis de la ficha (título y botones) para dejar la imagen y los datos.","Nuevo interruptor «Tarjeta al señalar» en Vista ▾ para activar o desactivar la tarjeta flotante a gusto."]},
 {"v":"33.53","f":"2026-11-30","t":"Tarjeta al señalar: imagen y datos del elemento bajo el cursor","c":["Al pasar el cursor sobre una tubería o componente aparece una tarjeta flotante con su foto de terreno (o su ícono si no tiene foto), su etiqueta, tipo, diámetro y material, y los resultados hidráulicos (presión, caudal, velocidad, caída y verificación) cuando hay cálculo. Funciona aunque las etiquetas estén desactivadas.","Nota: la foto solo aparece si el elemento tiene fotos de terreno cargadas (se agregan por elemento en «Ubicación en terreno»). Si el plano no tiene fotos, se muestra el ícono del elemento."]},
@@ -17532,6 +17532,14 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
 
  const trim=s=>String(s==null?'':s).trim();
  const esData=u=>typeof u==='string'&&/^data:image\//i.test(u);
+ /* imagen del elemento lista para incrustar: data:image directo o enlace ya precargado (v164) */
+ const imgEl=o=>{
+  if(!o)return null;
+  if(esData(o.img))return{d:o.img};
+  const C=window.IMGCACHE;
+  if(typeof o.img==='string'&&C&&C[o.img]&&C[o.img].d)return{d:C[o.img].d,w:C[o.img].w,h:C[o.img].h};
+  return null;
+ };
 
  /* miniaturas en rejilla, con salto de página controlado. imgs=[{d,w,h,cap}] */
  function drawImgs(H,imgs){
@@ -17563,7 +17571,8 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
   if(o&&!elDone.has(o.id)){
    let added=false;
    (o.fotos||[]).forEach(id=>{if(FT[id]&&FT[id].d){out.push({d:FT[id].d,w:FT[id].w,h:FT[id].h,cap:'Foto de terreno · '+(o.tag||o.id)});added=true;}});
-   if(esData(o.img)){out.push({d:o.img,cap:'Imagen del elemento · '+(o.tag||o.id)});added=true;}
+   const ie=imgEl(o);
+   if(ie){out.push({d:ie.d,w:ie.w,h:ie.h,cap:'Imagen del elemento · '+(o.tag||o.id)});added=true;}
    if(added)elDone.add(o.id);
   }
   return out;
@@ -17572,7 +17581,7 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
  function expediente(H){
   if(typeof allFichas!=='function')return;
   const FT=window.FOTOS||{};
-  const elImg=o=>o&&((o.fotos||[]).some(id=>FT[id]&&FT[id].d)||esData(o.img));
+  const elImg=o=>o&&((o.fotos||[]).some(id=>FT[id]&&FT[id].d)||!!imgEl(o));
   const tiene=x=>{const f=x.f;return trim(f.obs)||(f.fotos&&f.fotos.length)||(f.docs&&f.docs.length)||f.seg||elImg(x.o);};
   const ev=allFichas().filter(tiene);
   if(!ev.length)return;
@@ -17651,6 +17660,62 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
  }
 
  window.CRNFECHAS={desde:()=>val('crn_d1'),hasta:()=>val('crn_d2')};
+})();
+
+</script>
+<script>
+/* v164 · Precarga de imágenes por enlace (URL) para el PDF
+   Un PDF no puede descargar imágenes remotas mientras se construye. Este módulo, antes de
+   generar cualquier informe, precarga a data:URL las imágenes de los elementos que están
+   puestas como enlace (o.img http/https), para que el expediente las pueda incrustar.
+   Se guardan en window.IMGCACHE[url] = {d,w,h} (o null si el host no lo permite por CORS).
+   Envuelve buildInforme volviéndola asíncrona (espera la precarga y luego construye el PDF
+   igual que antes). No toca el cálculo. Si una imagen no se puede incrustar (CORS), se omite. */
+(function(){
+ 'use strict';
+ if(typeof window==='undefined')return;
+ if(typeof buildInforme!=='function')return;
+ window.IMGCACHE=window.IMGCACHE||{};
+
+ function urlsNeeded(){
+  const set=new Set();
+  try{[...S.nodes,...S.pipes].forEach(o=>{
+   if(o&&typeof o.img==='string'&&/^https?:\/\//i.test(o.img))set.add(o.img);
+  });}catch(e){}
+  return [...set];
+ }
+
+ function load(url){
+  return new Promise(res=>{
+   if(window.IMGCACHE[url]!==undefined)return res();
+   const im=new Image();let done=false;
+   const fin=v=>{if(done)return;done=true;window.IMGCACHE[url]=v;res();};
+   try{im.crossOrigin='anonymous';}catch(e){}
+   im.onload=()=>{try{
+     let w=im.naturalWidth||800,h=im.naturalHeight||600;const M=1400;
+     if(Math.max(w,h)>M){const s=M/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s);}
+     const c=document.createElement('canvas');c.width=w;c.height=h;
+     c.getContext('2d').drawImage(im,0,0,w,h);
+     fin({d:c.toDataURL('image/jpeg',0.82),w,h});       /* canvas "tainted" (CORS) -> lanza -> null */
+    }catch(e){fin(null);}};
+   im.onerror=()=>fin(null);
+   im.src=url;
+   setTimeout(()=>fin(null),9000);                       /* tope por imagen */
+  });
+ }
+
+ async function preload(){
+  const us=urlsNeeded();if(!us.length)return;
+  try{if(typeof toast==='function'&&us.some(u=>window.IMGCACHE[u]===undefined))toast('Preparando imágenes para el informe…');}catch(e){}
+  try{await Promise.all(us.map(load));}catch(e){}
+ }
+
+ const _bi=buildInforme;
+ window.buildInforme=buildInforme=function(){
+  const args=arguments,self=this;
+  preload().then(()=>{try{_bi.apply(self,args);}catch(e){if(window.console)console.warn('buildInforme',e);}});
+ };
+ window.IMGPRELOAD={preload,urlsNeeded};
 })();
 
 </script>

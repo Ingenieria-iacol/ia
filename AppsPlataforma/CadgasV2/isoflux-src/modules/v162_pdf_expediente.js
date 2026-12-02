@@ -16,6 +16,14 @@
 
  const trim=s=>String(s==null?'':s).trim();
  const esData=u=>typeof u==='string'&&/^data:image\//i.test(u);
+ /* imagen del elemento lista para incrustar: data:image directo o enlace ya precargado (v164) */
+ const imgEl=o=>{
+  if(!o)return null;
+  if(esData(o.img))return{d:o.img};
+  const C=window.IMGCACHE;
+  if(typeof o.img==='string'&&C&&C[o.img]&&C[o.img].d)return{d:C[o.img].d,w:C[o.img].w,h:C[o.img].h};
+  return null;
+ };
 
  /* miniaturas en rejilla, con salto de página controlado. imgs=[{d,w,h,cap}] */
  function drawImgs(H,imgs){
@@ -47,7 +55,8 @@
   if(o&&!elDone.has(o.id)){
    let added=false;
    (o.fotos||[]).forEach(id=>{if(FT[id]&&FT[id].d){out.push({d:FT[id].d,w:FT[id].w,h:FT[id].h,cap:'Foto de terreno · '+(o.tag||o.id)});added=true;}});
-   if(esData(o.img)){out.push({d:o.img,cap:'Imagen del elemento · '+(o.tag||o.id)});added=true;}
+   const ie=imgEl(o);
+   if(ie){out.push({d:ie.d,w:ie.w,h:ie.h,cap:'Imagen del elemento · '+(o.tag||o.id)});added=true;}
    if(added)elDone.add(o.id);
   }
   return out;
@@ -56,7 +65,7 @@
  function expediente(H){
   if(typeof allFichas!=='function')return;
   const FT=window.FOTOS||{};
-  const elImg=o=>o&&((o.fotos||[]).some(id=>FT[id]&&FT[id].d)||esData(o.img));
+  const elImg=o=>o&&((o.fotos||[]).some(id=>FT[id]&&FT[id].d)||!!imgEl(o));
   const tiene=x=>{const f=x.f;return trim(f.obs)||(f.fotos&&f.fotos.length)||(f.docs&&f.docs.length)||f.seg||elImg(x.o);};
   const ev=allFichas().filter(tiene);
   if(!ev.length)return;
