@@ -17831,8 +17831,11 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
    const w=window.open(url()+'?modo=popup','pd_pioneers','width=520,height=660');
    if(!w){alert('El navegador bloqueó la ventana de inicio de sesión de Google. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.');return res(false);}
    const v={tipo:'popup',ref:w,win:null,origin:null};VP=v;estado('Esperando el inicio de sesión de Google en la ventana emergente…');
-   const vig=setInterval(()=>{if(w.closed&&!v.win){clearInterval(vig);estado('Se cerró la ventana sin iniciar sesión.');res(false);}},700);
-   v.hola=async r=>{clearInterval(vig);v.hola=null;
+   const vig=setInterval(()=>{if(w.closed&&!v.win){clearInterval(vig);clearTimeout(ayuda);estado('Se cerró la ventana sin iniciar sesión.');res(false);}},700);
+   /* Limitación de Google: con varias cuentas de Google abiertas en el navegador, la aplicación de Apps Script
+      (ejecutada como el usuario) responde «No se pudo abrir el archivo en este momento». */
+   const ayuda=setTimeout(()=>{if(v.win)return;const e=g('pdst');if(e)e.innerHTML=`<b>¿La ventana dice «No se pudo abrir el archivo en este momento»?</b><br>Pasa cuando hay <b>varias cuentas de Google abiertas</b> en el navegador (limitación de Google). Soluciones:<br>• Abre Isoflux en una <b>ventana de incógnito</b> o en un <b>perfil de Chrome</b> que tenga solo tu cuenta Pioneer's, o<br>• Cierra sesión en las otras cuentas de Google y vuelve a pulsar «Ingresar con Google».`;},14000);
+   v.hola=async r=>{clearInterval(vig);clearTimeout(ayuda);v.hola=null;
     if(!r||r.error){estado('⚠️ '+((r&&r.error)||'No se pudo conectar.'));return res(false);}
     fijar(v,r);estado('Conectado. Probando la conexión directa…');
     /* Si el navegador permite la conexión directa (marco oculto), la ventana emergente se cierra sola. */
