@@ -712,6 +712,74 @@
         .pd-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: .85rem; }
         .pd-links a, .pd-links button { color: #9aa; background: none; border: 0; cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
         .pd-links a:hover, .pd-links button:hover { color: #fff; }
+
+        /* --- Fichas informativas "Alta Ingeniería" (vista previa sin acceso a la herramienta) --- */
+        .card-info { position: relative; }
+        .card-info .lock-badge {
+            position: absolute; top: 8px; right: 8px; z-index: 3;
+            background: rgba(0,0,0,.72); border: 1px solid rgba(255,215,0,.35);
+            color: #ffd700; font-size: .7rem; font-weight: 700; letter-spacing: .3px;
+            padding: 4px 8px; border-radius: 12px; backdrop-filter: blur(4px);
+        }
+        .pi-modal {
+            display: none; position: fixed; inset: 0; z-index: 6000;
+            background: rgba(0,0,0,.85); backdrop-filter: blur(8px);
+            justify-content: center; align-items: flex-start;
+            overflow-y: auto; padding: 40px 16px;
+        }
+        .pi-modal.open { display: flex; animation: piFade .25s ease; }
+        @keyframes piFade { from { opacity: 0; } to { opacity: 1; } }
+        .pi-box {
+            position: relative; width: 100%; max-width: 760px;
+            background: var(--netflix-dark-gray); border-radius: 10px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.8); border: 1px solid #2a2a2a;
+            -webkit-user-select: text; user-select: text;
+        }
+        .pi-banner { height: 230px; background: #202020 center/cover no-repeat; position: relative; }
+        .pi-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--netflix-dark-gray) 0%, transparent 60%); }
+        .pi-close {
+            position: absolute; top: 10px; right: 12px; z-index: 2;
+            width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
+            background: rgba(0,0,0,.65); color: #fff; font-size: 1.6rem; line-height: 1;
+        }
+        .pi-close:hover { background: rgba(0,0,0,.9); }
+        .pi-body { padding: 0 28px 28px; margin-top: -30px; position: relative; z-index: 1; }
+        .pi-body h2 { font-size: 1.9rem; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+        .pi-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .pi-chip { font-size: .75rem; padding: 4px 10px; border-radius: 12px; background: #333; color: #ddd; }
+        .pi-chip.blue { background: rgba(0,113,235,.4); color: #fff; }
+        .pi-chip.gold { background: rgba(255,215,0,.12); color: #ffd700; border: 1px solid rgba(255,215,0,.3); }
+        .pi-desc { color: #ccc; line-height: 1.6; margin-bottom: 18px; }
+        .pi-fx-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+        .pi-fx { list-style: none; display: grid; gap: 8px; margin-bottom: 18px; }
+        .pi-fx li { position: relative; padding-left: 22px; color: #ccc; line-height: 1.5; font-size: .95rem; }
+        .pi-fx li::before { content: ''; position: absolute; left: 4px; top: .6em; width: 7px; height: 7px; border-radius: 50%; background: var(--brand-blue); }
+        .pi-alcance { font-size: .85rem; color: #999; border-left: 3px solid #444; padding-left: 10px; margin-bottom: 22px; line-height: 1.5; }
+        .pi-cta {
+            border: 1px solid rgba(0,113,235,.5); border-radius: 10px; padding: 20px;
+            background: linear-gradient(135deg, rgba(0,113,235,.18), rgba(0,113,235,.04));
+        }
+        .pi-cta h3 { font-size: 1.15rem; margin-bottom: 6px; }
+        .pi-cta p { color: #bbb; font-size: .92rem; line-height: 1.5; margin-bottom: 14px; }
+        .pi-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .pi-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 12px 20px; border-radius: 6px; font-weight: 700; font-size: .95rem;
+            text-decoration: none; cursor: pointer; border: 1px solid transparent; flex: 1 1 200px;
+        }
+        .pi-btn.primary { background: var(--brand-blue); color: #fff; }
+        .pi-btn.primary:hover { background: var(--brand-blue-hover); }
+        .pi-btn.ghost { background: transparent; color: #fff; border-color: #555; }
+        .pi-btn.ghost:hover { border-color: #fff; }
+        .pi-login { margin-top: 12px; font-size: .85rem; color: #999; }
+        .pi-login a { color: #fff; }
+        @media (max-width: 600px) {
+            .pi-modal { padding: 0; }
+            .pi-box { border-radius: 0; min-height: 100%; }
+            .pi-banner { height: 180px; }
+            .pi-body { padding: 0 16px 24px; }
+            .pi-body h2 { font-size: 1.5rem; }
+        }
     </style>
 </head>
 <body>
@@ -813,28 +881,28 @@
         <div class="section-title">Alta Ingenieria</div>
         <div class="card-grid">
             <!-- Corregido: div cambiado a 'a' y URL corregida a IndiceDocentes.html (sin tilde) -->            
-            <a href="../AppsPlataforma/CadgasV2/isoflux-demo-modal.html" class="card">
+            <a href="#" class="card card-info" data-tool="1" role="button" aria-haspopup="dialog">
                 <img id="card-img-5" src="../ImagenesPlataformas/img_modelador_interfazDeInicio.jfif" alt="Semilleros" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=Planes';">
                 <div class="card-overlay">
                     <div class="card-title">Modelador de redes de fluidos a presión</div>
                 </div>
             </a>
 
-            <a href="../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html" class="card">
+            <a href="#" class="card card-info" data-tool="2" role="button" aria-haspopup="dialog">
                 <img src="../ImagenesPlataformas/Icono_selectorreguladoresV02_entalpia.png" alt="ERP & CRM" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=ERP+CRM';">
                 <div class="card-overlay">
                     <div class="card-title">Selector de regulación</div>
                 </div>
             </a>
 
-            <a href="../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html" class="card">
+            <a href="#" class="card card-info" data-tool="vr" role="button" aria-haspopup="dialog">
                 <img src="../ImagenesPlataformas/img_logo_entalpia_vr.png" alt="ERP & CRM" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=ERP+CRM';">
                 <div class="card-overlay">
                     <div class="card-title">Mundo VR</div>
                 </div>
             </a>            
 
-            <a href="../AppsPlataforma/CadgasV2/Vaporizador_V5.html" class="card">
+            <a href="#" class="card card-info" data-tool="4" role="button" aria-haspopup="dialog">
                 <img src="../ImagenesPlataformas/imgcalculadoradevaporizacionglp_v1.png" alt="Simulador de vaporización GLP" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=ERP+CRM';">
                 <div class="card-overlay">
                     <div class="card-title">Simulador de vaporización GLP</div>
@@ -842,7 +910,7 @@
             </a>
 
                         <!-- Diagrama de Voronoi -->
-            <a href="../AppsPlataforma/Voronoi_V1_Entalpia_Lab.html" class="card">
+            <a href="#" class="card card-info" data-tool="5" role="button" aria-haspopup="dialog">
                 <img src="../ImagenesPlataformas/Imagenes_Catalogo_Apps/img_voronoi_banner.png" alt="Diagrama de Voronoi" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=Mis+Apps';">
                 <div class="card-overlay">
                     <div class="card-title">Diagrama de Voronoi</div>
@@ -945,6 +1013,34 @@
         <br>
         <p style="font-size: 0.8rem;">© 2025 Software De Inteligencia Artificial - SofI.A.</p>
     </footer>
+
+    <!-- Ficha informativa de herramientas "Alta Ingeniería": muestra la ficha del catálogo, sin abrir la herramienta -->
+    <div class="pi-modal" id="pi-modal" role="dialog" aria-modal="true" aria-labelledby="pi-title">
+        <div class="pi-box">
+            <div class="pi-banner" id="pi-banner">
+                <button class="pi-close" id="pi-close" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pi-body">
+                <h2 id="pi-title"></h2>
+                <div class="pi-chips" id="pi-chips"></div>
+                <p class="pi-desc" id="pi-desc"></p>
+                <div id="pi-fx-wrap">
+                    <h3 class="pi-fx-title">Qué puedes hacer</h3>
+                    <ul class="pi-fx" id="pi-fx"></ul>
+                </div>
+                <p class="pi-alcance" id="pi-alcance"></p>
+                <div class="pi-cta">
+                    <h3>🔒 Exclusiva para miembros Pioneer's</h3>
+                    <p>Esta herramienta está disponible para los integrantes del Hub de Ingeniería Pioneer's. Crea tu cuenta para usarla en tus proyectos, guardar tu trabajo bajo el SGC y acceder al resto de aplicaciones de Alta Ingeniería.</p>
+                    <div class="pi-actions">
+                        <a class="pi-btn primary" href="../Modales Plataforma/ModalPortalProyectosClaude.html?registro=1">Crear mi cuenta Pioneer's</a>
+                        <a class="pi-btn ghost" href="../Modales Plataforma/modal_precios.html">Ver planes</a>
+                    </div>
+                    <div class="pi-login">¿Ya eres Pioneer's? <a href="../Modales Plataforma/ModalPortalProyectosClaude.html">Ingresa al portal</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal "Cuenta Pioneer's": ingreso con Google antes de entrar a Psynapsis -->
     <div class="pd-modal" id="pd-modal" role="dialog" aria-modal="true" aria-labelledby="pd-titulo">
@@ -1266,6 +1362,106 @@
             document.getElementById('pd-x').addEventListener('click', cerrar);
             modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrar(); });
+        })();
+    </script>
+
+    <script>
+        // --- Fichas informativas de "Alta Ingeniería" ---
+        // Los datos se leen del catálogo (AppsPlataforma/catalogo.html, arreglo HERRAMIENTAS):
+        // al actualizar una ficha en el catálogo, también cambia aquí.
+        // La URL de la herramienta NUNCA se usa: el modal solo informa e invita a crear la cuenta Pioneer's.
+        (function () {
+            const EXTRA = {
+                vr: {
+                    nombre: "Mundo VR",
+                    imagen: "../ImagenesPlataformas/img_logo_entalpia_vr.png",
+                    descripcion: "VR ENTALPIA es el laboratorio virtual del Hub: un mundo 3D inmersivo donde recorres el catálogo de proyectos, videos y gemelos digitales de ingeniería. Funciona con gafas Meta Quest (2, 3, 3S y Pro) y también como vista 3D navegable en computador y celular.",
+                    funciones: [
+                        "Entrar en realidad virtual desde el navegador de Meta Quest, sin instalar aplicaciones.",
+                        "Vista 3D navegable en PC y celular, con visor para gafas de cartón.",
+                        "Pantallas gigantes de video y videos 360° inmersivos dentro del laboratorio.",
+                        "Modelos 3D en pedestal que se agarran y giran, incluido el gemelo digital de una ERM.",
+                        "Visualización de tus planos de Isoflux (\"Mis planos\") dentro del mundo virtual."
+                    ],
+                    alcance: "Requiere un navegador compatible con WebXR para la experiencia en gafas.",
+                    subtitulo: "WebXR · Meta Quest",
+                    valia: "Pro"
+                }
+            };
+            const ESTRELLAS = { Libre: 1, Plus: 2, Pro: 3, Premium: 4 };
+            let catalogo = null;
+
+            function cargarCatalogo() {
+                if (catalogo) return Promise.resolve(catalogo);
+                return fetch('../AppsPlataforma/catalogo.html', { cache: 'no-cache' })
+                    .then(r => r.ok ? r.text() : Promise.reject(r.status))
+                    .then(txt => {
+                        const i = txt.indexOf('const HERRAMIENTAS = [');
+                        const f = txt.indexOf('\n];', i);
+                        if (i < 0 || f < 0) throw new Error('Formato del catálogo no reconocido');
+                        const lista = new Function('return ' + txt.slice(i + 'const HERRAMIENTAS = '.length, f + 2))();
+                        catalogo = {};
+                        lista.forEach(h => { catalogo[String(h.id)] = h; });
+                        return catalogo;
+                    })
+                    .catch(err => { console.log('No se pudo leer el catálogo:', err); catalogo = null; return {}; });
+            }
+
+            const $ = id => document.getElementById(id);
+            const modal = $('pi-modal');
+            if (!modal) return;
+
+            function pintar(h, tarjeta) {
+                const titulo = h.nombre || (tarjeta.querySelector('.card-title') || {}).textContent || 'Herramienta';
+                const img = h.imagen || (tarjeta.querySelector('img') || { getAttribute: () => '' }).getAttribute('src') || '';
+                $('pi-title').textContent = String(titulo).trim();
+                $('pi-banner').style.backgroundImage = img ? `url("${img.replace(/"/g, '%22')}")` : 'none';
+                const chips = $('pi-chips');
+                chips.innerHTML = '';
+                const chip = (t, c) => { if (!t) return; const s = document.createElement('span'); s.className = 'pi-chip ' + (c || ''); s.textContent = t; chips.appendChild(s); };
+                chip('Alta Ingeniería');
+                chip(h.subtitulo, 'blue');
+                if (h.valia) chip('★'.repeat(ESTRELLAS[h.valia] || 1) + ' ' + h.valia, 'gold');
+                $('pi-desc').textContent = h.descripcion || h.resumen || 'Conoce esta herramienta del Hub de Ingeniería Pioneer\'s creando tu cuenta.';
+                const ul = $('pi-fx');
+                ul.innerHTML = '';
+                (h.funciones || []).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+                $('pi-fx-wrap').style.display = (h.funciones && h.funciones.length) ? '' : 'none';
+                $('pi-alcance').textContent = h.alcance || '';
+                $('pi-alcance').style.display = h.alcance ? '' : 'none';
+            }
+
+            let ultimoFoco = null;
+            function abrir(tarjeta) {
+                const id = tarjeta.dataset.tool;
+                ultimoFoco = tarjeta;
+                const mostrar = h => {
+                    pintar(h || {}, tarjeta);
+                    modal.classList.add('open');
+                    modal.scrollTop = 0;
+                    document.body.style.overflow = 'hidden';
+                    $('pi-close').focus();
+                };
+                if (EXTRA[id]) return mostrar(EXTRA[id]);
+                cargarCatalogo().then(c => mostrar(c[id]));
+            }
+            function cerrar() {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                if (ultimoFoco) ultimoFoco.focus();
+            }
+
+            document.querySelectorAll('.card-info').forEach(t => {
+                const badge = document.createElement('span');
+                badge.className = 'lock-badge';
+                badge.textContent = '🔒 Pioneer\'s';
+                t.appendChild(badge);
+                t.addEventListener('click', e => { e.preventDefault(); abrir(t); });
+            });
+            $('pi-close').addEventListener('click', cerrar);
+            modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrar(); });
+            cargarCatalogo(); // precarga para que la ficha abra al instante
         })();
     </script>
 
