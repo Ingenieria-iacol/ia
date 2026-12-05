@@ -168,6 +168,17 @@
             object-fit: cover;
         }
 
+        /* Imagen fija del banner al volver al inicio: aparece suavemente y se acerca muy despacio */
+        #bg-video.hero-still { opacity: 0; transition: opacity 1.2s ease; }
+        #bg-video.hero-still.hero-still-in { opacity: 1; animation: heroDeriva 24s ease-out forwards; }
+        @keyframes heroDeriva {
+            from { transform: translate(-50%, -50%) scale(1); }
+            to   { transform: translate(-50%, -50%) scale(1.07); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #bg-video.hero-still.hero-still-in { animation: none; }
+        }
+
         .hero::after {
             content: '';
             position: absolute;
@@ -647,6 +658,60 @@
                 font-size: 0.85rem; /* Texto más pequeño */
             }
         }
+
+        /* --- Modal "Cuenta Pioneer's" (Google) al entrar a Psynapsis --- */
+        .pd-modal {
+            display: none; position: fixed; inset: 0; z-index: 6000;
+            background: rgba(0,0,0,.82); backdrop-filter: blur(8px);
+            align-items: center; justify-content: center; padding: 16px;
+        }
+        .pd-modal.open { display: flex; animation: pdFade .25s ease; }
+        @keyframes pdFade { from { opacity: 0; } to { opacity: 1; } }
+        .pd-box {
+            width: 100%; max-width: 460px; background: var(--netflix-dark-gray);
+            border: 1px solid #2a3a55; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,.8); -webkit-user-select: text; user-select: text;
+        }
+        .pd-head { position: relative; height: 120px; background: #10213a center/cover no-repeat; }
+        .pd-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--netflix-dark-gray), rgba(0,0,0,.15)); }
+        .pd-x {
+            position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px;
+            border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 1.4rem; cursor: pointer; line-height: 1;
+        }
+        .pd-body { padding: 0 22px 22px; margin-top: -22px; position: relative; z-index: 1; }
+        .pd-body h2 { font-size: 1.45rem; margin-bottom: 4px; }
+        .pd-sub { color: #8fb4e6; font-size: .85rem; margin-bottom: 12px; }
+        .pd-body p { color: #c9c9c9; line-height: 1.55; font-size: .93rem; margin-bottom: 10px; }
+        .pd-nota { color: #8a8a8a !important; font-size: .82rem !important; }
+        .pd-acc { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+        .pd-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 12px 16px; border-radius: 6px; font-weight: 700; font-size: .95rem;
+            cursor: pointer; text-decoration: none; border: 1px solid transparent; font-family: inherit;
+        }
+        .pd-btn.google { background: #fff; color: #1f1f1f; }
+        .pd-btn.google:hover { background: #e9eef6; }
+        .pd-btn.google:disabled { opacity: .6; cursor: wait; }
+        .pd-btn.primary { background: var(--brand-blue); color: #fff; }
+        .pd-btn.primary:hover { background: var(--brand-blue-hover); }
+        .pd-btn.ghost { background: transparent; color: #ddd; border-color: #444; font-weight: 600; }
+        .pd-btn.ghost:hover { border-color: #fff; color: #fff; }
+        .pd-g { width: 18px; height: 18px; flex: none; }
+        .pd-user {
+            display: flex; align-items: center; gap: 12px; background: #10192a;
+            border: 1px solid #23344f; border-radius: 10px; padding: 10px 12px; margin: 6px 0 4px;
+        }
+        .pd-av {
+            width: 40px; height: 40px; border-radius: 50%; background: var(--brand-blue); flex: none;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem;
+        }
+        .pd-user b { display: block; }
+        .pd-user small { color: #9aa; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pd-st { min-height: 18px; margin-top: 10px; font-size: .85rem; color: #9fc4e8; line-height: 1.5; }
+        .pd-st.err { color: #ff9b9b; }
+        .pd-links { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: .85rem; }
+        .pd-links a, .pd-links button { color: #9aa; background: none; border: 0; cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+        .pd-links a:hover, .pd-links button:hover { color: #fff; }
     </style>
 </head>
 <body>
@@ -723,7 +788,7 @@
         <div class="section-title">Herramientas de Colaboración</div>
         <div class="card-grid">
             <!-- Corregido: div cambiado a 'a' y URL corregida a IndiceDocentes.html (sin tilde) -->            
-            <a href="../Modales Plataforma/ModalDeCursosPerfilAcademico_V1.html" class="card">
+            <a href="../Modales Plataforma/ModalDeCursosPerfilAcademico_V1.html" class="card" id="card-psynapsis">
                 <img id="card-img-5" src="../ImagenesPlataformas/img_psinapsis.png" alt="Semilleros" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=Planes';">
                 <div class="card-overlay">
                     <div class="card-title">Psynapsis</div>
@@ -881,6 +946,20 @@
         <p style="font-size: 0.8rem;">© 2025 Software De Inteligencia Artificial - SofI.A.</p>
     </footer>
 
+    <!-- Modal "Cuenta Pioneer's": ingreso con Google antes de entrar a Psynapsis -->
+    <div class="pd-modal" id="pd-modal" role="dialog" aria-modal="true" aria-labelledby="pd-titulo">
+        <div class="pd-box">
+            <div class="pd-head" style="background-image:url('../ImagenesPlataformas/img_psinapsis.png')">
+                <button class="pd-x" id="pd-x" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pd-body">
+                <h2 id="pd-titulo">Psynapsis</h2>
+                <div class="pd-sub">Cuenta Pioneer's · Hub de Ingeniería</div>
+                <div id="pd-cont"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
@@ -900,6 +979,28 @@
             const video = document.getElementById('bg-video');
 
             if (heroSection && video) {
+                // Imagen fija del banner al volver al inicio: cada vez se muestra un momento distinto del video
+                // de SofI.A. (gesto, mirada, destellos), con un acercamiento lento, para dar sensación sutil de actividad.
+                const CUADROS = [0.6, 2.1, 2.6, 4.0, 5.0, 6.0, 6.6, 7.1]; // segundos del video elegidos como imagen
+                const CLAVE_CUADRO = 'sofia_cuadro_banner';
+                function mostrarCuadroSiguiente() {
+                    let i = -1;
+                    try { i = parseInt(localStorage.getItem(CLAVE_CUADRO), 10); } catch (e) {}
+                    i = isNaN(i) ? Math.floor(Math.random() * CUADROS.length) : (i + 1) % CUADROS.length;
+                    try { localStorage.setItem(CLAVE_CUADRO, String(i)); } catch (e) {}
+                    video.pause();
+                    video.classList.remove('hero-still-in');
+                    video.classList.add('hero-still');
+                    const aplicar = () => {
+                        video.addEventListener('seeked', () => {
+                            void video.offsetWidth; // reinicia la animación
+                            video.classList.add('hero-still-in');
+                        }, { once: true });
+                        video.currentTime = Math.min(CUADROS[i], (video.duration || 99) - 0.2);
+                    };
+                    if (video.readyState >= 1) aplicar(); else video.addEventListener('loadedmetadata', aplicar, { once: true });
+                }
+
                 // Reproducir automáticamente SOLO la primera vez que se entra en esta sesión del navegador.
                 // Al volver al inicio desde otra interfaz, el video queda en pausa (clic en el banner para verlo de nuevo).
                 const CLAVE_INTRO = 'sofia_intro_vista';
@@ -910,13 +1011,17 @@
                     try { sessionStorage.setItem(CLAVE_INTRO, '1'); } catch (e) {}
                     video.play().catch(err => console.log("Reproducción automática bloqueada:", err));
                 } else {
-                    video.pause();
-                    video.currentTime = 0.1; // muestra el primer cuadro como imagen fija
+                    mostrarCuadroSiguiente();
                 }
+
+                // Al volver con el botón "Atrás" el navegador puede restaurar la página sin recargarla:
+                // también ahí se cambia la imagen.
+                window.addEventListener('pageshow', (e) => { if (e.persisted && video.paused) mostrarCuadroSiguiente(); });
 
                 heroSection.addEventListener('click', (e) => {
                     if (e.target.closest('.email-form')) return;
                     if (video.paused || video.ended) {
+                        video.classList.remove('hero-still', 'hero-still-in');
                         video.currentTime = 0;
                         video.play().catch(err => console.log("Error al reproducir video:", err));
                     }
@@ -1004,6 +1109,164 @@
             updateCarousel();
             startTimer();
         });
+    </script>
+
+    <script>
+        // --- Psynapsis: ingreso con la cuenta Pioneer's (Google) ---
+        // Usa el mismo servidor de Apps Script «Pioneer's Drive» que Isoflux (se ejecuta con la cuenta de quien ingresa).
+        // La sesión se recuerda con las mismas claves que Isoflux (pd_recordar), así que al abrir Isoflux la cuenta ya queda conectada.
+        (function () {
+            const PD_URL_DEF = 'https://script.google.com/macros/s/AKfycbxqSSgbKcXGn46VwfjAH0I7gVlbM4zOnAxpwPruV3EtmQtlZjUZO77LXjsjE9HHJ4Hj/exec';
+            const ORIGEN_OK = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
+            const tarjeta = document.getElementById('card-psynapsis');
+            const modal = document.getElementById('pd-modal');
+            const cont = document.getElementById('pd-cont');
+            if (!tarjeta || !modal) return;
+            const destino = tarjeta.getAttribute('href');
+            const ls = {
+                get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+                del: k => { try { localStorage.removeItem(k); } catch (e) {} }
+            };
+            const url = () => ls.get('pd_url') || PD_URL_DEF;
+            const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const G_SVG = '<svg class="pd-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+            // Usuario recordado (solo si la sesión Pioneer's sigue marcada como activa, también desde Isoflux)
+            function usuario() {
+                if (ls.get('pd_recordar') !== '1') return null;
+                try { return JSON.parse(ls.get('pd_usuario') || 'null'); } catch (e) { return null; }
+            }
+
+            let ventana = null, vigia = null, ayuda = null, ultimoFoco = null;
+
+            function estado(t, err) {
+                const e = document.getElementById('pd-st');
+                if (!e) return;
+                e.innerHTML = t || '';
+                e.classList.toggle('err', !!err);
+            }
+
+            function pintar() {
+                const u = usuario();
+                if (!u) {
+                    cont.innerHTML = `
+                        <p>Ingresa con tu <b>cuenta Pioneer's</b>, la cuenta de Google del Hub de Ingeniería. Así Psynapsis y las herramientas del Hub trabajan con <b>tu propio Google Drive</b>, donde se guardan tus proyectos y documentos del SGC (carpeta «Pioneer's · SGC»).</p>
+                        <p class="pd-nota">La primera vez Google te pedirá elegir la cuenta y autorizar el acceso. Se abre en una ventana aparte.</p>
+                        <div class="pd-acc">
+                            <button class="pd-btn google" id="pd-go">${G_SVG} Ingresar con Google</button>
+                        </div>
+                        <div class="pd-st" id="pd-st"></div>
+                        <div class="pd-links">
+                            <a href="../Modales Plataforma/ModalPortalProyectosClaude.html?registro=1">¿Aún no eres Pioneer's?</a>
+                            <a href="${esc(destino)}">Continuar sin cuenta</a>
+                        </div>`;
+                    document.getElementById('pd-go').addEventListener('click', ingresar);
+                    return;
+                }
+                const ini = String(u.nombre || u.email || '?').trim().charAt(0).toUpperCase();
+                cont.innerHTML = `
+                    <div class="pd-user">
+                        <div class="pd-av">${esc(ini)}</div>
+                        <div style="min-width:0;flex:1"><b>${esc(u.nombre || 'Integrante Pioneer\'s')}</b><small>${esc(u.email || '')}</small></div>
+                        <span title="Conectado">🟢</span>
+                    </div>
+                    <div class="pd-acc">
+                        <a class="pd-btn primary" href="${esc(destino)}">Entrar a Psynapsis ❯</a>
+                        ${u.carpeta ? `<a class="pd-btn ghost" href="${esc(u.carpeta)}" target="_blank" rel="noopener">📂 Abrir mi carpeta del SGC en Drive</a>` : ''}
+                    </div>
+                    <div class="pd-links">
+                        <button id="pd-cambiar">Usar otra cuenta</button>
+                        <button id="pd-salir">Cerrar sesión</button>
+                    </div>`;
+                document.getElementById('pd-salir').addEventListener('click', () => { salir(); pintar(); });
+                document.getElementById('pd-cambiar').addEventListener('click', () => { salir(); pintar(); ingresar(); });
+            }
+
+            function salir() {
+                ls.del('pd_recordar');
+                ls.del('pd_usuario');
+            }
+
+            function limpiar() {
+                clearInterval(vigia); clearTimeout(ayuda);
+                vigia = ayuda = null;
+            }
+
+            function ingresar() {
+                const b = document.getElementById('pd-go');
+                if (ventana && !ventana.closed) { try { ventana.focus(); } catch (e) {} return; }
+                ventana = window.open(url() + '?modo=popup', 'pd_pioneers', 'width=520,height=660');
+                if (!ventana) {
+                    estado('⚠️ El navegador bloqueó la ventana de Google. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.', true);
+                    return;
+                }
+                if (b) b.disabled = true;
+                estado('Esperando el inicio de sesión en la ventana de Google…');
+                vigia = setInterval(() => {
+                    if (ventana && ventana.closed) {
+                        limpiar(); ventana = null;
+                        const bb = document.getElementById('pd-go'); if (bb) bb.disabled = false;
+                        if (!usuario()) estado('Se cerró la ventana sin iniciar sesión.');
+                    }
+                }, 700);
+                // Limitación de Google: con varias cuentas abiertas en el navegador la ventana puede decir
+                // «No se pudo abrir el archivo en este momento».
+                ayuda = setTimeout(() => {
+                    estado('<b>¿La ventana dice «No se pudo abrir el archivo en este momento»?</b><br>Ocurre cuando hay <b>varias cuentas de Google abiertas</b> en el navegador. Ábrelo en una <b>ventana de incógnito</b> o en un perfil de Chrome con solo tu cuenta Pioneer\'s, o cierra sesión en las otras cuentas y vuelve a intentarlo.');
+                }, 14000);
+            }
+
+            // Respuesta de la página puente de Google (solo se acepta la ventana que abrimos)
+            window.addEventListener('message', ev => {
+                const m = ev.data;
+                if (!m || typeof m !== 'object' || !/^pd-/.test(String(m.t || ''))) return;
+                if (!ORIGEN_OK.test(ev.origin) || !ventana) return;
+                let deVentana = false;
+                try { deVentana = ev.source && ev.source.top === ventana; } catch (e) {}
+                if (!deVentana) return;
+                if (m.t === 'pd-listo') {
+                    try { ev.source.postMessage({ t: 'pd-hola' }, ev.origin); } catch (e) {}
+                    return;
+                }
+                if (m.t === 'pd-hola-r') {
+                    limpiar();
+                    const r = m.r || {};
+                    const bb = document.getElementById('pd-go'); if (bb) bb.disabled = false;
+                    if (r.error || !r.usuario) {
+                        estado('⚠️ ' + esc(r.error || 'No se pudo conectar con la cuenta de Google.'), true);
+                        return;
+                    }
+                    ls.set('pd_recordar', '1');
+                    ls.set('pd_usuario', JSON.stringify({
+                        email: r.usuario.email || '', nombre: r.usuario.nombre || '',
+                        carpeta: (r.carpeta && r.carpeta.url) || ''
+                    }));
+                    try { ev.source.postMessage({ t: 'pd-cerrar' }, ev.origin); } catch (e) {}
+                    try { ventana.close(); } catch (e) {}
+                    ventana = null;
+                    pintar();
+                }
+            });
+
+            function abrir() {
+                ultimoFoco = document.activeElement;
+                pintar();
+                modal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+                document.getElementById('pd-x').focus();
+            }
+            function cerrar() {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+            }
+
+            tarjeta.addEventListener('click', e => { e.preventDefault(); abrir(); });
+            document.getElementById('pd-x').addEventListener('click', cerrar);
+            modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrar(); });
+        })();
     </script>
 
 </body>
