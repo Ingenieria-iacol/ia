@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+ body{margin:0;font-family:Arial,sans-serif;background:#0c111a;color:#e6edf7;display:flex;min-height:100vh;align-items:center;justify-content:center}
+ .bx{max-width:420px;padding:26px 24px;text-align:center}
+ h1{font-size:18px;margin:0 0 6px;color:#ffaa3c}
+ p{font-size:13.5px;line-height:1.55;color:#b9c6d8;margin:8px 0}
+ .ok{color:#7ee2a8}.er{color:#ff9b9b}
+ .sp{width:28px;height:28px;border:3px solid #2f86e8;border-top-color:transparent;border-radius:50%;margin:12px auto;animation:g 1s linear infinite}
+ @keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="bx">
+ <h1>Cuenta Pioneer's · Isoflux</h1>
+ <div class="sp" id="sp"></div>
+ <p id="st">Conectando con tu Google Drive…</p>
+</div>
+<script>
+/* Puente entre Isoflux (página estática) y este proyecto de Apps Script, que se ejecuta con la
+   cuenta de Google de quien inició sesión. Solo atiende mensajes de los sitios autorizados
+   (ORIGENES) y responde únicamente al sitio que se presentó. */
+(function(){
+ const OK = <?!= origenes ?>, MODO = <?!= JSON.stringify(modo) ?>;
+ const st = document.getElementById('st'), sp = document.getElementById('sp');
+ let origen = null, fuente = null, saludado = false;
+ const permitido = o => OK.some(p => o === p || o.indexOf(p + ':') === 0);
+ /* Ventana de Isoflux: en marco oculto es uno de los marcos superiores (Isoflux puede estar a su vez dentro
+    de otra página); en ventana emergente, la que la abrió. El aviso no lleva datos: los datos solo se
+    entregan al sitio autorizado que responda con «pd-hola». */
+ function destinos(){
+  const out = [];
+  try{ if(MODO === 'iframe'){ let w = window; while(w !== w.parent){ w = w.parent; out.push(w); } }
+       else if(window.top.opener) out.push(window.top.opener); }catch(e){}
+  return out;
+ }
+ const isoflux = () => destinos()[0] || null;
+ function avisar(){ if(saludado) return; destinos().forEach(w => { try{ w.postMessage({ t:'pd-listo', modo: MODO }, '*'); }catch(e){} }); }
+ avisar(); const iv = setInterval(() => { if(saludado) return clearInterval(iv); avisar(); }, 800);
+ setTimeout(() => { if(!saludado && MODO !== 'iframe'){ sp.style.display = 'none'; st.innerHTML = '<span class="er">No se encontró la ventana de Isoflux.</span> Ábrela desde Isoflux con el botón «Ingresar con Google».'; } }, 15000);
+ function responder(m){ try{ fuente.postMessage(m, origen); }catch(e){} }
+ function llamar(fn, arg, cb){
+  const r = google.script.run.withSuccessHandler(cb).withFailureHandler(e => cb({ error: String(e && e.message || e) }));
+  arg === undefined ? r[fn]() : r[fn](arg);
+ }
+ window.addEventListener('message', ev => {
+  if(!permitido(ev.origin)) return;
+  const m = ev.data || {};
+  if(m.t === 'pd-hola'){
+   origen = ev.origin; fuente = ev.source; saludado = true;
+   llamar('pdHola', undefined, r => {
+    responder({ t:'pd-hola-r', r });
+    sp.style.display = 'none';
+    if(r && r.error){ st.innerHTML = '<span class="er">' + String(r.error).replace(/</g,'&lt;') + '</span>'; return; }
+    st.innerHTML = '<span class="ok">✔ Conectado como <b>' + String(r.usuario.email).replace(/</g,'&lt;') + '</b></span><br>' +
+     (MODO === 'iframe' ? '' : 'Mantén esta ventana abierta mientras trabajas en Isoflux (puedes minimizarla). Si Isoflux logra la conexión directa, se cerrará sola.');
+   });
+   return;
+  }
+  if(ev.origin !== origen) return;
+  if(m.t === 'pd-req') llamar('pdApi', m.o, r => responder({ t:'pd-res', id: m.id, r }));
+  if(m.t === 'pd-cerrar'){ try{ window.top.close(); }catch(e){} }
+ });
+})();
+</script>
+</body>
+</html>

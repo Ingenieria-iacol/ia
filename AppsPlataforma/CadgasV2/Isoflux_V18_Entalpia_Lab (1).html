@@ -2563,7 +2563,7 @@ const t=(d.content||[]).filter(c=>c.type=='text').map(c=>c.text).join('\n'),m=t.
 /* V19: sin clave propia, la consulta pasa por el servidor del portal SGC (la clave vive en el servidor) */
 async function pxCall(items){const V=window.V19sgc,ses=V&&V.ses&&V.ses();
  /* V21.2: la cotización Web se paga con la billetera del portal; no se usan claves propias */
- if(ses&&ses.t){const all=[];for(let a=0;a<items.length;a+=10){const j=await V.api({a:'sgcPlanoPrecios',items:items.slice(a,a+10),planoId:((V.link&&V.link())||{}).planoId||''});all.push(...(j.precios||[]));if(j.saldo!=null)try{bgToast('💳 Consulta cobrada: '+('$'+(+j.cobrado||0).toLocaleString('es-CO'))+' · saldo $'+(+j.saldo).toLocaleString('es-CO'));}catch(e){}}PM().via='Portal SGC (créditos)';return all;}
+ if(ses&&ses.t){const all=[];for(let a=0;a<items.length;a+=10){const j=await V.api({a:'sgcPlanoPrecios',items:items.slice(a,a+10),planoId:((V.link&&V.link())||{}).planoId||''});all.push(...(j.precios||[]));if(j.saldo!=null)try{bgToast('💳 Consulta cobrada: '+('$'+(+j.cobrado||0).toLocaleString('es-CO'))+' · saldo $'+(+j.saldo).toLocaleString('es-CO'));}catch(e){}}PM().via=ses.drive?"Cuenta Pioneer's (Drive)":'Portal SGC (créditos)';return all;}
  throw new Error('Inicia sesión en el portal SGC: la cotización Web se paga con los créditos de tu cuenta');}
 async function pxRun(){KEY='';const st=g('pxst'),R=pxAll(),out={};g('pxgo').disabled=true;
 try{for(let a=0;a<R.length;a+=20){const ch=R.slice(a,a+20);st.textContent=`Buscando precios… ${Math.min(a+20,R.length)}/${R.length}`;
@@ -3006,7 +3006,13 @@ const saveLink=()=>{try{LINK?sessionStorage.setItem(LK,JSON.stringify(LINK)):ses
  try{const u=new URL(location.href);['proyecto','plano','v'].forEach(k=>u.searchParams.delete(k));if(LINK&&LINK.proyectoId){u.searchParams.set('proyecto',LINK.proyectoId);if(LINK.planoId)u.searchParams.set('plano',LINK.planoId);}history.replaceState(null,'',u.toString());}catch(e){}
  chip();};
 saveSes();
-async function api(o){
+/* V43 · Cuenta Pioneer's: con la cuenta conectada (window.PIOD) las acciones del SGC van al Drive de esa cuenta;
+   licencia, plan, consumo y billetera siguen validándose con el portal. */
+const SOLO_PORTAL=new Set(['login1','login2','sgcLicenciaToken','sgcCapacidad','sgcUsoEvento','sgcBilletera','sgcBilleteraRecarga','sgcBilleteraAdmin']);
+const DRV=()=>{try{return window.PIOD&&PIOD.activo()?PIOD:null;}catch(e){return null;}};
+const sesOk=()=>SES||(DRV()?DRV().ses():null);
+async function api(o){const d=DRV();if(d&&!SOLO_PORTAL.has(o.a))return d.api(o);return apiPortal(o);}
+async function apiPortal(o){
  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(Object.assign({t:SES?SES.t:null},o))});
  const tx=await r.text();let j;try{j=JSON.parse(tx);}catch(e){throw new Error(/<html|<!doctype/i.test(tx)?'El servidor del portal respondió con una página de error. Intenta de nuevo en un momento.':'Respuesta inválida del servidor.');}
  if(j&&j.error){const e=new Error(j.error);if(/sesi[oó]n|token|autoriz|ingres|expir|vencid|inici/i.test(j.error)&&!/^login/.test(o.a)){e.auth=true;SES=null;saveSes();}throw e;}
@@ -3035,7 +3041,7 @@ async function abrirPlano(planoId,version,silencioso){
  saveLink();cerrar();
  toast(r.versionLeida!==m.version?`☁️ Abierta la versión v${r.versionLeida} de «${m.nombre}». Al guardar quedará como v${m.version+1}.`:`☁️ «${m.nombre}» v${m.version} abierto desde el proyecto.`);}
 async function guardar(o){o=o||{};if(BUSY)return;
- if(!SES){PEND=()=>guardar(o);return vista('login');}
+ if(!sesOk()){PEND=()=>guardar(o);return vista('login');}
  if(!LINK||!LINK.proyectoId){return window.V42destino?V42destino():vista('proyectos',{modo:'guardar'});}
  if(!hasWork()){alert('El dibujo está vacío: no hay nada que guardar.');return;}
  const nuevo=!LINK.planoId||o.nuevo;let nombre=o.nombre||(nuevo?'':LINK.nombre);
@@ -3063,9 +3069,10 @@ function cerrar(){ov.classList.remove('on');}
 const B=()=>g('sgcb'),H=t=>g('sgch').textContent=t,err=m=>{const e=g('sgcer');if(e)e.textContent=m||'';};
 const run=(btn,f)=>async()=>{if(btn)btn.disabled=true;err('');try{await f();}catch(e){if(e.auth)vista('login',{msg:'Tu sesión venció. Ingresa de nuevo.'});else err(e.message);}if(btn)btn.disabled=false;};
 async function vista(v,o){o=o||{};if(window.closeAc)try{closeAc();}catch(e){}ov.classList.add('on');
- if(v!=='login'&&!SES){const v0=v,o0=o;PEND=()=>vista(v0,o0);v='login';o={};}
+ if(v!=='login'&&!sesOk()){const v0=v,o0=o;PEND=()=>vista(v0,o0);v='login';o={};}
  if(v==='login'){H('☁️ Ingreso al Portal de Proyectos');
-  B().innerHTML=`<p class="mu">${esc(o.msg||'Ingresa con la misma cuenta del Portal de Proyectos para guardar y abrir los planos dentro de tus proyectos.')}</p><div id="sgl1"><label>Correo</label><input id="sgu" type="email" autocomplete="username"><label>Clave</label><input id="sgp" type="password" autocomplete="current-password"></div><div id="sgl2" style="display:none"><label>Clave de seguridad (segunda validación)</label><input id="sgp2" type="password"></div><div class="er" id="sgcer"></div><div class="acts"><button id="sggo">Ingresar</button><button onclick="window.open('${PORTAL}','_blank')">Crear cuenta en el portal ↗</button></div>`;
+  B().innerHTML=`${window.PIOD&&PIOD.configurado()?`<div style="border:1px solid #2f86e8;border-radius:12px;padding:12px;margin-bottom:12px;background:#0f1b2e"><b>👤 Cuenta Pioneer's (Google)</b><div style="font-size:12.5px;color:#b9c6d8;margin:4px 0 8px">Tus proyectos y planos del SGC se guardan en tu propio Google Drive, en la carpeta «Pioneer's · SGC».</div><button id="pdlogin" style="background:#1d5fd8;color:#fff;border-color:#2f86e8">🔐 Ingresar con Google</button></div><div style="font-size:12px;color:#8193ab;margin:0 0 4px">O con la cuenta del portal (anterior):</div>`:''}<p class="mu">${esc(o.msg||'Ingresa con la misma cuenta del Portal de Proyectos para guardar y abrir los planos dentro de tus proyectos.')}</p><div id="sgl1"><label>Correo</label><input id="sgu" type="email" autocomplete="username"><label>Clave</label><input id="sgp" type="password" autocomplete="current-password"></div><div id="sgl2" style="display:none"><label>Clave de seguridad (segunda validación)</label><input id="sgp2" type="password"></div><div class="er" id="sgcer"></div><div class="acts"><button id="sggo">Ingresar</button><button onclick="window.open('${PORTAL}','_blank')">Crear cuenta en el portal ↗</button></div>`;
+  {const pb=g('pdlogin');if(pb)pb.onclick=async()=>{pb.disabled=true;let ok=false;try{ok=await PIOD.conectar();}catch(e){}pb.disabled=false;if(!ok)return;chip();const f=PEND;PEND=null;if(f)await f();else vista('proyectos');};}
   let paso=1;const go=g('sggo');
   go.onclick=run(go,async()=>{
    if(paso===1){const r=await api({a:'login1',email:g('sgu').value.trim(),p:g('sgp').value});SES={t:r.t,email:r.email||g('sgu').value.trim(),nombre:r.nombre,rol:r.rol};
@@ -3074,7 +3081,8 @@ async function vista(v,o){o=o||{};if(window.closeAc)try{closeAc();}catch(e){}ov.
    saveSes();chip();const f=PEND;PEND=null;if(f)await f();else vista('proyectos');});
   ['sgp','sgp2'].forEach(id=>g(id).onkeydown=e=>{if(e.key==='Enter')go.click();});setTimeout(()=>{const u=g('sgu');if(u)u.focus();},50);return;}
  if(v==='proyectos'){H(o.modo==='guardar'?'☁️ ¿En qué proyecto guardas este plano?':'☁️ Elige un proyecto');
-  B().innerHTML=`<p class="mu">Sesión: <b>${esc(SES.nombre||SES.email)}</b> · <a href="#" id="sgout" style="color:#9fc4e8">cerrar sesión</a></p><input id="sgq" type="search" placeholder="Buscar proyecto, cliente o ubicación…"><div class="er" id="sgcer"></div><div id="sgl"><p class="mu">Cargando tus proyectos…</p></div>`;
+  const s0=sesOk()||{},dr=!SES&&DRV(),cp=dr&&DRV().carpeta&&DRV().carpeta();
+  B().innerHTML=`<p class="mu">${dr?'👤 Cuenta Pioneer\'s':'Sesión'}: <b>${esc(s0.nombre||s0.email)}</b>${dr&&cp&&cp.url?` · <a href="${esc(cp.url)}" target="_blank" rel="noopener" style="color:#9fc4e8">📂 mi carpeta en Drive</a>`:''} · <a href="#" id="sgout" style="color:#9fc4e8">cerrar sesión</a></p><input id="sgq" type="search" placeholder="Buscar proyecto, cliente o ubicación…"><div class="er" id="sgcer"></div><div id="sgl"><p class="mu">Cargando tus proyectos…</p></div>`;
   g('sgout').onclick=e=>{e.preventDefault();salir();};
   try{const r=await api({a:'sgcPlanoProyectos'});const P=(r.proyectos||[]).slice();if(r.mis)P.unshift({id:r.mis.id,titulo:'Mis dibujos',cliente:'Espacio personal en la nube · solo tú lo ves',ubicacion:'',estado:'Personal',tipo:'Mis dibujos',planos:r.mis.planos,mis:1});
    const pinta=()=>{const q=(g('sgq').value||'').toLowerCase();const L=P.filter(p=>!q||[p.titulo,p.cliente,p.ubicacion,p.tipo].join(' ').toLowerCase().includes(q));
@@ -3114,7 +3122,7 @@ function verVR(){if(!hasWork()){alert('El dibujo está vacío: no hay nada para 
  const h={exp:Date.now()+10*60e3,nombre:(LINK&&LINK.nombre)||PJ.nombre||'Plano Isoflux',proyecto:(LINK&&LINK.proyecto)||PJ.cliente||'',planoId:(LINK&&LINK.planoId)||null,version:(LINK&&LINK.version)||0,ses:SES||null,plan:{nodes:S.nodes,pipes:S.pipes,proyecto:PJ}};
  try{localStorage.setItem('vr_plano_handoff',JSON.stringify(h));}catch(e){alert('No se pudo preparar el plano para VR (memoria del navegador llena):\n'+e.message);return;}
  window.open('../../Modales%20Plataforma/modal_catalogovr.html?desde=isoflux','_blank');}
-function salir(){SES=null;saveSes();LINK=null;saveLink();cerrar();toast('Sesión del portal cerrada. El dibujo sigue en pantalla.');}
+function salir(){const dr=!SES&&DRV();if(dr)try{PIOD.salir();}catch(e){}SES=null;saveSes();LINK=null;saveLink();cerrar();toast(dr?'Sesión de la cuenta Pioneer\'s cerrada. El dibujo sigue en pantalla.':'Sesión del portal cerrada. El dibujo sigue en pantalla.');}
 /* ---------- chip de estado (abajo al centro) ---------- */
 const cp=document.createElement('div');cp.id='sgcchip';document.body.appendChild(cp);
 cp.onclick=()=>LINK&&LINK.proyectoId?vista('planos',{proyectoId:LINK.proyectoId,titulo:LINK.proyecto}):(window.V42destino?V42destino():vista('proyectos',{modo:'guardar'}));
@@ -3143,8 +3151,8 @@ chip();
     if(!hasWork()){if(!PJ.nombre)PJ.nombre=r.proyecto.titulo;if(!PJ.cliente&&r.proyecto.cliente)PJ.cliente=r.proyecto.cliente;if(!PJ.ubic&&r.proyecto.ubicacion)PJ.ubic=r.proyecto.ubicacion;try{pjBrand();}catch(e){}}
     saveLink();toast('📁 Dibujo vinculado a «'+r.proyecto.titulo+'». Ctrl+S o ☁️ Guardar en el proyecto lo guarda allí.');}
   }catch(e){if(e.auth){PEND=go;vista('login',{msg:'Ingresa con tu cuenta del portal para abrir el plano del proyecto.'});}else alert('No se pudo abrir el proyecto:\n\n'+e.message);}};
- if(!SES){PEND=go;setTimeout(()=>vista('login',{msg:'Ingresa con tu cuenta del portal para abrir el plano del proyecto.'}),400);}else setTimeout(go,300);})();
-window.V19sgc={vista,guardar,abrirPlano,link:()=>LINK,setLink:l=>{LINK=l||null;saveLink();},api,ses:()=>SES,login:(f,msg)=>{PEND=f;vista('login',{msg});},cerrar,salir,chip:()=>chip()};
+ if(!SES){setTimeout(async()=>{try{if(window.PIOD)await PIOD.esperar(8000);}catch(e){}if(sesOk())go();else{PEND=go;vista('login',{msg:'Ingresa con tu cuenta para abrir el plano del proyecto.'});}},400);}else setTimeout(go,300);})();
+window.V19sgc={vista,guardar,abrirPlano,link:()=>LINK,setLink:l=>{LINK=l||null;saveLink();},api,apiPortal,ses:()=>sesOk(),sesPortal:()=>SES,login:(f,msg)=>{PEND=f;vista('login',{msg});},cerrar,salir,chip:()=>chip()};
 })();
 </script>
 <style>
@@ -7424,8 +7432,8 @@ const cmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.'
 function aviso(txt){if(document.getElementById('srv51'))return;const d=document.createElement('div');d.id='srv51';d.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:90;max-width:min(640px,94vw);background:#3a2a0c;border:1px solid #ffb020;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#ffe7b8;box-shadow:0 10px 30px #000a';
  d.innerHTML=`<b>⚠️ Servidor del SGC sin publicar la última versión</b><div style="margin:5px 0 7px;line-height:1.5">${txt}<br>Para publicarlo (solo la cuenta dueña del proyecto de Apps Script):<br>1. Implementar ▸ <b>Gestionar implementaciones</b>.<br>2. Selecciona la que tiene el ID que termina en <b>…${PROD}</b>.<br>3. ✏️ Editar ▸ Versión: <b>Nueva versión</b> ▸ Implementar. <i>Nunca «Nueva implementación».</i></div><button id="srv51x">Entendido</button>`;
  document.body.appendChild(d);document.getElementById('srv51x').onclick=()=>d.remove();}
-async function revisar(){if(hecho||!window.V19sgc||!V19sgc.ses())return;hecho=true;
- try{const r=await V19sgc.api({a:'sgcPlanoServidor'});window.V51srv=r;if(cmp(r.version,REQ)<0)aviso('El servidor publicado es la versión '+r.version+' y esta versión de Isoflux necesita la '+REQ+'.');else if(r.implementacion&&!String(r.implementacion).includes(PROD))aviso('Isoflux está hablando con una implementación distinta a la de producción.');}
+async function revisar(){if(hecho||!window.V19sgc||!V19sgc.sesPortal())return;hecho=true;
+ try{const r=await V19sgc.apiPortal({a:'sgcPlanoServidor'});window.V51srv=r;if(cmp(r.version,REQ)<0)aviso('El servidor publicado es la versión '+r.version+' y esta versión de Isoflux necesita la '+REQ+'.');else if(r.implementacion&&!String(r.implementacion).includes(PROD))aviso('Isoflux está hablando con una implementación distinta a la de producción.');}
  catch(e){if(e.auth){hecho=false;return;}if(/no permitida/i.test(e.message))aviso('El servidor publicado es anterior a la '+REQ+' (no reconoce la consulta de versión).');}}
 setInterval(revisar,5000);
 window.V51servidor={revisar,REQ,PROD};
@@ -13104,12 +13112,15 @@ const vigente=l=>!STRICT&&!!(l&&l.email&&!l.tok&&l.exp>Date.now());/* activació
 const sello=(email,rol)=>guardar({email:email||'',rol:rol||'',exp:Date.now()+GRACIA,act:Date.now()});
 const selloTok=(tok,pl)=>guardar({tok,email:(pl&&pl.email)||'',rol:(pl&&pl.rol)||'',exp:(+pl.exp*1000),act:Date.now()});
 /* valida una sesión del portal contra el servidor (acción autenticada ya existente) */
-async function validarServidor(){const V=window.V19sgc;if(!V||!V.api||!V.ses||!V.ses())return'sin-sesion';
+async function validarServidor(){const V=window.V19sgc;if(!V||!V.apiPortal||!V.sesPortal||!V.sesPortal()){
+  /* V43 · cuenta Pioneer's (Google): habilita la licencia si su servidor la reconoce (dominio Workspace o lista de autorizados) */
+  try{const P=window.PIOD,u=P&&P.activo()&&P.usuario();if(u&&u.licencia){sello(u.email,'usuario');return'ok';}}catch(e){}
+  return'sin-sesion';}
  try{
   /* Etapa 1: con clave pública embebida, pedir el token firmado (infalsificable) */
-  if(PUBKEY_SPKI){try{const resp=await V.api({a:'sgcLicenciaToken'});const tk=resp&&(resp.token||resp.tok);if(tk){const pl=await verToken(tk);if(pl){selloTok(tk,pl);return'ok';}return'no-autorizada';}}catch(eT){if(eT&&eT.auth)return'no-autorizada';/* endpoint aún no desplegado → respaldo clásico */}}
+  if(PUBKEY_SPKI){try{const resp=await V.apiPortal({a:'sgcLicenciaToken'});const tk=resp&&(resp.token||resp.tok);if(tk){const pl=await verToken(tk);if(pl){selloTok(tk,pl);return'ok';}return'no-autorizada';}}catch(eT){if(eT&&eT.auth)return'no-autorizada';/* endpoint aún no desplegado → respaldo clásico */}}
   /* chequeo clásico (modo compatible y respaldo mientras el portal no entregue token) */
-  await V.api({a:'sgcPlanoProyectos'});const s=V.ses&&V.ses();sello(s&&s.email,s&&s.rol);return'ok';
+  await V.apiPortal({a:'sgcPlanoProyectos'});const s=V.sesPortal&&V.sesPortal();sello(s&&s.email,s&&s.rol);return'ok';
  }catch(e){if(e&&e.auth)return'no-autorizada';return'sin-conexion';}}
 /* overlay de bloqueo */
 let ov=null;
@@ -13137,13 +13148,14 @@ async function revisar(interactivo){if(revisando)return;revisando=true;try{
  if(r=='ok'){desbloquear();if(interactivo)try{bgToast('🔓 Licencia activada en este equipo.');}catch(e){}return;}
  if(r=='no-autorizada'){bloquear('no-autorizada');if(interactivo)msg('La cuenta no está autorizada.');return;}
  /* sin sesión o sin conexión y sin activación previa → copia no autorizada */
- bloquear('sin-validar');if(interactivo)msg(r=='sin-conexion'?'No se pudo conectar con el portal. Revisa tu conexión e inténtalo de nuevo.':'Inicia sesión con tu cuenta del Hub para activar esta copia.');
+ bloquear('sin-validar');const pdU=(()=>{try{return window.PIOD&&PIOD.activo()&&PIOD.usuario();}catch(e){return null;}})();if(interactivo||pdU)msg(r=='sin-conexion'?'No se pudo conectar con el portal. Revisa tu conexión e inténtalo de nuevo.':pdU?"La cuenta Pioneer's "+pdU.email+" aún no tiene licencia de Isoflux. Pide al administrador que la autorice.":'Inicia sesión con tu cuenta del Hub para activar esta copia.');
 }catch(e){/* falla en abierto: nunca dejar fuera a un usuario por un error del candado */console.error('lic112',e);desbloquear();}finally{revisando=false;}}
 /* tras iniciar sesión en el portal por cualquier vía, renovar la activación */
 (function hookLogin(){const V=window.V19sgc;if(!V){setTimeout(hookLogin,400);return;}if(V.__lic112)return;V.__lic112=1;
- const s=V.ses&&V.ses();/* si ya hay sesión al cargar, se validará en revisar() */
+ const s=V.sesPortal&&V.sesPortal();/* si ya hay sesión al cargar, se validará en revisar() */
  /* observa la aparición de sesión: cuando SES pasa a existir, renueva el sello */
- let ult=!!s;setInterval(()=>{const now=!!(V.ses&&V.ses());if(now&&!ult){validarServidor().then(r=>{if(r=='ok')desbloquear();});}ult=now;},1500);})();
+ let ult=!!s;setInterval(()=>{const now=!!(V.sesPortal&&V.sesPortal());if(now&&!ult){validarServidor().then(r=>{if(r=='ok')desbloquear();});}ult=now;},1500);
+ window.addEventListener('pd-cambio',e=>{if(e.detail&&e.detail.activo)validarServidor().then(r=>{if(r=='ok')desbloquear();else if(ov)msg("Tu cuenta Pioneer's aún no tiene licencia de Isoflux. Pide al administrador que la autorice.");});});})();
 window.LIC112={revisar,estado:()=>leer(),activar:(email,rol)=>sello(email,rol),bloquear,desbloquear};
 const css=document.createElement('style');css.textContent=`#lic112{position:fixed;inset:0;z-index:100000;background:#070d16f2;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px}
 #lic112 .lic112box{max-width:520px;background:#0e1826;border:1px solid #33465f;border-radius:16px;padding:22px 24px;box-shadow:0 18px 60px #000a;color:#dfe8f3;font-size:14px;line-height:1.5}
@@ -13750,8 +13762,8 @@ window.VSIM29={abrir,fisica,transitorio,demanda,autonomia,veredicto,repaint,pres
    Los eventos quedan atados a la cuenta en sesión (autenticados por token en el portal); si no hay
    sesión, no se registra nada. Es silencioso y nunca interrumpe el trabajo. */
 (function(){
- function ses(){try{return window.V19sgc&&V19sgc.ses&&V19sgc.ses();}catch(e){return null;}}
- function ev(tipo,det,bytes){try{const s=ses();if(!s)return;V19sgc.api({a:'sgcUsoEvento',tipo:tipo,detalle:det||'',bytes:bytes||0}).catch(function(){});}catch(e){}}
+ function ses(){try{return window.V19sgc&&V19sgc.sesPortal&&V19sgc.sesPortal();}catch(e){return null;}}
+ function ev(tipo,det,bytes){try{const s=ses();if(!s)return;V19sgc.apiPortal({a:'sgcUsoEvento',tipo:tipo,detalle:det||'',bytes:bytes||0}).catch(function(){});}catch(e){}}
  window.ISOUSO={ev:ev};
 
  /* 1 · ingreso al modelador: una vez por carga, en cuanto haya sesión */
@@ -13792,7 +13804,7 @@ window.VSIM29={abrir,fisica,transitorio,demanda,autonomia,veredicto,repaint,pres
  const full=()=>({nivel:'completo',redesCerradas:true,vaporizador:true,selector:true,vr:true,nodosMax:0,vigenciaHasta:'',vencida:false});
  const NOM={basico:'Básico',proyecto:'Por proyecto',membresia:'Membresía',completo:'Completo',admin:'Administrador',sin_org:'Sin organización'};
  let CAPS=null,listo=false,ppObs=false;
- function ses(){try{return window.V19sgc&&V19sgc.ses&&V19sgc.ses();}catch(e){return null;}}
+ function ses(){try{return window.V19sgc&&V19sgc.sesPortal&&V19sgc.sesPortal();}catch(e){return null;}}
  function verPlanes(){try{window.open('modal_precios.html','_blank');}catch(e){}}
  const nNodos=()=>{try{return(window.S&&S.nodes)?S.nodes.length:0;}catch(e){return 0;}};
  const sobreNodos=()=>!!(CAPS&&CAPS.nivel==='proyecto'&&+CAPS.nodosMax>0&&nNodos()>+CAPS.nodosMax);
@@ -13845,7 +13857,7 @@ window.VSIM29={abrir,fisica,transitorio,demanda,autonomia,veredicto,repaint,pres
  }
  async function cargar(){
   const s=ses();if(!s){CAPS=full();listo=true;aplica();return;}
-  try{const r=await V19sgc.api({a:'sgcCapacidad'});CAPS=(r&&r.caps)||full();}catch(e){CAPS=full();}
+  try{const r=await V19sgc.apiPortal({a:'sgcCapacidad'});CAPS=(r&&r.caps)||full();}catch(e){CAPS=full();}
   listo=true;aplica();
  }
  /* bloqueo de exportación cuando se supera el tope o venció la licencia (envuelve dl y jsPDF.save) */
@@ -17753,6 +17765,183 @@ try{$('hbd').innerHTML=manHTML();}catch(e){}})();</script>
 
  let n=0;const iv=setInterval(()=>{n++;if(inject()||n>120)clearInterval(iv);},200);
  window.PS79IA={abrir,url:URL_IA};
+})();
+
+</script>
+<script>
+/* v166 · Cuenta Pioneer's (Google Drive del integrante)
+   El SGC se separa del modelador: con la cuenta Pioneer's (Google Workspace del Hub) Isoflux guarda
+   proyectos, planos y versiones, cronograma, librería de normas y precios en el Drive DE ESA CUENTA,
+   en la carpeta «Pioneer's · SGC». La conexión la hace el proyecto de Apps Script «Pioneer's Drive»,
+   que se ejecuta con la cuenta de quien inicia sesión; Isoflux le habla a través de su página puente
+   (marco oculto o ventana emergente) con postMessage. Sin la cuenta, todo sigue funcionando como antes
+   (sin conexión o con el portal). Licencia, plan y billetera siguen validándose con el portal.
+   Se entra desde: Psinapsis (👤), Archivo ▸ Proyecto del SGC, o al guardar/abrir planos del SGC. */
+(function(){
+ 'use strict';
+ if(typeof window==='undefined'||typeof document==='undefined')return;
+ if(typeof RO!=='undefined'&&RO)return;
+ /* URL /exec del proyecto «Pioneer's Drive» (Ejecutar como: usuario que accede). */
+ const PD_URL_DEF='';
+ const url=()=>{try{return localStorage.getItem('pd_url')||PD_URL_DEF;}catch(e){return PD_URL_DEF;}};
+ const g=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const toast=m=>{try{bgToast(m);}catch(e){}};
+ const RK='pd_recordar',OK_ORIG=/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/;
+ let U=null,CARP=null,REG=null,CH=null,VP=null,VI=null,seq=0,conectando=null;
+ const PEND=new Map();
+ const activo=()=>!!(U&&CH&&CH.win&&!(CH.tipo==='popup'&&VP&&VP.ref&&VP.ref.closed));
+ const avisar=()=>{try{window.dispatchEvent(new CustomEvent('pd-cambio',{detail:{activo:activo(),usuario:U}}));}catch(e){}pintaPs();};
+ /* ---------- ¿de qué ventana viene el mensaje? (solo de la ventana o el marco que abrió Isoflux) ---------- */
+ function deQuien(src){
+  try{if(VP&&VP.ref&&src&&src.top===VP.ref)return VP;}catch(e){}
+  try{if(VI&&VI.ref&&VI.ref.contentWindow){let w=src;for(let i=0;i<8&&w;i++){if(w===VI.ref.contentWindow)return VI;if(w===w.parent)break;w=w.parent;}}}catch(e){}
+  return null;}
+ window.addEventListener('message',ev=>{
+  const m=ev.data;if(!m||typeof m!=='object'||!/^pd-/.test(String(m.t||'')))return;
+  if(!OK_ORIG.test(ev.origin))return;
+  const via=deQuien(ev.source);if(!via)return;
+  if(m.t==='pd-listo'){if(via.win)return;via.win=ev.source;via.origin=ev.origin;try{ev.source.postMessage({t:'pd-hola'},ev.origin);}catch(e){}return;}
+  if(ev.source!==via.win)return;
+  if(m.t==='pd-hola-r'){if(via.hola)via.hola(m.r||{error:'Respuesta vacía.'});return;}
+  if(m.t==='pd-res'){const p=PEND.get(m.id);if(p){PEND.delete(m.id);clearTimeout(p.to);p.ok(m.r);}}
+ });
+ /* ---------- conexión ---------- */
+ function fijar(via,r){U=r.usuario;CARP=r.carpeta||null;REG=r.registro||null;CH={tipo:via.tipo,win:via.win,origin:via.origin};try{localStorage.setItem(RK,'1');}catch(e){}avisar();}
+ function marcoOculto(ms){
+  return new Promise(res=>{
+   if(!url())return res(null);
+   try{if(VI&&VI.ref)VI.ref.remove();}catch(e){}
+   const f=document.createElement('iframe');f.src=url()+'?modo=iframe';f.title="Cuenta Pioneer's";f.setAttribute('aria-hidden','true');
+   f.style.cssText='position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0;pointer-events:none';
+   const v={tipo:'iframe',ref:f,win:null,origin:null};VI=v;
+   const to=setTimeout(()=>{v.hola=null;try{f.remove();}catch(e){}if(VI===v)VI=null;res(null);},ms||12000);
+   v.hola=r=>{clearTimeout(to);v.hola=null;if(r&&!r.error)res({v,r});else{try{f.remove();}catch(e){}if(VI===v)VI=null;res(null);}};
+   document.body.appendChild(f);});
+ }
+ async function silencioso(){
+  let rec=false;try{rec=localStorage.getItem(RK)==='1';}catch(e){}
+  if(!rec||!url()||activo())return activo();
+  const x=await marcoOculto(10000);if(x){fijar(x.v,x.r);return true;}return false;
+ }
+ function conectar(){
+  if(activo())return Promise.resolve(true);
+  if(conectando)return conectando;
+  if(!url()){alert("La conexión con las cuentas Pioneer's aún no está publicada en este Isoflux.");return Promise.resolve(false);}
+  conectando=new Promise(res=>{
+   const w=window.open(url()+'?modo=popup','pd_pioneers','width=520,height=660');
+   if(!w){alert('El navegador bloqueó la ventana de inicio de sesión de Google. Permite las ventanas emergentes para este sitio y vuelve a intentarlo.');return res(false);}
+   const v={tipo:'popup',ref:w,win:null,origin:null};VP=v;estado('Esperando el inicio de sesión de Google en la ventana emergente…');
+   const vig=setInterval(()=>{if(w.closed&&!v.win){clearInterval(vig);estado('Se cerró la ventana sin iniciar sesión.');res(false);}},700);
+   v.hola=async r=>{clearInterval(vig);v.hola=null;
+    if(!r||r.error){estado('⚠️ '+((r&&r.error)||'No se pudo conectar.'));return res(false);}
+    fijar(v,r);estado('Conectado. Probando la conexión directa…');
+    /* Si el navegador permite la conexión directa (marco oculto), la ventana emergente se cierra sola. */
+    const x=await marcoOculto(9000);
+    if(x){CH={tipo:'iframe',win:x.v.win,origin:x.v.origin};try{v.win.postMessage({t:'pd-cerrar'},v.origin);}catch(e){}try{w.close();}catch(e){}}
+    avisar();res(true);};
+  }).finally(()=>{conectando=null;});
+  return conectando;
+ }
+ function salir(){U=null;CARP=null;REG=null;CH=null;
+  try{if(VI&&VI.ref)VI.ref.remove();}catch(e){}VI=null;
+  try{if(VP&&VP.win)VP.win.postMessage({t:'pd-cerrar'},VP.origin);}catch(e){}try{if(VP&&VP.ref)VP.ref.close();}catch(e){}VP=null;
+  try{localStorage.removeItem(RK);}catch(e){}
+  PEND.forEach(p=>{clearTimeout(p.to);p.ok({error:'Se cerró la sesión de la cuenta Pioneer\'s.',auth:1});});PEND.clear();avisar();}
+ function llamar(o){
+  if(!activo()){const e=new Error("Ingresa con tu cuenta Pioneer's (Google) para continuar.");e.auth=true;return Promise.reject(e);}
+  const id=++seq;
+  return new Promise(res=>{
+   const to=setTimeout(()=>{PEND.delete(id);res({error:'El Drive no respondió a tiempo. Revisa tu conexión e intenta de nuevo.'});},6*60e3);
+   PEND.set(id,{ok:res,to});
+   try{CH.win.postMessage({t:'pd-req',id,o},CH.origin);}catch(e){PEND.delete(id);clearTimeout(to);res({error:'Se perdió la conexión con la cuenta Pioneer\'s.',auth:1});}});
+ }
+ async function api(o){
+  const r=await llamar(o);
+  if(r&&r.error){const e=new Error(r.error);if(r.auth)e.auth=true;if(r.auth){U=null;CH=null;avisar();}throw e;}
+  return r;}
+ /* Espera a que termine la reconexión silenciosa (al cargar la página). */
+ let arranque=null;
+ function esperar(ms){return Promise.race([arranque||Promise.resolve(activo()),new Promise(r=>setTimeout(()=>r(activo()),ms||7000))]);}
+
+ /* ---------- ventana de la cuenta ---------- */
+ const css=document.createElement('style');css.textContent=`
+ #pdov{position:fixed;inset:0;z-index:100002;background:#000a;display:none;align-items:center;justify-content:center}
+ #pdov.on{display:flex}
+ #pdov .bx{width:min(470px,94vw);background:#0c121c;border:1px solid #2f6fcf;border-radius:16px;box-shadow:0 18px 60px #000c;color:#e6edf7;font-size:13.5px;overflow:hidden}
+ #pdov header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#101a2b,#0b1220);border-bottom:1px solid #1d2a3d}
+ #pdov header b{flex:1;font-size:15px}
+ #pdov .cn{padding:14px 16px;line-height:1.55}
+ #pdov p{margin:6px 0;color:#b9c6d8}
+ #pdov .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ #pdov button{padding:8px 12px;border-radius:9px;border:1px solid #2f4f7f;background:#14243a;color:#e6edf7;cursor:pointer;font-size:13px}
+ #pdov button.pr{background:#1d5fd8;border-color:#2f86e8;color:#fff;font-weight:600}
+ #pdov .us{display:flex;gap:10px;align-items:center;background:#101a2b;border:1px solid #1d2a3d;border-radius:12px;padding:10px 12px;margin:4px 0 8px}
+ #pdov .av{width:36px;height:36px;border-radius:50%;background:#1d5fd8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
+ #pdov .st{font-size:12.5px;color:#9fc4e8;min-height:18px;margin-top:8px}
+ #pdov .nt{font-size:12px;color:#8193ab}
+ #ps79pd.on{background:#1f4c80;border-color:#2f86e8}
+ /* con el candado de licencia activo, la ventana de ingreso del SGC debe quedar por encima de él */
+ body.lic112 #sgcov{z-index:100001}`;
+ document.head.appendChild(css);
+ const ov=document.createElement('div');ov.id='pdov';
+ ov.innerHTML=`<div class="bx" role="dialog" aria-label="Cuenta Pioneer's"><header><span style="font-size:20px">👤</span><b>Cuenta Pioneer's</b><button id="pdx" title="Cerrar">✕</button></header><div class="cn" id="pdc"></div></div>`;
+ document.body.appendChild(ov);
+ const cerrar=()=>ov.classList.remove('on');
+ g('pdx').onclick=cerrar;ov.addEventListener('mousedown',e=>{if(e.target===ov)cerrar();});
+ function estado(t){const e=g('pdst');if(e)e.textContent=t||'';}
+ function pinta(){
+  const c=g('pdc');if(!c)return;
+  if(!url()){c.innerHTML=`<p>La conexión con las cuentas Pioneer's aún no está publicada en este Isoflux. Mientras tanto todo funciona como antes (sin conexión o con el portal).</p><div class="ac"><button id="pdok" class="pr">Entendido</button></div>`;g('pdok').onclick=cerrar;return;}
+  if(!activo()){
+   c.innerHTML=`<p>Ingresa con tu <b>cuenta Pioneer's</b> (la cuenta de Google del Hub de Ingeniería). Tus proyectos, planos, versiones y documentos del SGC se guardan en <b>tu propio Google Drive</b>, en la carpeta <b>«Pioneer's · SGC»</b>.</p>
+    <p class="nt">La primera vez Google te pide elegir la cuenta y autorizar el acceso a tu Drive. Psinapsis y el dibujo funcionan igual sin cuenta.</p>
+    <div class="ac"><button id="pdgo" class="pr">🔐 Ingresar con Google</button><button id="pdno">Continuar sin cuenta</button></div><div class="st" id="pdst"></div>`;
+   g('pdgo').onclick=async()=>{const b=g('pdgo');b.disabled=true;const ok=await conectar();b.disabled=false;if(ok){pinta();toast("👤 Cuenta Pioneer's conectada: "+U.email);const f=cuandoEntre;cuandoEntre=null;if(f){cerrar();try{f();}catch(e){}}}};
+   g('pdno').onclick=cerrar;return;}
+  const ini=String(U.nombre||U.email||'?').trim().charAt(0).toUpperCase();
+  c.innerHTML=`<div class="us"><div class="av">${esc(ini)}</div><div style="flex:1;min-width:0"><b>${esc(U.nombre||'')}</b><div class="nt" style="overflow:hidden;text-overflow:ellipsis">${esc(U.email)}</div></div><span class="nt">${CH.tipo==='iframe'?'🟢 conexión directa':'🟢 por ventana emergente'}</span></div>
+   <p>Los proyectos y planos del SGC se guardan en tu Drive, en <b>${esc(CARP&&CARP.nombre||"Pioneer's · SGC")}</b>.</p>
+   <div class="ac"><button id="pdpj" class="pr">☁️ Mis proyectos y planos</button><button id="pdcp">📂 Abrir mi carpeta</button><button id="pdrg">📊 Registro</button><button id="pdpl">📋 Copiar plantillas del SGC</button><button id="pdout">Cerrar sesión</button></div>
+   <div class="st" id="pdst"></div>
+   ${CH.tipo==='popup'?'<p class="nt">Este navegador no permite la conexión directa: mantén abierta (o minimizada) la ventana «Cuenta Pioneer\'s» mientras trabajas.</p>':''}`;
+  g('pdpj').onclick=()=>{cerrar();try{V19sgc.vista('proyectos');}catch(e){}};
+  g('pdcp').onclick=()=>{if(CARP&&CARP.url)window.open(CARP.url,'_blank','noopener');};
+  g('pdrg').onclick=()=>{if(REG&&REG.url)window.open(REG.url,'_blank','noopener');};
+  g('pdout').onclick=()=>{salir();pinta();toast("Sesión de la cuenta Pioneer's cerrada. El dibujo sigue en pantalla.");};
+  g('pdpl').onclick=async()=>{const b=g('pdpl');b.disabled=true;estado('Copiando las plantillas del SGC a tu carpeta… (puede tardar unos minutos)');
+   try{const r=await api({a:'pdPlantillas'});estado(`✔ ${r.copiados} plantilla(s) copiada(s)${r.existentes?` · ${r.existentes} ya estaban`:''}${r.pendientes?' · faltan algunas: vuelve a pulsar para continuar':''}.`);if(r.url)window.open(r.url,'_blank','noopener');}
+   catch(e){estado('⚠️ '+e.message);}b.disabled=false;};
+ }
+ let cuandoEntre=null;
+ function modal(f){cuandoEntre=typeof f==='function'?f:null;pinta();ov.classList.add('on');}
+
+ /* ---------- Psinapsis: botón 👤 y, la primera vez de la sesión, invitación a ingresar ---------- */
+ function pintaPs(){const b=g('ps79pd');if(!b)return;b.classList.toggle('on',activo());b.title=activo()?"Cuenta Pioneer's: "+U.email:"Cuenta Pioneer's · ingresar con Google";}
+ function injectPs(){
+  if(g('ps79pd'))return true;const v=g('ps79v');if(!v||!v.parentNode)return false;
+  const b=document.createElement('button');b.id='ps79pd';b.textContent='👤';b.style.cssText='padding:3px 8px;font-size:12px';
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();modal();};
+  v.parentNode.insertBefore(b,v);pintaPs();return true;}
+ document.addEventListener('click',e=>{
+  const t=e.target&&e.target.closest&&e.target.closest('#ps79 .brain,#bps79');if(!t)return;
+  let ya=false;try{ya=sessionStorage.getItem('pd_invitado')==='1';}catch(x){}
+  if(ya||activo()||!url())return;
+  try{sessionStorage.setItem('pd_invitado','1');}catch(x){}
+  setTimeout(()=>modal(),60);},true);
+ /* ---------- Archivo ▸ Proyecto del SGC ---------- */
+ function injectArchivo(){
+  if(g('bsg_pd'))return true;const ref=g('bsg_vs');if(!ref||!ref.parentNode)return false;
+  const b=document.createElement('button');b.id='bsg_pd';b.textContent="👤 Cuenta Pioneer's (Google Drive)";b.title="Ingresa con tu cuenta Pioneer's: los proyectos y planos se guardan en tu Google Drive";
+  b.onclick=()=>{try{if(window.closeAc)closeAc();}catch(e){}modal();};
+  ref.parentNode.appendChild(b);return true;}
+ let n=0;const iv=setInterval(()=>{n++;const a=injectPs(),b=injectArchivo();if((a&&b)||n>150)clearInterval(iv);},200);
+
+ window.PIOD={
+  activo,api,conectar,salir,modal,esperar,configurado:()=>!!url(),
+  ses:()=>activo()?{t:'drive',drive:true,email:U.email,nombre:U.nombre,rol:'usuario'}:null,
+  usuario:()=>U,carpeta:()=>CARP,registro:()=>REG
+ };
+ arranque=silencioso().catch(()=>false).then(v=>{if(v)toast("👤 Cuenta Pioneer's conectada: "+U.email);return v;});
 })();
 
 </script>
