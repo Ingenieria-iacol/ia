@@ -19,7 +19,8 @@
  *     Ejecutar como: «Usuario que accede a la aplicación web».
  *     Quién tiene acceso: «Cualquier usuario con cuenta de Google»
  *     (cuando exista el dominio Workspace: «Cualquier usuario de <dominio>»).
- *  2) Copiar la URL /exec en Isoflux (constante PD_URL del módulo v166).
+ *  2) Copiar la URL /exec en Isoflux (constante PD_URL_DEF del módulo v166).
+ *     Implementación de producción (5 dic 2026): …jsjE9HHJ4Hj — editarla siempre, nunca crear otra.
  *  3) Para cambios posteriores: Gestionar implementaciones ▸ ✏️ Editar ▸ Nueva versión.
  *
  *  PROPIEDADES DEL SCRIPT (opcionales)

@@ -11,7 +11,7 @@
  if(typeof window==='undefined'||typeof document==='undefined')return;
  if(typeof RO!=='undefined'&&RO)return;
  /* URL /exec del proyecto «Pioneer's Drive» (Ejecutar como: usuario que accede). */
- const PD_URL_DEF='';
+ const PD_URL_DEF='https://script.google.com/macros/s/AKfycbxqSSgbKcXGn46VwfjAH0I7gVlbM4zOnAxpwPruV3EtmQtlZjUZO77LXjsjE9HHJ4Hj/exec';
  const url=()=>{try{return localStorage.getItem('pd_url')||PD_URL_DEF;}catch(e){return PD_URL_DEF;}};
  const g=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  const toast=m=>{try{bgToast(m);}catch(e){}};
