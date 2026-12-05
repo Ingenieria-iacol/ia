@@ -50,7 +50,7 @@
  async function silencioso(){
   let rec=false;try{rec=localStorage.getItem(RK)==='1';}catch(e){}
   if(!rec||!url()||activo())return activo();
-  const x=await marcoOculto(10000);if(x){fijar(x.v,x.r);return true;}return false;
+  const x=await marcoOculto(25000);if(x){fijar(x.v,x.r);return true;}return false;
  }
  function conectar(){
   if(activo())return Promise.resolve(true);
@@ -65,7 +65,7 @@
     if(!r||r.error){estado('⚠️ '+((r&&r.error)||'No se pudo conectar.'));return res(false);}
     fijar(v,r);estado('Conectado. Probando la conexión directa…');
     /* Si el navegador permite la conexión directa (marco oculto), la ventana emergente se cierra sola. */
-    const x=await marcoOculto(9000);
+    const x=await marcoOculto(20000);
     if(x){CH={tipo:'iframe',win:x.v.win,origin:x.v.origin};try{v.win.postMessage({t:'pd-cerrar'},v.origin);}catch(e){}try{w.close();}catch(e){}}
     avisar();res(true);};
   }).finally(()=>{conectando=null;});
@@ -90,7 +90,7 @@
   return r;}
  /* Espera a que termine la reconexión silenciosa (al cargar la página). */
  let arranque=null;
- function esperar(ms){return Promise.race([arranque||Promise.resolve(activo()),new Promise(r=>setTimeout(()=>r(activo()),ms||7000))]);}
+ function esperar(ms){return Promise.race([arranque||Promise.resolve(activo()),new Promise(r=>setTimeout(()=>r(activo()),ms||27000))]);}
 
  /* ---------- ventana de la cuenta ---------- */
  const css=document.createElement('style');css.textContent=`

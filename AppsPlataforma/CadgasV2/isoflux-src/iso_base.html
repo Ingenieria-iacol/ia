@@ -3151,7 +3151,7 @@ chip();
     if(!hasWork()){if(!PJ.nombre)PJ.nombre=r.proyecto.titulo;if(!PJ.cliente&&r.proyecto.cliente)PJ.cliente=r.proyecto.cliente;if(!PJ.ubic&&r.proyecto.ubicacion)PJ.ubic=r.proyecto.ubicacion;try{pjBrand();}catch(e){}}
     saveLink();toast('📁 Dibujo vinculado a «'+r.proyecto.titulo+'». Ctrl+S o ☁️ Guardar en el proyecto lo guarda allí.');}
   }catch(e){if(e.auth){PEND=go;vista('login',{msg:'Ingresa con tu cuenta del portal para abrir el plano del proyecto.'});}else alert('No se pudo abrir el proyecto:\n\n'+e.message);}};
- if(!SES){setTimeout(async()=>{try{if(window.PIOD)await PIOD.esperar(8000);}catch(e){}if(sesOk())go();else{PEND=go;vista('login',{msg:'Ingresa con tu cuenta para abrir el plano del proyecto.'});}},400);}else setTimeout(go,300);})();
+ if(!SES){setTimeout(async()=>{try{if(window.PIOD)await PIOD.esperar(27000);}catch(e){}if(sesOk())go();else{PEND=go;vista('login',{msg:'Ingresa con tu cuenta para abrir el plano del proyecto.'});}},400);}else setTimeout(go,300);})();
 window.V19sgc={vista,guardar,abrirPlano,link:()=>LINK,setLink:l=>{LINK=l||null;saveLink();},api,apiPortal,ses:()=>sesOk(),sesPortal:()=>SES,login:(f,msg)=>{PEND=f;vista('login',{msg});},cerrar,salir,chip:()=>chip()};
 })();
 </script>
