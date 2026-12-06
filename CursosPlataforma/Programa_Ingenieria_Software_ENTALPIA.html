@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ingeniería en Software ENTALPIA · Escuela de Ingeniería ENTALPIA</title>
+<meta name="description" content="Programa de formación nivel Ingeniería para dominar ENTALPIA LABS e Isoflux con fluidez: diseño, cálculo, normativa, costos, operación y entrega.">
+<link rel="icon" href="../ImagenesPlataformas/entalpia_E_icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#0e1219; --pn:#141922; --pn2:#1a2030; --bd:#2a3648; --bd2:#36445c;
+  --tx:#e4eefa; --mut:#93a3ba; --mut2:#6c7d96;
+  --amarillo:#ffe14d; --naranja:#ff8a1f; --rojo:#ff4d3d; --violeta:#4b2a9a; --indigo:#1b1352;
+  --azul:#2f86e8; --azul2:#1f6fd1;
+  --calor:linear-gradient(180deg,#fff04a 0%,#ffb020 28%,#ff6a1f 55%,#c2306a 78%,#3a1e7a 100%);
+  --calorH:linear-gradient(90deg,#ffe14d 0%,#ff8a1f 40%,#ff4d3d 65%,#7b2fd0 100%);
+  --metal:linear-gradient(135deg,#9bd0ff 0%,#2f6fcf 45%,#1b4a9a 70%,#86bdf4 100%);
+  --r:14px; --fh:"Exo 2",Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --sombra:0 10px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--fh);line-height:1.15;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+.grad{background:var(--calorH);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;border:1px solid var(--bd2);background:var(--pn);text-decoration:none;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{border-color:var(--naranja);transform:translateY(-1px)}
+.btn.calor{background:var(--calorH);border:0;color:#1a0f05;box-shadow:0 6px 24px rgba(255,138,31,.35)}
+.btn.calor:hover{box-shadow:0 8px 32px rgba(255,138,31,.55)}
+.btn.chico{padding:7px 13px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--bd);font-size:13px;color:var(--mut)}
+.chip b{color:var(--tx)}
+.eyebrow{font-family:var(--fh);letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--naranja);font-weight:700}
+section{padding:78px 0;position:relative}
+.sec-titulo{display:flex;flex-direction:column;gap:10px;margin-bottom:34px;max-width:780px}
+.sec-titulo h2{font-size:clamp(26px,3.4vw,38px)}
+.sec-titulo p{color:var(--mut);margin:0}
+
+/* ---------- barra superior ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(10,13,18,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,200,40,.45))}
+.marca span{font-family:var(--fh);font-weight:700;font-size:15px;line-height:1.1}
+.marca small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--mut)}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500}
+.nav a:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.avance{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);cursor:pointer;background:none;border:0}
+.avance svg{transform:rotate(-90deg)}
+@media(max-width:980px){.nav{display:none}.avance{margin-left:auto}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:
+   radial-gradient(900px 520px at 78% 30%,rgba(255,138,31,.18),transparent 60%),
+   radial-gradient(700px 520px at 92% 85%,rgba(91,47,208,.28),transparent 60%),
+   radial-gradient(600px 420px at 8% 12%,rgba(47,134,232,.14),transparent 60%)}
+.iso-fondo{position:absolute;inset:0;z-index:-1;opacity:.5;
+  -webkit-mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.01em;margin:14px 0 16px}
+.hero .lema{font-size:clamp(16px,1.6vw,19px);color:#c8d4e6;max-width:620px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}
+.hero .acciones{display:flex;flex-wrap:wrap;gap:12px}
+.emblema{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;width:100%}
+.emblema .aro{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,180,60,.25);animation:gira 40s linear infinite}
+.emblema .aro.a2{inset:9%;border-style:dashed;border-color:rgba(123,47,208,.45);animation-duration:60s;animation-direction:reverse}
+.emblema .aro.a3{inset:18%;border-color:rgba(47,134,232,.35);animation-duration:26s}
+.emblema .aro i{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--amarillo);box-shadow:0 0 16px var(--amarillo)}
+.emblema .aro.a2 i{background:#9b5cff;box-shadow:0 0 16px #9b5cff}
+.emblema .aro.a3 i{background:var(--azul);box-shadow:0 0 16px var(--azul)}
+.emblema img{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;filter:drop-shadow(0 0 40px rgba(255,170,40,.55));animation:flota 6s ease-in-out infinite}
+.emblema .tag{position:absolute;padding:8px 12px;border-radius:10px;background:rgba(20,25,34,.88);border:1px solid var(--bd);font-size:12px;backdrop-filter:blur(6px);box-shadow:var(--sombra)}
+.emblema .tag b{display:block;font-family:var(--fh);font-size:18px}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flota{50%{transform:translateY(-10px)}}
+
+/* ---------- tarjetas genéricas ---------- */
+.panel{background:linear-gradient(180deg,rgba(26,32,48,.85),rgba(20,25,34,.85));border:1px solid var(--bd);border-radius:var(--r);padding:22px;position:relative}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid3,.grid4{grid-template-columns:1fr}}
+.perfil .ico{font-size:26px;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:rgba(255,138,31,.1);border:1px solid rgba(255,138,31,.25);margin-bottom:14px}
+.perfil h3{font-size:18px;margin-bottom:6px}
+.perfil p{margin:0;color:var(--mut);font-size:14px}
+
+.nota{border-left:3px solid var(--naranja);background:rgba(255,138,31,.06);padding:14px 18px;border-radius:0 10px 10px 0;color:#d6dfec;font-size:14px;margin-top:26px}
+.nota b{color:var(--amarillo)}
+
+/* niveles */
+.niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.niveles::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--bd),var(--naranja),var(--bd))}
+.nivel{text-align:center;padding:0 12px;position:relative}
+.nivel .pt{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pn);border:2px solid var(--bd2);font-family:var(--fh);font-weight:800;font-size:20px;color:var(--mut)}
+.nivel.on .pt{background:var(--calor);border:0;color:#170b00;box-shadow:0 0 0 6px rgba(255,138,31,.15),0 0 34px rgba(255,138,31,.55)}
+.nivel h3{font-size:17px}
+.nivel .est{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut2);margin:4px 0 6px}
+.nivel.on .est{color:var(--amarillo)}
+.nivel p{font-size:13px;color:var(--mut);margin:0}
+@media(max-width:760px){.niveles{grid-template-columns:1fr 1fr;row-gap:26px}.niveles::before{display:none}}
+
+/* ---------- malla curricular ---------- */
+.malla{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:26px}
+@media(max-width:1000px){.malla{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.malla{grid-template-columns:repeat(2,1fr)}}
+.sem{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px 12px 14px;cursor:pointer;text-align:left;position:relative;overflow:hidden;transition:.2s;min-height:150px;display:flex;flex-direction:column}
+.sem::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.sem:hover{transform:translateY(-3px);border-color:var(--c)}
+.sem.activo{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 12px 30px rgba(0,0,0,.4);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--pn)),var(--pn))}
+.sem .cod{font-size:11px;color:var(--mut2);font-weight:600;letter-spacing:.06em}
+.sem .id{font-family:var(--fh);font-weight:800;font-size:22px;color:var(--c)}
+.sem .nom{font-size:13px;font-weight:600;line-height:1.3;margin-top:4px;flex:1}
+.sem .meta{font-size:11px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.sem .barra{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.sem .barra i{display:block;height:100%;width:0;background:var(--c);transition:width .4s}
+
+.detalle{display:grid;grid-template-columns:1fr 330px;gap:18px}
+@media(max-width:980px){.detalle{grid-template-columns:1fr}}
+.det-cab{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.det-cab .sello{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-family:var(--fh);font-weight:800;font-size:22px;color:#120a02;background:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}
+.det-cab h3{font-size:clamp(20px,2.4vw,28px)}
+.det-cab p{margin:6px 0 0;color:var(--mut)}
+.asig{border:1px solid var(--bd);border-radius:12px;margin-top:12px;background:rgba(10,13,18,.5);overflow:hidden}
+.asig>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.asig>summary::-webkit-details-marker{display:none}
+.asig>summary .cod{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 8px;border-radius:6px}
+.asig>summary .n{font-weight:600;flex:1}
+.asig>summary .h{font-size:12px;color:var(--mut)}
+.asig>summary .flecha{transition:.2s;color:var(--mut)}
+.asig[open]>summary .flecha{transform:rotate(90deg)}
+.asig .cuerpo{padding:0 16px 16px}
+.temas{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:4px}
+.temas label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.temas label:hover{background:rgba(255,255,255,.04)}
+.temas input{appearance:none;flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--bd2);margin-top:2px;display:grid;place-items:center;cursor:pointer}
+.temas input:checked{background:var(--c);border-color:var(--c)}
+.temas input:checked::after{content:"✓";font-size:12px;font-weight:800;color:#120a02}
+.temas input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.lab{background:rgba(47,134,232,.07);border:1px solid rgba(47,134,232,.25);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.lab b{color:#8fc3ff}
+.herr{display:flex;flex-wrap:wrap;gap:8px}
+.herr a{font-size:13px;padding:7px 12px;border-radius:8px;background:var(--pn2);border:1px solid var(--bd2);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.herr a:hover{border-color:var(--azul)}
+.lateral{display:flex;flex-direction:column;gap:14px}
+.lateral .panel h4{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:10px}
+.lateral .panel p{margin:0;font-size:14px}
+.insignia{display:flex;align-items:center;gap:12px}
+.insignia .hex{flex:none;width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);display:grid;place-items:center;font-size:22px;filter:grayscale(1) brightness(.6);transition:.4s}
+.insignia.ganada .hex{filter:none;box-shadow:0 0 20px var(--c)}
+.insignia small{display:block;color:var(--mut);font-size:12px}
+.medallas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.medallas div{text-align:center;padding:8px 4px;border-radius:8px;background:rgba(255,255,255,.04);font-size:12px;color:var(--mut)}
+.medallas b{display:block;font-family:var(--fh);font-size:16px;color:var(--tx)}
+.medallas .oro b{color:#ffd54a}.medallas .plata b{color:#d5dde8}.medallas .bronce b{color:#e3965a}
+.crono{font-family:var(--fh);font-size:34px;font-weight:800;text-align:center;letter-spacing:.04em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.fila-btn{display:flex;gap:8px;flex-wrap:wrap}
+.fila-btn .btn{flex:1;justify-content:center}
+.mejor{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+
+/* rutas y evaluación */
+.ruta h3{font-size:19px;margin-bottom:4px}
+.ruta .dur{font-family:var(--fh);font-size:30px;font-weight:800;margin:10px 0 2px}
+.ruta .ded{font-size:13px;color:var(--mut);margin-bottom:12px}
+.ruta p{margin:0;color:#c9d4e4;font-size:14px}
+.ruta.dest{border-color:rgba(255,138,31,.5)}
+.pesos{display:flex;height:48px;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.pesos div{display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#160b02;font-size:15px;min-width:0}
+.leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.leyenda div{font-size:13px;color:var(--mut)}
+.leyenda b{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px;margin-bottom:2px}
+.leyenda i{width:12px;height:12px;border-radius:3px;flex:none}
+table.rub{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:22px;overflow:hidden;border-radius:12px;border:1px solid var(--bd)}
+.rub th,.rub td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+.rub th{background:var(--pn2);font-family:var(--fh);font-size:13px}
+.rub tr:last-child td{border-bottom:0}
+.rub td:first-child{font-weight:600}
+.tabla-scroll{overflow-x:auto}
+
+/* classroom */
+.aula{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+@media(max-width:900px){.aula{grid-template-columns:1fr}}
+.gc-card{background:linear-gradient(160deg,#16301f 0%,#141922 55%);border:1px solid #2c5a3a;border-radius:18px;padding:26px;position:relative;overflow:hidden}
+.gc-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(30,142,62,.35),transparent 70%)}
+.gc-logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.gc-logo svg{flex:none}
+.gc-logo b{font-family:var(--fh);font-size:20px}
+.gc-logo small{display:block;color:#9fd3ad;font-size:12px}
+.codigo{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.3);border:1px dashed #3c7a4f}
+.codigo span{font-size:12px;color:#9fd3ad}
+.codigo b{font-family:var(--fh);font-size:24px;letter-spacing:.14em}
+.estructura{display:flex;flex-direction:column;gap:10px}
+.estructura .item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+.estructura .item .i{font-size:20px;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(30,142,62,.14)}
+.estructura .item b{display:block;font-size:14px}
+.estructura .item span{font-size:13px;color:var(--mut)}
+.docente{margin-top:18px}
+.docente summary{cursor:pointer;font-weight:600;color:#9fd3ad}
+.docente ol{padding-left:20px;color:#c9d4e4;font-size:14px}
+.docente code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* atajos */
+.atajos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.atajos{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.atajos{grid-template-columns:1fr}}
+.atajo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+kbd{font-family:var(--fh);font-weight:700;font-size:13px;padding:5px 9px;border-radius:7px;background:linear-gradient(180deg,#2a3346,#1a2030);border:1px solid #3a4862;border-bottom-width:3px;white-space:nowrap}
+.atajo span{font-size:14px;color:#c9d4e4}
+
+/* diagnóstico + certificado */
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+@media(max-width:900px){.diag{grid-template-columns:1fr}}
+.cert{aspect-ratio:1.414;border-radius:12px;padding:6%;background:radial-gradient(circle at 85% 15%,rgba(255,138,31,.15),transparent 50%),linear-gradient(160deg,#151b27,#0c1018);border:1px solid #4a3a20;position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sombra)}
+.cert::before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,200,80,.25);border-radius:8px;pointer-events:none}
+.cert .c1{display:flex;align-items:center;gap:10px}
+.cert .c1 img{width:34px}
+.cert .c1 span{font-family:var(--fh);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.cert h4{font-size:clamp(13px,1.4vw,16px);color:var(--mut);font-family:Inter;font-weight:500}
+.cert .nom{font-family:var(--fh);font-size:clamp(20px,2.6vw,30px);font-weight:700;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:6px;color:#d8e2f0}
+.cert .tit{font-family:var(--fh);font-weight:800;font-size:clamp(15px,1.9vw,22px)}
+.cert .pie{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--mut)}
+.cert .sello{width:62px;height:62px;border-radius:50%;background:var(--calor);display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#170b00;font-size:12px;text-align:center;line-height:1.05;box-shadow:0 0 24px rgba(255,138,31,.45)}
+.muestra{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-family:var(--fh);font-weight:800;font-size:clamp(28px,5vw,54px);color:rgba(255,255,255,.05);letter-spacing:.2em;pointer-events:none}
+.requisitos{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.requisitos li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.requisitos li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--calor);margin-top:1px;box-shadow:0 0 12px rgba(255,138,31,.4)}
+
+/* modal quiz */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,7,10,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.ver{display:flex}
+.caja{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1a2030,#121722);border:1px solid var(--bd2);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative}
+.cerrar{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--pn);cursor:pointer}
+.qprog{height:5px;border-radius:5px;background:rgba(255,255,255,.07);margin:14px 0 20px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--calorH);transition:width .3s}
+.qtxt{font-size:18px;font-weight:600;margin-bottom:16px;font-family:var(--fh)}
+.opc{display:flex;flex-direction:column;gap:8px}
+.opc button{text-align:left;padding:13px 15px;border-radius:11px;border:1px solid var(--bd2);background:var(--pn);cursor:pointer;font-size:14.5px;transition:.15s}
+.opc button:hover:not(:disabled){border-color:var(--naranja)}
+.opc button.ok{border-color:#2fbf71;background:rgba(47,191,113,.12)}
+.opc button.mal{border-color:var(--rojo);background:rgba(255,77,61,.1)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px;color:#c9d4e4;display:none}
+.res-n{font-family:var(--fh);font-size:60px;font-weight:800;text-align:center}
+.res-t{text-align:center;color:var(--mut)}
+
+footer{border-top:1px solid var(--bd);padding:40px 0 60px;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer .logos{display:flex;align-items:center;gap:16px}
+footer .logos img{height:44px;border-radius:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--pn2);border:1px solid var(--naranja);padding:11px 18px;border-radius:12px;z-index:120;transition:.35s;font-size:14px}
+.toast.ver{transform:translateX(-50%) translateY(0)}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.revela.ok{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revela{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="ENTALPIA"><span>Escuela de Ingeniería ENTALPIA<small>Hub de Ingeniería Pioneer's</small></span></a>
+    <nav class="nav">
+      <a href="#programa">Programa</a>
+      <a href="#pensum">Pensum</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#classroom">Aula</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="../index.html">Plataforma</a>
+    </nav>
+    <button class="avance" id="btnAvance" title="Tu avance en el programa (se guarda en este navegador)">
+      <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3648" stroke-width="4"/><circle id="anillo" cx="18" cy="18" r="15" fill="none" stroke="url(#gAv)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25"/><defs><linearGradient id="gAv"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff4d3d"/></linearGradient></defs></svg>
+      <span><b id="avPct" style="color:#e4eefa;font-size:14px">0%</b><br>mi avance</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio">
+  <svg class="iso-fondo" width="100%" height="100%" aria-hidden="true">
+    <defs><pattern id="iso" width="56" height="32.33" patternUnits="userSpaceOnUse"><path d="M0 16.16 L28 0 L56 16.16 L28 32.33 Z" fill="none" stroke="#2f86e8" stroke-opacity=".18" stroke-width="1"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#iso)"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" id="hEscuela"></div>
+      <h1><span id="hNombre1"></span> <span class="grad">ENTALPIA</span></h1>
+      <p class="lema" id="hLema"></p>
+      <div class="chips" id="hChips"></div>
+      <div class="acciones">
+        <a class="btn calor" href="#classroom">🎓 Ingresar al aula</a>
+        <a class="btn" href="#pensum">Ver el pensum</a>
+        <a class="btn" href="#diagnostico">⚡ Prueba diagnóstica</a>
+      </div>
+    </div>
+    <div class="emblema" aria-hidden="true">
+      <div class="aro"><i></i></div><div class="aro a2"><i></i></div><div class="aro a3"><i></i></div>
+      <img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="">
+      <div class="tag" style="top:6%;left:-2%"><b class="grad">218 h</b>de práctica real</div>
+      <div class="tag" style="top:44%;right:-6%"><b class="grad">8</b>módulos</div>
+      <div class="tag" style="bottom:6%;left:8%"><b class="grad">Oro · Plata · Bronce</b>retos de fluidez</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRAMA ================= -->
+<section id="programa">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Perfil de egreso</span><h2>Lo que harás <span class="grad">con soltura</span> al terminar</h2><p>Un esquema de formación tipo universidad, pensado al revés: cada clase termina dentro del software, con un entregable y un tiempo objetivo.</p></div>
+    <div class="grid3" id="perfil"></div>
+    <div class="nota revela" id="notaInst"></div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Niveles de formación</span><h2>La ruta académica ENTALPIA</h2><p>Este programa corresponde al <b>Nivel Ingeniería</b>: el dominio integral de la plataforma.</p></div>
+    <div class="niveles revela" id="niveles"></div>
+  </div>
+</section>
+
+<!-- ================= PENSUM ================= -->
+<section id="pensum">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Malla curricular</span><h2>Pensum <span class="grad">Nivel Ingeniería</span></h2><p>Toca un módulo para ver sus asignaturas, temas, laboratorios y reto de fluidez. Marca los temas que vas dominando: tu avance se guarda en este navegador.</p></div>
+    <div class="malla" id="malla"></div>
+    <div class="detalle" id="detalle"></div>
+  </div>
+</section>
+
+<!-- ================= RUTAS ================= -->
+<section id="rutas" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Modalidades</span><h2>Aprende a tu ritmo, <span class="grad">sin perder rigor</span></h2></div>
+    <div class="grid3" id="rutasG"></div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN ================= -->
+<section id="evaluacion">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Sistema de evaluación</span><h2>Se aprueba con evidencia, <span class="grad">no con asistencia</span></h2><p id="escala"></p></div>
+    <div class="panel revela">
+      <div class="pesos" id="pesos"></div>
+      <div class="leyenda" id="leyenda"></div>
+      <div class="tabla-scroll"><table class="rub" id="rubrica"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASSROOM ================= -->
+<section id="classroom">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Aula permanente</span><h2>Tu campus en <span class="grad">Google Classroom</span></h2><p>El aula queda disponible siempre: materiales, laboratorios, cuestionarios y calificaciones, organizados exactamente como este pensum.</p></div>
+    <div class="aula">
+      <div class="gc-card revela">
+        <div class="gc-logo">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="4" fill="#0f9d58"/><rect x="7" y="11" width="34" height="26" rx="2" fill="#57bb8a"/><circle cx="24" cy="21" r="4" fill="#fff"/><path d="M16 33c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#fff"/><circle cx="14" cy="23" r="3" fill="#e8f5e9"/><circle cx="34" cy="23" r="3" fill="#e8f5e9"/><rect x="28" y="38" width="12" height="3" rx="1" fill="#f7cb4d"/></svg>
+          <div><b id="gcNombre"></b><small id="gcSeccion"></small></div>
+        </div>
+        <p style="margin:0;color:#c9d4e4;font-size:14px">Ingresa con tu cuenta <b>Pioneer's</b> (Google Workspace del Hub). Si aún no tienes cuenta, solicítala desde el portal de la plataforma.</p>
+        <div class="codigo"><div><span>Código de clase</span><br><b id="gcCodigo">—</b></div><button class="btn chico" id="copiarCod" style="margin-left:auto">Copiar</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn calor" id="gcBoton" target="_blank" rel="noopener">Abrir el aula en Classroom ↗</a>
+          <a class="btn" href="https://classroom.google.com/h" target="_blank" rel="noopener">Unirme con código ↗</a>
+        </div>
+        <p id="gcAviso" style="font-size:12.5px;color:#9fd3ad;margin:14px 0 0"></p>
+      </div>
+      <div class="revela">
+        <div class="estructura">
+          <div class="item"><div class="i">🗂️</div><div><b>Temas = módulos</b><span>Un tema por módulo (M0 a M6 y Proyecto de grado), en el orden del pensum.</span></div></div>
+          <div class="item"><div class="i">📘</div><div><b>Material por asignatura</b><span>Guía con temas y enlaces directos a cada herramienta de ENTALPIA LABS.</span></div></div>
+          <div class="item"><div class="i">🧪</div><div><b>Laboratorios como tareas</b><span>Entregas el .json del plano y los PDF; se califican con la rúbrica.</span></div></div>
+          <div class="item"><div class="i">📝</div><div><b>Cuestionarios en Google Forms</b><span>Autocalificables, con la explicación de cada respuesta.</span></div></div>
+          <div class="item"><div class="i">⏱️</div><div><b>Retos de fluidez y proyectos</b><span>Tareas con tiempo objetivo; los proyectos se guardan en el SGC.</span></div></div>
+          <div class="item"><div class="i">📊</div><div><b>Calificaciones ponderadas</b><span>Categorías iguales a las de la evaluación: 15 · 30 · 15 · 30 · 10.</span></div></div>
+        </div>
+        <details class="docente panel" style="margin-top:14px">
+          <summary>👩‍🏫 Para docentes: crear el aula automáticamente</summary>
+          <ol>
+            <li>Abre <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> con la cuenta Pioneer's del docente y crea un proyecto nuevo.</li>
+            <li>Pega el archivo <a href="Ingenieria_ENTALPIA/Classroom_CrearAula_ENTALPIA.gs" target="_blank"><code>Classroom_CrearAula_ENTALPIA.gs</code></a>.</li>
+            <li>En <b>Servicios</b> agrega <code>Google Classroom API</code>.</li>
+            <li>Ejecuta <code>crearAulaEntalpia()</code> y autoriza. Se crean el aula, los temas, los materiales, los laboratorios en borrador y los cuestionarios en Forms.</li>
+            <li>Copia el enlace y el código del registro de ejecución en <code>plan_estudios.json</code> → <code>classroom</code> y vuelve a publicar esta página.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ATAJOS ================= -->
+<section id="atajos" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Fluidez</span><h2>Atajos que <span class="grad">ahorran horas</span></h2><p>Los profesionales de ENTALPIA casi no usan menús. Memoriza estos y tu reto de fluidez bajará de tiempo.</p></div>
+    <div class="atajos revela" id="atajosG"></div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section id="diagnostico">
+  <div class="wrap diag">
+    <div class="revela">
+      <span class="eyebrow">Prueba diagnóstica</span>
+      <h2 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0 14px">¿Por dónde empiezas? <span class="grad">Descúbrelo en 5 minutos</span></h2>
+      <p style="color:var(--mut)">14 preguntas, dos por módulo. Al final te recomendamos el módulo de inicio y los que puedes homologar por validación.</p>
+      <button class="btn calor" id="btnDiag" style="margin-top:10px">⚡ Iniciar diagnóstico</button>
+      <h3 style="margin:42px 0 14px;font-size:22px">Requisitos de grado</h3>
+      <ul class="requisitos" id="requisitos"></ul>
+    </div>
+    <div class="revela">
+      <div class="cert">
+        <div class="muestra">MUESTRA</div>
+        <div class="c1"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt=""><span>Escuela de Ingeniería ENTALPIA</span></div>
+        <div><h4>Certifica que</h4><div class="nom">Nombre del egresado</div></div>
+        <div><h4>aprobó el programa y demostró dominio profesional como</h4><div class="tit grad" id="certTit"></div></div>
+        <div class="pie"><div>Hub de Ingeniería Pioneer's<br>Industrias I.A. Col · 218 h</div><div class="sello">ENTAL<br>PIA<br>LABS</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--mut2);text-align:center;margin-top:10px">Vista de ejemplo. Certificado de dominio profesional, no título académico.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logos"><img src="../ImagenesPlataformas/logo_entalpia.png" alt="ENTALPIA"><img src="../ImagenesPlataformas/Logo_Pioneer2.png" alt="Hub de Ingeniería Pioneer's"></div>
+    <div id="pieTxt"></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal"><div class="caja" id="caja"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = {"programa":{"nombre":"Ingeniería en Software ENTALPIA","escuela":"Escuela de Ingeniería ENTALPIA","nivel":"Nivel Ingeniería","lema":"Del primer trazo a la entrega del proyecto: domina ENTALPIA LABS con fluidez de ingeniero.","institucion":"Hub de Ingeniería Pioneer's · un desarrollo de Industrias I.A. Col","version":"Pensum 2026-1 · v1.0","modalidad":"Virtual, práctica y autodirigida, con aula permanente en Google Classroom","escala":"0,0 – 5,0 · nota mínima de aprobación 3,5","horasTotales":218,"creditos":"4,5 créditos equivalentes (1 crédito = 48 h de trabajo académico)","titulo":"Certificado de Dominio Profesional · Ingeniero en Software ENTALPIA","notaInstitucional":"La Escuela de Ingeniería ENTALPIA es un programa de formación de producto del Hub de Ingeniería Pioneer's. No es una institución de educación superior ni otorga títulos profesionales; el documento final es un Certificado de Dominio Profesional en el uso del software ENTALPIA, que no reemplaza la matrícula profesional (COPNIA u otra) exigida para firmar diseños. Su valor está en la evidencia: proyectos reales, pruebas de fluidez cronometradas y sustentación."},"classroom":{"url":"","codigoClase":"","nombreAula":"Ingeniería en Software ENTALPIA · Cohorte 2026-1","seccion":"Nivel Ingeniería","sala":"Hub de Ingeniería Pioneer's · Aula virtual"},"perfilEgreso":[{"icono":"📐","titulo":"Modela con fluidez","texto":"Dibuja redes de fluidos a presión en isométrico 3D o CAD unifilar, con accesorios en dimensiones reales, usando atajos, copiar/pegar conectado y dibujo por voz."},{"icono":"🧮","titulo":"Calcula con criterio","texto":"Elige la ecuación de flujo por rango de presión, fluido y norma; interpreta velocidades, caídas, capacidad de la red y balances de Hardy Cross."},{"icono":"🛡️","titulo":"Verifica y cumple","texto":"Audita el diseño frente a la librería de normas, corrige con la revisión del modelado y deja trazabilidad en el SGC."},{"icono":"💲","titulo":"Cotiza y planea","texto":"Obtiene despiece, presupuesto con base de precios propia, informe de costos de producción, plan de trabajo con Gantt y Plan SST."},{"icono":"📡","titulo":"Opera el modelo real","texto":"Levanta campo con el colector georreferenciado y calibra el modelo con sondas (Psinapsis) para diagnosticar la red en operación."},{"icono":"🎬","titulo":"Presenta como un profesional","texto":"Entrega con «Proceder», videos de recorrido, HTML de solo lectura, Mundo VR y el asistente Psinapsis según el público."}],"niveles":[{"nombre":"Operador","estado":"Próximamente","texto":"Uso básico de calculadoras, convertidores y apps de validación."},{"nombre":"Tecnólogo","estado":"Próximamente","texto":"Dibujo y cálculo de instalaciones internas residenciales y comerciales."},{"nombre":"Ingeniería","estado":"Disponible","texto":"Dominio integral de ENTALPIA LABS: diseño, cálculo, normativa, costos, operación y entrega."},{"nombre":"Especialización","estado":"Próximamente","texto":"Redes de gran escala, ERM, gases medicinales e industriales y modelo real."}],"rutas":[{"nombre":"Ruta estándar","duracion":"22 semanas","dedicacion":"≈10 h/semana","texto":"Un módulo cada 3 semanas, con su parcial práctico y proyecto integrador."},{"nombre":"Ruta intensiva","duracion":"11 semanas","dedicacion":"≈20 h/semana","texto":"Dos asignaturas en paralelo; ideal para equipos que adoptan ENTALPIA en una obra activa."},{"nombre":"Ruta por validación","duracion":"Variable","dedicacion":"Según diagnóstico","texto":"Haz la prueba diagnóstica: los módulos que domines se homologan con su reto de fluidez y su proyecto, sin cursar las clases."}],"evaluacion":[{"componente":"Autoevaluaciones (cuestionarios)","peso":15,"texto":"Un cuestionario corto al cierre de cada asignatura, con retroalimentación inmediata."},{"componente":"Laboratorios en el software","peso":30,"texto":"Prácticas guiadas dentro de ENTALPIA LABS; se entrega el .json del plano y las capturas o PDF pedidos."},{"componente":"Reto de fluidez cronometrado","peso":15,"texto":"Parcial práctico por tiempo: mide la agilidad real, no solo el conocimiento."},{"componente":"Proyecto integrador del módulo","peso":30,"texto":"Entregable profesional sobre un caso real o simulado, guardado en un proyecto del SGC."},{"componente":"Bitácora técnica","peso":10,"texto":"Registro de decisiones, dudas resueltas y mejoras propuestas al software."}],"rubrica":[{"criterio":"Dominio de la herramienta","peso":30,"niveles":["Requiere guía paso a paso","Usa la función con errores menores","Usa la función correcta con soltura","Combina funciones y atajos de forma óptima"]},{"criterio":"Corrección técnica","peso":30,"niveles":["Resultados incorrectos o sin verificar","Correctos con observaciones","Correctos y verificados","Correctos, verificados y justificados con la norma"]},{"criterio":"Agilidad (tiempo)","peso":20,"niveles":["Fuera de tiempo","Bronce","Plata","Oro"]},{"criterio":"Calidad del entregable","peso":20,"niveles":["Incompleto","Completo sin presentación","Completo y ordenado","Listo para el cliente"]}],"modulos":[{"id":"M0","codigo":"ENT-000","nombre":"Inducción al ecosistema ENTALPIA","semanas":1,"horas":8,"insignia":"Iniciado ENTALPIA","color":"#f5c542","objetivo":"Conocer la plataforma, la cuenta Pioneer's, el aula de Classroom y la forma de trabajar con proyectos del SGC antes de abrir el primer plano.","asignaturas":[{"codigo":"ENT-001","nombre":"La plataforma y la cuenta Pioneer's","horas":3,"temas":["Mapa de www.desarrollosdeia.org: Campus, Mundo Virtual, Psinapsis, Planes y Labs","Tecnologías básicas, herramientas de colaboración y alta ingeniería","Cuenta Pioneer's: Google Workspace, almacenamiento y membresías","Cómo usar esta aula de Google Classroom y la bitácora"],"practica":"Recorre la plataforma, abre tres herramientas de cada grupo y publica en el tablón del aula cuál usarás primero en tu trabajo y por qué.","herramientas":[{"nombre":"Portal ENTALPIA","url":"../index.html"},{"nombre":"Planes","url":"../Modales Plataforma/modal_precios.html"}]},{"codigo":"ENT-002","nombre":"Proyectos, planos y trazabilidad en el SGC","horas":3,"temas":["Qué es el SGC / SIG del Hub y por qué el plano vive dentro de un proyecto","Persistencia: copia local automática, .json, SGC con versiones y coworking","El HTML de solo lectura para compartir sin permisos de edición","Cierre de sesión por inactividad y guardado automático"],"practica":"Crea (o pide) tu proyecto de práctica en el Portal de Proyectos y deja registrado su código en la bitácora.","herramientas":[{"nombre":"Portal de Proyectos (SGC)","url":"../Modales Plataforma/ModalPortalProyectosClaude.html"}]},{"codigo":"ENT-003","nombre":"Primer contacto con Isoflux","horas":2,"temas":["Isoflux como un único archivo HTML: sin instalación, funciona sin conexión","Video demostrativo: así se dibuja un sistema completo","Manual técnico y guía integrada de Ayuda: dónde buscar"],"practica":"Mira el video demo, abre Isoflux y descarga el manual técnico y la guía desde «Ayuda». Anota 5 funciones que quieras dominar.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Video demo Isoflux","url":"../AppsPlataforma/CadgasV2/isoflux-demo-modal.html"},{"nombre":"Manual técnico (PDF)","url":"../AppsPlataforma/CadgasV2/Manual_Tecnico_Isoflux_V33.6.pdf"}]}],"proyecto":"Ficha de ingreso: perfil, proyecto SGC asignado, objetivos personales y captura de Isoflux abierto con el manual descargado.","reto":{"tarea":"Abrir el proyecto del SGC, cargar el plano de ejemplo y exportar el HTML de solo lectura","oro":"3 min","plata":"5 min","bronce":"8 min"},"quiz":[{"p":"¿Dónde se guardan los planos de Isoflux con control de versiones y edición compartida (coworking)?","o":["Solo en el disco del equipo","En los proyectos del SGC del Hub Pioneer's","En el correo del cliente","En una carpeta pública sin control"],"c":1,"e":"Isoflux se integra con el SGC mediante un servidor en Apps Script: los planos viven en los proyectos, con versiones y coworking."},{"p":"Si el navegador se cierra de forma inesperada mientras dibujas…","o":["Se pierde todo el trabajo","Debes volver a importar el PDF","La copia automática local permite recuperar el dibujo","Solo se recupera si estabas en coworking"],"c":2,"e":"Isoflux guarda una copia automática en el navegador (IndexedDB) y la recupera tras un cierre inesperado."},{"p":"¿Para qué sirve el HTML de solo lectura?","o":["Para que otros naveguen y consulten el sistema sin modificarlo","Para editar en grupo","Para cargar planos de AutoCAD","Para cambiar la licencia"],"c":0,"e":"Es un archivo que se comparte para consultar, rotar y ver fichas sin permisos de edición."},{"p":"¿Qué necesita Isoflux para funcionar?","o":["Instalar un programa de escritorio","Un servidor propio","Nada: es un HTML autocontenido que se abre en el navegador","Una tarjeta gráfica dedicada"],"c":2,"e":"Es un único documento HTML; solo las librerías de PDF/Excel se cargan bajo demanda."},{"p":"Tras una hora sin actividad en la sesión del portal…","o":["Se borra el plano","Pregunta «¿Continúas ahí?» y, sin respuesta en 60 s, guarda y cierra la sesión","Se publica el plano","No pasa nada"],"c":1,"e":"La sesión se cierra tras una hora de inactividad, guardando antes los cambios."}]},{"id":"M1","codigo":"ENT-110","nombre":"Interfaz y modelado isométrico con fluidez","semanas":3,"horas":30,"insignia":"Trazador Isométrico","color":"#ffb020","objetivo":"Dibujar redes completas en isométrico 3D o CAD unifilar con velocidad profesional, dominando la interfaz, la paleta, el panel de propiedades y los atajos.","asignaturas":[{"codigo":"ENT-111","nombre":"Anatomía de la interfaz","horas":8,"temas":["Barra por áreas: 📁 Archivo, 👁️ Vista, 📋 Control, 🧮 Iteraciones, 🛠️ Operación","Menú lateral: zoom, encuadre 1:1, girar, orbitar, vistas, medir y buscar","Pestaña de la hoja: tarjetas, cotas, textos, cuadrícula, nodos y flujo animado","Capas de visualización, fondos, rosa de los vientos y triedro","Unidades declarables y equivalencias en cada campo"],"practica":"Configura tu espacio: capas, unidades (mbar, m³/h, kW), fondo y parámetros de trazado. Entrega captura y el .json.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-112","nombre":"Trazado de redes y componentes","horas":14,"temas":["Paleta del diseñador y barra de últimos usados","Trazado: punto inicial, dirección (subir, nivel, bajar) y longitud escrita (2.5, 250mm)","Insertar componentes sobre la tubería: el tramo se divide y el componente toma su tamaño real","Copiar/pegar conectado: Ctrl+C/X, Ctrl+V con imán, Tab (anclaje) y R (girar 90°)","Acoples automáticos, niples, reducciones y uniones (roscada, bridada, soldada, termofusión, prensada)","Selección múltiple y asignación masiva de propiedades","Muros, planta del recinto, piso y tramos enterrados"],"practica":"Dibuja una red ramificada residencial (fuente, regulador, medidor, 4 equipos) y una comercial con elevadores y tramos enterrados.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-113","nombre":"Propiedades, fichas y dibujo por voz","horas":8,"temas":["Panel de propiedades: Identificación, Ubicación en terreno, Condiciones de instalación, Operación","Tarjetas, ficha completa del elemento y exportación a PDF","Imágenes por elemento: enlace, foto cargada o cámara","Dibujo por voz en tableta o celular (🎙 o tecla V)","Isométrico a mano alzada, PDF y documentos de apoyo como fuente del dibujo"],"practica":"Dicta por voz un ramal de 6 tramos y completa las fichas con fotos. Luego reconstruye una red desde un isométrico a mano alzado.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]}],"proyecto":"Modelo isométrico completo de una vivienda multifamiliar (mínimo 20 tramos), con fichas, fotos, cotas, cajetín y HTML de solo lectura.","reto":{"tarea":"Dibujar una red ramificada de 10 tramos con regulador, medidor, 3 válvulas y 4 equipos, completamente parametrizada","oro":"6 min","plata":"9 min","bronce":"14 min"},"quiz":[{"p":"¿Cómo terminas un trazado de tubería?","o":["Con Supr","Con Esc o doble clic","Cerrando el panel","Con Ctrl+S"],"c":1,"e":"Esc o doble clic termina el trazado; Ctrl+Z deshace."},{"p":"Después de Ctrl+V, ¿qué haces para conectar la copia a una tubería existente?","o":["Arrastrar con clic derecho","Clic sobre la tubería: la divide y conecta","Escribir la coordenada","Usar Archivo ▸ Importar"],"c":1,"e":"Ctrl+V muestra una sombra con imán: clic sobre un nodo lo une, clic sobre una tubería la divide para conectar."},{"p":"Mientras pegas, las teclas Tab y R sirven para…","o":["Guardar y renombrar","Cambiar el punto de anclaje y girar 90°","Abrir el auditor y la ayuda","Cambiar de capa"],"c":1,"e":"Tab cambia el punto de anclaje y R gira 90°; las etiquetas se renumeran."},{"p":"En el dibujo por voz, «norte» y «derecha» se interpretan…","o":["Ambos según la pantalla","Norte según la rosa de los vientos; derecha relativa a la pantalla","Ambos según la rosa de los vientos","Según el último tramo"],"c":1,"e":"Norte, sur, este y oeste se leen en la rosa de los vientos; derecha, izquierda, adelante y atrás son relativas a la pantalla."},{"p":"¿Qué efecto tienen las capas del usuario sobre el cálculo y el despiece?","o":["Excluyen los elementos ocultos del cálculo","Ninguno: son solo de visualización","Duplican los costos","Cambian la ecuación de flujo"],"c":1,"e":"Las capas del usuario no alteran el cálculo, el despiece ni los costos."}]},{"id":"M2","codigo":"ENT-120","nombre":"Hidráulica computacional de redes a presión","semanas":3,"horas":30,"insignia":"Hidráulico Computacional","color":"#ff8a1f","objetivo":"Calcular, simular e interpretar redes de gas natural, GLP, oxígeno, aire comprimido y nitrógeno eligiendo con criterio la ecuación y verificando cada resultado.","asignaturas":[{"codigo":"ENT-121","nombre":"Fundamentos: fluidos, rangos de presión y ecuaciones","horas":10,"temas":["La red como grafo: nodos, tramos y demanda","Baja presión (diferencia lineal P₁−P₂) frente a media/alta (P₁²−P₂²)","Catálogo de ecuaciones: Renouard, Mueller, Pole, Colebrook-White y su dominio de validez","Longitud equivalente por accesorios: Leq = L·(1 + e/100)","Conversión de unidades de presión, caudal, potencia y velocidad"],"practica":"Resuelve los mismos tramos con Renouard y Mueller en los modeladores especializados y compara con Isoflux; justifica la ecuación aplicable.","herramientas":[{"nombre":"Modelador Mueller","url":"../AppsPlataforma/Modelador Mueller V_Pro (1211).html"},{"nombre":"Modelador Renouard","url":"../AppsPlataforma/Modelador Renoaurd-V_Pro.html"},{"nombre":"Convertidor universal","url":"../AppsPlataforma/Convertidor de unidades Todas las unidades.html"}]},{"codigo":"ENT-122","nombre":"Cálculo de flujo y lectura de resultados","horas":12,"temas":["Fuente, reguladores y presión de salida; consumos por potencia o L/min","Iteraciones ▸ Cálculo: fluido, método y parámetros","Resultados por tramo y nodo; memoria matemática paso a paso","Estados: Cumple, Velocidad alta, Caída excedida, Presión agotada, Sin flujo","Redes cerradas: balance de Hardy Cross","Varias fuentes: zonas por Dijkstra multifuente y sus limitaciones"],"practica":"Calcula el modelo del M1, corrige todos los tramos que no cumplan y explica cada corrección. Repite los casos de validación A–D del manual.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Manual técnico (cap. 5 y 9)","url":"../AppsPlataforma/CadgasV2/Manual_Tecnico_Isoflux_V33.6.pdf"}]},{"codigo":"ENT-123","nombre":"Simulación de operación y capacidad","horas":8,"temas":["▶ Iterar: abrir y cerrar válvulas, niveles de cada equipo","Presión mínima de operación (17 mbar GN, 25 mbar GLP por defecto)","Capacidad de la red: factor K por presión y por velocidad","Horas de uso, perfiles de 24 h y reloj simulado","Rendimiento con dibujos grandes"],"practica":"Simula un día de operación de un restaurante: identifica la hora pico, el equipo crítico y la capacidad remanente de la red.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Calculadoras y convertidores","url":"../Modales Plataforma/tjt_convertidores_calculadoras.html"}]}],"proyecto":"Memoria de cálculo de una red comercial con anillo (Hardy Cross) y simulación de operación de 24 h, con conclusiones de capacidad.","reto":{"tarea":"Configurar fuente y consumos, calcular, y dejar en «Cumple» una red con 3 tramos no conformes","oro":"5 min","plata":"8 min","bronce":"12 min"},"quiz":[{"p":"En baja presión (instalaciones internas, ≈ ≤ 50–100 mbar) la caída se expresa como…","o":["Diferencia de cuadrados de presiones absolutas","Diferencia lineal de presiones P₁ − P₂","Relación P₂/P₁","Porcentaje de velocidad"],"c":1,"e":"En baja presión se usa la forma lineal; en media y alta, la diferencia de cuadrados porque la densidad cambia a lo largo del tramo."},{"p":"¿Con qué criterio se elige la ecuación de flujo?","o":["La que dé el resultado más favorable","Por rango de presión, fluido y norma del proyecto","Siempre Colebrook-White","La que use menos datos"],"c":1,"e":"La ecuación se elige por su dominio de validez, no por el resultado."},{"p":"Una red con anillos (cerrada) se resuelve con…","o":["Dijkstra","Método de Hardy Cross","Bisección simple","No se puede calcular"],"c":1,"e":"Isoflux muestra el balance de Hardy Cross cuando hay anillos."},{"p":"Presión mínima de operación por defecto de un equipo:","o":["17 mbar en GN y 25 mbar en GLP","25 mbar en GN y 17 mbar en GLP","60 psi en ambos","1 bar en ambos"],"c":0,"e":"Por defecto: 17 mbar en gas natural y 25 mbar en GLP."},{"p":"Un tramo marcado «Presión agotada» significa que…","o":["La velocidad es baja","El radicando de la ecuación es ≤ 0: no alcanza la presión","Falta el precio","La válvula está abierta"],"c":1,"e":"Si P₁² − k²·G·Tf·L·Z ≤ 0 la presión se agota en el tramo."}]},{"id":"M3","codigo":"ENT-130","nombre":"Regulación, medición y GLP","semanas":3,"horas":30,"insignia":"Maestro de Regulación","color":"#ff5a36","objetivo":"Diseñar y verificar estaciones de regulación y medición, seleccionar reguladores y modelar sistemas de GLP en fase vapor y líquida, incluida la vaporización.","asignaturas":[{"codigo":"ENT-131","nombre":"Modelador de ERM","horas":10,"temas":["Flujo guiado en 4 pasos: servicio, configuración, cálculos y resultado","Cg del regulador y del monitor, aperturas y ajustes en cascada","Enfriamiento Joule-Thomson y precalentamiento","Tuberías por velocidad, filtro, medidor por caudal real y orificio de la válvula de alivio","Medidores, electrocorrectores y registro en simulación"],"practica":"Diseña la ERM de un cliente industrial y compara el resultado con el de la red aguas abajo en Isoflux.","herramientas":[{"nombre":"Isoflux · Iteraciones ▸ ERM","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-132","nombre":"Selección de reguladores GN / GLP","horas":8,"temas":["Selector de reguladores GN/GLP: datos de entrada y criterios","Catálogo de reguladores y fichas técnicas","Primera y segunda etapa; regulación en cascada","Componentes direccionales e instalación al revés: efectos en la simulación"],"practica":"Selecciona la regulación de un edificio con GLP y de un comercio con GN; justifica marca, modelo y presiones de ajuste.","herramientas":[{"nombre":"Selector de reguladores","url":"../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html"},{"nombre":"Catálogo de reguladores","url":"../AppsPlataforma/app_catalogo_reguladores.html"}]},{"codigo":"ENT-133","nombre":"GLP: almacenamiento, vaporización y fase líquida","horas":12,"temas":["Tanques como fuente y acoplamiento tanque–red","VaporGLP: capacidad de vaporización y dimensionamiento de tanques","Redes de GLP en fase líquida y carrotanques como fuente","Convertidor universal GLP y distanciamientos de tanques"],"practica":"Dimensiona el almacenamiento de GLP de un conjunto residencial: vaporización, tanques, red líquida y red en vapor.","herramientas":[{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"GLP Líquido","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"Convertidor GLP","url":"../AppsPlataforma/app_convertidor_universal_glp.html"}]}],"proyecto":"Sistema de GLP completo para un conjunto residencial: tanques, vaporización, regulación en dos etapas, red y memoria técnica.","reto":{"tarea":"Ejecutar el modelador de ERM de punta a punta para un caudal dado y entregar el resultado","oro":"7 min","plata":"10 min","bronce":"15 min"},"quiz":[{"p":"El Modelador de ERM sigue un flujo guiado de…","o":["2 pasos","4 pasos: servicio, configuración, cálculos y resultado","6 pasos","Un único formulario"],"c":1,"e":"Es un flujo guiado en cuatro pasos."},{"p":"¿Qué fenómeno térmico considera el modelador de ERM?","o":["Efecto Seebeck","Enfriamiento Joule-Thomson y precalentamiento","Radiación solar","Dilatación del concreto"],"c":1,"e":"Calcula el enfriamiento Joule-Thomson y la necesidad de precalentamiento."},{"p":"En la simulación, un regulador instalado al revés…","o":["Funciona igual","Bloquea el paso: aguas abajo queda sin suministro","Duplica la presión","Se ignora"],"c":1,"e":"Los elementos direccionales al revés se modelan: reguladores y cheques bloquean el paso."},{"p":"El electrocorrector aplica la expresión…","o":["Vb = Vm·(P/Pb)·(Tb/T)","Vb = Vm + P","Vb = Vm·T/P","Vb = Vm"],"c":0,"e":"Corrige el volumen medido a condiciones base: Vb = Vm·(P/Pb)·(Tb/T)."},{"p":"La capacidad de la red se obtiene buscando…","o":["El diámetro mínimo","El mayor factor K que multiplica la demanda sin que ningún equipo baje de su presión mínima (y sin superar la velocidad máxima)","El tramo más largo","La presión de la fuente"],"c":1,"e":"Capacidad = Qinst·mín(Kp, Kv)."}]},{"id":"M4","codigo":"ENT-140","nombre":"Normativa, validación técnica y costos","semanas":3,"horas":30,"insignia":"Auditor Normativo","color":"#e0457b","objetivo":"Verificar el cumplimiento normativo del diseño, usar las apps de validación técnica y transformar el modelo en despiece, presupuesto e informe de costos de producción.","asignaturas":[{"codigo":"ENT-141","nombre":"Auditor normativo y librería de normas","horas":10,"temas":["Auditor: comparación del dibujo con requisitos por numerales y auditoría en vivo","Librería de normas filtrada por fluido (Res. 90902, NTC 2505, 3631, 3728, NFPA 54, 58, 99, ISO 7396-1, RETIE…)","🔎 Revisión del modelado: ecuación, modelado e hidráulica, con correcciones una por una","Gestor normativo de la plataforma"],"practica":"Audita el proyecto del M2, aplica las correcciones pertinentes y documenta las que rechazas y por qué.","herramientas":[{"nombre":"Isoflux · Control ▸ Auditor","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Gestor normativo","url":"../AppsPlataforma/app_gestor_normativo.html"}]},{"codigo":"ENT-142","nombre":"Validaciones técnicas especializadas","horas":8,"temas":["Ventilación de recintos (NTC 3631) con la calculadora especializada","Ubicación y requisitos de artefactos (NTC 3833) con las apps evaluadoras","Inspector de vacíos internos y calibrador de combustión","Códigos de error de calentadores"],"practica":"Valida la ventilación y la ubicación de artefactos de la vivienda del M1 y anexa los informes.","herramientas":[{"nombre":"Validaciones técnicas","url":"../Modales Plataforma/tjt_validacionestecnicas.html"},{"nombre":"Calculadora de ventilación NTC 3631","url":"../AppsPlataforma/Calculadora de ventilacion 3631 V_Pro.html"}]},{"codigo":"ENT-143","nombre":"Despiece, presupuesto e informe de costos","horas":12,"temas":["Operación ▸ Despiece: tuberías, accesorios deducidos, componentes, soportería y mano de obra","Lista de precios y base histórica propia (mediana de datos recientes)","Informe de costos de producción: Parte A (propuesta al cliente, AIU, curva S) y Parte B (compras)","Análisis ABC, desperdicio, indicadores (costo por metro, kW y punto) y sensibilidad ±10 %","Pintura, protección catódica y señalización en el presupuesto"],"practica":"Genera el presupuesto y el informe de costos del proyecto del M3 y redacta la propuesta económica para el cliente.","herramientas":[{"nombre":"Isoflux · Despiece","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]}],"proyecto":"Expediente de cumplimiento normativo + propuesta económica (Parte A) e informe de compras (Parte B) de un proyecto comercial.","reto":{"tarea":"Auditar, corregir y generar el presupuesto en PDF y Excel de un plano dado","oro":"8 min","plata":"12 min","bronce":"18 min"},"quiz":[{"p":"¿Qué hace el auditor normativo?","o":["Calcula precios","Compara el dibujo con los requisitos de las normas por numerales y sugiere correcciones","Dibuja la red","Envía el plano al cliente"],"c":1,"e":"Compara por numerales, sugiere correcciones y puede auditar en vivo."},{"p":"La librería de normas se filtra por…","o":["Fecha de compra","Fluido","Color de la tubería","Nombre del cliente"],"c":1,"e":"La librería se filtra por fluido e incluye plantillas de referencia."},{"p":"¿De dónde salen los precios del despiece?","o":["De una consulta Web obligatoria","De la lista de precios y la base histórica propia (mediana reciente)","Se inventan","Del fabricante automáticamente"],"c":1,"e":"La consulta Web se retiró por su costo; se usa la base histórica propia."},{"p":"En el análisis ABC del informe de costos, la clase A agrupa…","o":["Los ítems hasta el 80 % acumulado del costo","Los ítems más baratos","Solo la mano de obra","Los ítems sin precio"],"c":0,"e":"Clase A hasta el 80 % acumulado; B hasta el 95 %."},{"p":"La Parte A del informe de costos de producción está dirigida a…","o":["Compras","El cliente (propuesta económica)","El interventor","La DIAN"],"c":1,"e":"Parte A: propuesta económica para el cliente; Parte B: costos de producción para compras."}]},{"id":"M5","codigo":"ENT-150","nombre":"Gestión de proyectos, campo y operación","semanas":3,"horas":30,"insignia":"Gestor de Operación","color":"#9b5cff","objetivo":"Llevar el diseño a obra y a operación: levantamiento georreferenciado, plan de trabajo, SST, mantenimiento, instrumentación y modelo real con sondas.","asignaturas":[{"codigo":"ENT-151","nombre":"Levantamiento de campo georreferenciado","horas":10,"temas":["📍 Campo ▸ Plantilla y colector: enlace de campo con proyecto, correos y vigencia","Colector móvil: tag, GPS promediado, cinta en dos pasos, fotos, firma y bitácora","Trabajo sin señal: borrador recuperable y cola de publicación","Importar y trazar: JSON del colector, Excel, KML/KMZ, GPX, GeoJSON y CSV","Geodesia del levantamiento (CTM12)"],"practica":"Levanta con el colector un recorrido real (mínimo 10 puntos) e impórtalo en Isoflux para trazar la red.","herramientas":[{"nombre":"Colector de campo","url":"../Modales Plataforma/ColectorCampo.html"},{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-152","nombre":"Plan de trabajo, SST y mantenimiento","horas":10,"temas":["🛠️ Operación ▸ Plan de trabajo: fases, predecesoras, responsables y Gantt","«Generar desde el dibujo»: horas-hombre por unidad; duración = h-h ÷ (8 h × cuadrillas)","Plan SST: permisos, EPP, matriz de peligros GTC 45 y ATS","Fichas de trabajo y cronograma de mantenimiento","ENTALPIA Planner y sincronización con el SGC"],"practica":"Genera el plan de obra y el Plan SST del proyecto del M4 con dos cuadrillas y exporta a PDF y Excel.","herramientas":[{"nombre":"Isoflux · Operación","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"ENTALPIA Planner","url":"../AppsPlataforma/app_entalpiaplaner.html"}]},{"codigo":"ENT-153","nombre":"Instrumentación, telemetría y modelo real","horas":10,"temas":["Electricidad, telemetría y puesta a tierra (Dwight, IEEE 142)","Instrumentación y control (P&ID), etiquetas en vivo y panel de sensores","Psinapsis · Sondas: hoja de vida de cada sensor","Modelo real: calibración con lecturas de presión, temperatura y caudal"],"practica":"Instrumenta la red con 3 sondas, calibra el modelo real y explica la desviación frente al teórico.","herramientas":[{"nombre":"Psinapsis · Sondas","url":"../Modales Plataforma/modal_network.html"},{"nombre":"Isoflux · Iteraciones","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]}],"proyecto":"Paquete de obra y operación: levantamiento, plan de trabajo con Gantt, Plan SST, cronograma de mantenimiento y modelo real calibrado.","reto":{"tarea":"Importar un levantamiento KML, trazar la red y generar el plan de trabajo desde el dibujo","oro":"6 min","plata":"9 min","bronce":"14 min"},"quiz":[{"p":"En «Generar desde el dibujo», la duración de una actividad es…","o":["h-h × cuadrillas","h-h ÷ (8 h × cuadrillas)","Siempre 1 día","La que escriba el cliente"],"c":1,"e":"Cada actividad tiene horas-hombre por unidad y diámetro; duración = h-h ÷ (8 h × cuadrillas)."},{"p":"El avance de una ficha de trabajo «en curso» se toma como…","o":["0 %","25 %","50 %","100 %"],"c":2,"e":"Programada 0 %, en curso 50 %, realizada 100 %."},{"p":"El Plan SST usa como matriz de peligros…","o":["GTC 45","ISO 9001","NFPA 58","RETIE"],"c":0,"e":"Incluye permisos, EPP, matriz de peligros GTC 45 y el ATS de cada actividad."},{"p":"Si el técnico de campo se queda sin señal…","o":["Pierde los puntos","Todo se guarda en el celular y la publicación sale sola al volver la conexión","Debe repetir el levantamiento","El colector no abre"],"c":1,"e":"Borrador recuperable, cola de publicación y colector instalado que abre sin internet."},{"p":"El modelo real es…","o":["Un dibujo en 2D","El mismo cálculo calibrado con lecturas de sondas en campo","Una foto de la obra","El presupuesto final"],"c":1,"e":"Calibra con presión de suministro, temperatura y caudal medidos para diagnosticar desviaciones."}]},{"id":"M6","codigo":"ENT-160","nombre":"Inteligencia artificial, presentación e inmersión","semanas":3,"horas":30,"insignia":"Presentador Inmersivo","color":"#3f7bff","objetivo":"Acelerar el trabajo con el asistente Psinapsis y entregar proyectos de alto impacto: paquete «Proceder», videos de recorrido, solo lectura y Mundo VR.","asignaturas":[{"codigo":"ENT-161","nombre":"Psinapsis: el asistente del dibujo","horas":10,"temas":["«Pregúntale a Psinapsis…» y Ctrl+Espacio","Consultas en lenguaje natural: presión, caudal, tramo crítico, presupuesto, duración, riesgos y normas","«¿Qué debo mejorar?»: buenas prácticas y correcciones con «Aplicar» y confirmación","Resumen según el público: cliente, contratista o interventor"],"practica":"Resuelve 15 preguntas de diseño solo con Psinapsis y compara el tiempo con hacerlo por menús.","herramientas":[{"nombre":"Isoflux · Psinapsis","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-162","nombre":"Entrega profesional y presentación en video","horas":10,"temas":["🚀 Iteraciones ▸ Proceder: cálculo, revisión, planes, costos y paquete .zip por carpetas","👁️ Vista ▸ Presentación y video: construcción progresiva, dron, caminata, inspección e inmersivo","MP4 en HD, Full HD, vertical o cuadrado; portada, rótulos y cajetín","Expediente PDF y HTML de solo lectura para el cliente"],"practica":"Produce el paquete de entrega y un video vertical de 60 s para redes sociales del proyecto del M5.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"ENT-163","nombre":"Mundo VR y visualización avanzada","horas":10,"temas":["Recorrido inmersivo en primera persona y visor estéreo (64 mm) con giroscopio","Mundo Virtual ENTALPIA: «Mis planos» desde los proyectos del SGC","Visores VR Box y Meta Quest","Diagramas de Voronoi para zonificación y cobertura"],"practica":"Presenta tu proyecto en el Mundo Virtual con un visor y graba la experiencia para la bitácora.","herramientas":[{"nombre":"Mundo VR","url":"../Modales Plataforma/modal_catalogovr.html"},{"nombre":"Voronoi","url":"../AppsPlataforma/Voronoi_V1_Entalpia_Lab.html"}]}],"proyecto":"Presentación ejecutiva del proyecto ante un cliente simulado: paquete «Proceder», video y recorrido en VR.","reto":{"tarea":"Ejecutar «Proceder» y exportar un video Full HD de sobrevuelo de un plano dado","oro":"4 min","plata":"6 min","bronce":"10 min"},"quiz":[{"p":"¿Cuál es el atajo para preguntarle a Psinapsis desde la barra superior?","o":["Ctrl+P","Ctrl+Espacio","Alt+F4","Shift+Q"],"c":1,"e":"Ctrl+Espacio abre la pregunta a Psinapsis."},{"p":"La versión gratuita de Psinapsis…","o":["Cobra por pregunta","Usa un motor local: no necesita conexión ni tiene costo por pregunta","Requiere GPU","Solo funciona en inglés"],"c":1,"e":"La V23.0 gratuita reconoce intenciones con reglas y consulta las funciones del propio Isoflux."},{"p":"Las correcciones que propone Psinapsis se aplican…","o":["Automáticamente","Solo con «Aplicar» y confirmación; quedan registradas y se deshacen con Ctrl+Z","Al cerrar el plano","Nunca"],"c":1,"e":"Siempre con confirmación, registro de revisiones y deshacer."},{"p":"¿Qué hace 🚀 Proceder?","o":["Borra el plano","Ejecuta cálculo, revisiones, planes, SST, protección catódica y costos, y empaqueta todo en un .zip","Abre el correo","Cambia de versión"],"c":1,"e":"Genera los documentos de conclusiones y los empaqueta por carpetas con un resumen de entrega."},{"p":"Si el dibujo no tiene datos de alimentación, el video de recorrido…","o":["No se genera","Usa una copia con datos de prueba y lo advierte en pantalla","Inventa resultados sin avisar","Se exporta en blanco"],"c":1,"e":"Usa datos de prueba dimensionados con la capacidad de la red y lo advierte."}]},{"id":"PG","codigo":"ENT-190","nombre":"Proyecto de grado y sustentación","semanas":3,"horas":30,"insignia":"Ingeniero en Software ENTALPIA","color":"#ffe14d","objetivo":"Integrar todo el programa en un proyecto real o realista, entregado como lo haría una firma de ingeniería, y sustentarlo ante jurado.","asignaturas":[{"codigo":"ENT-191","nombre":"Taller de proyecto de grado","horas":18,"temas":["Elección del caso: residencial, comercial, industrial, gases medicinales o red externa","Diseño, cálculo, regulación, normativa, costos, plan y operación en un solo modelo","Revisiones semanales con el tutor en el aula"],"practica":"Avances semanales en Classroom (modelo .json + bitácora).","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Portal de Proyectos (SGC)","url":"../Modales Plataforma/ModalPortalProyectosClaude.html"}]},{"codigo":"ENT-192","nombre":"Sustentación y examen de fluidez final","horas":12,"temas":["Paquete de entrega «Proceder» y presentación en video o VR","Sustentación de 20 minutos ante jurado + 10 de preguntas","Examen de fluidez final: resolver un caso nuevo en vivo"],"practica":"Sustentación pública agendada desde el aula (Google Meet).","herramientas":[{"nombre":"Mundo VR","url":"../Modales Plataforma/modal_catalogovr.html"}]}],"proyecto":"Proyecto de grado completo guardado en el SGC + sustentación ante jurado.","reto":{"tarea":"Caso sorpresa: modelar, calcular, auditar y presupuestar una red nueva de 25 tramos","oro":"25 min","plata":"35 min","bronce":"50 min"},"quiz":[]}],"graduacion":["Aprobar los 7 módulos (M0–M6) con nota ≥ 3,5 / 5,0.","Lograr al menos nivel Plata en 4 de los 7 retos de fluidez.","Tener los proyectos integradores guardados en proyectos del SGC.","Aprobar y sustentar el Proyecto de Grado (ENT-190).","Mantener la bitácora técnica completa en el aula."],"atajos":[{"k":"Esc / doble clic","a":"Terminar el trazado"},{"k":"Ctrl + Z","a":"Deshacer (también un dictado completo)"},{"k":"Ctrl + C / Ctrl + X","a":"Copiar / cortar la selección"},{"k":"Ctrl + V","a":"Pegar conectado con imán"},{"k":"Tab","a":"Cambiar el punto de anclaje al pegar"},{"k":"R","a":"Girar 90° la copia"},{"k":"V","a":"Presionar para hablar (dibujo por voz)"},{"k":"Ctrl + Espacio","a":"Preguntar a Psinapsis"},{"k":"2.5 · 250mm","a":"Escribir la longitud del tramo en m o mm"}]};
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const P=PLAN.programa, MODS=PLAN.modulos;
+const CLAVE='entalpia_ing_v1';
+let est={temas:{},quiz:{},reto:{}};
+try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)est=Object.assign(est,g)}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(est))}catch(e){}};
+const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('ver');clearTimeout(toast._t);toast._t=setTimeout(()=>x.classList.remove('ver'),2400)};
+const url=u=>encodeURI(u).replace(/'/g,'%27');
+
+/* ---------- hero ---------- */
+$('#hEscuela').textContent=P.escuela+' · '+P.nivel;
+$('#hNombre1').textContent=P.nombre.replace(/\s*ENTALPIA\s*$/,'');
+$('#hLema').textContent=P.lema;
+const semTot=MODS.reduce((a,m)=>a+m.semanas,0), nAsig=MODS.reduce((a,m)=>a+m.asignaturas.length,0);
+[['🎓',P.nivel],['⏳','<b>'+P.horasTotales+' h</b> · '+semTot+' semanas'],['📚','<b>'+nAsig+'</b> asignaturas'],['🏅',P.creditos.split(' (')[0]],['🖥️','100% práctico en el software']].forEach(([i,t])=>$('#hChips').append(el('span','chip',i+' '+t)));
+$('#notaInst').innerHTML='<b>Nota institucional.</b> '+esc(P.notaInstitucional);
+$('#certTit').textContent=P.titulo.split('·').pop().trim();
+$('#pieTxt').innerHTML=esc(P.institucion)+'<br>'+esc(P.version)+' · '+esc(P.modalidad);
+
+PLAN.perfilEgreso.forEach(p=>{const c=el('div','panel perfil revela','<div class="ico">'+p.icono+'</div><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.texto)+'</p>');$('#perfil').append(c)});
+PLAN.niveles.forEach((n,i)=>$('#niveles').append(el('div','nivel'+(n.estado==='Disponible'?' on':''),'<div class="pt">'+(i+1)+'</div><h3>'+esc(n.nombre)+'</h3><div class="est">'+esc(n.estado)+'</div><p>'+esc(n.texto)+'</p>')));
+PLAN.rutas.forEach((r,i)=>$('#rutasG').append(el('div','panel ruta revela'+(i===0?' dest':''),'<h3>'+esc(r.nombre)+'</h3><div class="dur grad">'+esc(r.duracion)+'</div><div class="ded">'+esc(r.dedicacion)+'</div><p>'+esc(r.texto)+'</p>')));
+
+/* ---------- evaluación ---------- */
+const colEv=['#ffe14d','#ffb020','#ff6a1f','#e0457b','#7b2fd0'];
+$('#escala').textContent='Escala '+P.escala+'. Cada módulo combina cinco componentes:';
+PLAN.evaluacion.forEach((e,i)=>{const d=el('div','',e.peso+'%');d.style.flex=e.peso;d.style.background=colEv[i];if(i===4)d.style.color='#fff';$('#pesos').append(d);
+  $('#leyenda').append(el('div','','<b><i style="background:'+colEv[i]+'"></i>'+esc(e.componente)+' · '+e.peso+'%</b>'+esc(e.texto)))});
+let rh='<tr><th>Criterio</th><th>Peso</th><th>Insuficiente<br>0,0–2,4</th><th>Aceptable<br>2,5–3,4</th><th>Bueno<br>3,5–4,4</th><th>Excelente<br>4,5–5,0</th></tr>';
+PLAN.rubrica.forEach(r=>{rh+='<tr><td>'+esc(r.criterio)+'</td><td>'+r.peso+'%</td>'+r.niveles.map(n=>'<td>'+esc(n)+'</td>').join('')+'</tr>'});
+$('#rubrica').innerHTML=rh;
+
+/* ---------- classroom ---------- */
+const C=PLAN.classroom;
+$('#gcNombre').textContent=C.nombreAula;$('#gcSeccion').textContent=C.seccion+' · '+C.sala;
+$('#gcCodigo').textContent=C.codigoClase||'Próximamente';
+const gb=$('#gcBoton');
+if(C.url){gb.href=C.url}else{gb.href='https://classroom.google.com/h';gb.textContent='Ir a Google Classroom ↗';$('#gcAviso').textContent='La cohorte 2026-1 está en apertura: el código de clase se publicará aquí. Mientras tanto puedes avanzar con el pensum y la prueba diagnóstica.'}
+$('#copiarCod').onclick=()=>{if(!C.codigoClase){toast('El código se publicará al abrir la cohorte');return}navigator.clipboard&&navigator.clipboard.writeText(C.codigoClase).then(()=>toast('Código copiado: '+C.codigoClase))};
+
+PLAN.atajos.forEach(a=>$('#atajosG').append(el('div','atajo','<kbd>'+esc(a.k)+'</kbd><span>'+esc(a.a)+'</span>')));
+PLAN.graduacion.forEach(g=>$('#requisitos').append(el('li','',esc(g))));
+
+/* ---------- pensum ---------- */
+const temaId=(m,a,t)=>m.id+'|'+a.codigo+'|'+t;
+const totTemas=m=>m.asignaturas.reduce((s,a)=>s+a.temas.length,0);
+const hechos=m=>m.asignaturas.reduce((s,a)=>s+a.temas.filter((t,i)=>est.temas[temaId(m,a,i)]).length,0);
+const pctMod=m=>{let t=totTemas(m),h=hechos(m);let peso=t,ok=h;if(m.quiz.length){peso+=3;ok+=(est.quiz[m.id]||0)>=70?3:0}if(est.reto[m.id]){peso+=2;ok+=2}return Math.round(ok/peso*100)};
+function refrescar(){
+  MODS.forEach(m=>{const b=document.querySelector('.sem[data-id="'+m.id+'"] .barra i');if(b)b.style.width=pctMod(m)+'%'});
+  const p=Math.round(MODS.reduce((s,m)=>s+pctMod(m),0)/MODS.length);
+  $('#avPct').textContent=p+'%';$('#anillo').style.strokeDashoffset=94.25*(1-p/100);
+}
+let activo=null;
+MODS.forEach(m=>{const b=el('button','sem','<span class="cod">'+m.codigo+'</span><span class="id">'+m.id+'</span><span class="nom">'+esc(m.nombre)+'</span><span class="meta"><span>'+m.semanas+' sem</span><span>'+m.horas+' h</span></span><span class="barra"><i></i></span>');
+  b.dataset.id=m.id;b.style.setProperty('--c',m.color);b.onclick=()=>{abrir(m.id);document.getElementById('detalle').scrollIntoView({behavior:'smooth',block:'start'})};$('#malla').append(b)});
+
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const minutos=t=>parseFloat(t)*60000;
+function medalla(m,ms){if(ms<=minutos(m.reto.oro))return'🥇 Oro';if(ms<=minutos(m.reto.plata))return'🥈 Plata';if(ms<=minutos(m.reto.bronce))return'🥉 Bronce';return'Fuera de tiempo'}
+let crono=null;
+function abrir(id){
+  const m=MODS.find(x=>x.id===id);activo=id;
+  document.querySelectorAll('.sem').forEach(s=>s.classList.toggle('activo',s.dataset.id===id));
+  const d=$('#detalle');d.style.setProperty('--c',m.color);
+  let h='<div class="panel"><div class="det-cab"><div class="sello">'+m.id+'</div><div><span class="eyebrow" style="color:'+m.color+'">'+m.codigo+' · '+m.semanas+' semana'+(m.semanas>1?'s':'')+' · '+m.horas+' h</span><h3>'+esc(m.nombre)+'</h3><p>'+esc(m.objetivo)+'</p></div></div>';
+  m.asignaturas.forEach((a,ai)=>{
+    h+='<details class="asig"'+(ai===0?' open':'')+'><summary><span class="cod">'+a.codigo+'</span><span class="n">'+esc(a.nombre)+'</span><span class="h">'+a.horas+' h</span><span class="flecha">▶</span></summary><div class="cuerpo"><ul class="temas">';
+    a.temas.forEach((t,ti)=>{const k=temaId(m,a,ti);h+='<li><label><input type="checkbox" data-k="'+esc(k)+'"'+(est.temas[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>'});
+    h+='</ul><div class="lab"><b>🧪 Laboratorio:</b> '+esc(a.practica)+'</div><div class="herr">'+a.herramientas.map(x=>'<a href="'+url(x.url)+'" target="_blank" rel="noopener">↗ '+esc(x.nombre)+'</a>').join('')+'</div></div></details>';
+  });
+  h+='<div class="lab" style="margin-top:14px;background:rgba(255,138,31,.07);border-color:rgba(255,138,31,.3)"><b style="color:var(--amarillo)">🏗️ Proyecto integrador:</b> '+esc(m.proyecto)+'</div></div>';
+  const q=est.quiz[m.id], r=est.reto[m.id];
+  h+='<div class="lateral"><div class="panel"><h4>Insignia del módulo</h4><div class="insignia'+(pctMod(m)>=100?' ganada':'')+'"><div class="hex" style="background:'+m.color+'">🏅</div><div><b>'+esc(m.insignia)+'</b><small>'+(pctMod(m)>=100?'¡Ganada!':'Avance '+pctMod(m)+'% · completa temas, quiz ≥ 70% y reto')+'</small></div></div></div>';
+  h+='<div class="panel"><h4>⏱️ Reto de fluidez</h4><p>'+esc(m.reto.tarea)+'</p><div class="medallas"><div class="oro"><b>'+m.reto.oro+'</b>Oro</div><div class="plata"><b>'+m.reto.plata+'</b>Plata</div><div class="bronce"><b>'+m.reto.bronce+'</b>Bronce</div></div><div class="crono" id="crono">00:00</div><div class="fila-btn"><button class="btn chico calor" id="cIni">▶ Iniciar</button><button class="btn chico" id="cFin">■ Terminé</button></div><div class="mejor" id="cMejor">'+(r?'Tu mejor marca: '+fmt(r)+' · '+medalla(m,r):'Abre el software, inicia el cronómetro y resuelve.')+'</div></div>';
+  if(m.quiz.length)h+='<div class="panel"><h4>📝 Autoevaluación</h4><p>'+m.quiz.length+' preguntas con explicación. Aprobado con 70%.</p><button class="btn chico calor" id="bQuiz" style="margin-top:12px;width:100%;justify-content:center">'+(q!=null?'Repetir (mejor: '+q+'%)':'Presentar autoevaluación')+'</button></div>';
+  h+='</div>';
+  d.innerHTML=h;
+  d.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)est.temas[c.dataset.k]=1;else delete est.temas[c.dataset.k];guardar();refrescar();actInsignia(m)});
+  const bq=$('#bQuiz');if(bq)bq.onclick=()=>quiz(m.quiz.map(x=>Object.assign({m:m.id},x)),'Autoevaluación · '+m.id+' · '+m.nombre,res=>{est.quiz[m.id]=Math.max(est.quiz[m.id]||0,res.pct);guardar();refrescar();abrir(m.id)});
+  clearInterval(crono&&crono.t);crono=null;
+  $('#cIni').onclick=()=>{if(crono)return;const t0=Date.now();crono={t0,t:setInterval(()=>{$('#crono').textContent=fmt(Date.now()-t0)},250)};$('#cIni').textContent='En curso…'};
+  $('#cFin').onclick=()=>{if(!crono)return;clearInterval(crono.t);const ms=Date.now()-crono.t0;crono=null;$('#cIni').textContent='▶ Iniciar';
+    const med=medalla(m,ms);if(med!=='Fuera de tiempo'&&(!est.reto[m.id]||ms<est.reto[m.id])){est.reto[m.id]=ms;guardar();refrescar()}
+    $('#cMejor').textContent='Tiempo: '+fmt(ms)+' · '+med+(est.reto[m.id]?' · Mejor: '+fmt(est.reto[m.id]):'');toast(med==='Fuera de tiempo'?'Sigue practicando: puedes repetir el reto':'¡'+med+'! Registra la evidencia en Classroom');actInsignia(m)};
+}
+function actInsignia(m){const i=document.querySelector('#detalle .insignia');if(!i)return;const p=pctMod(m);i.classList.toggle('ganada',p>=100);i.querySelector('small').textContent=p>=100?'¡Ganada!':'Avance '+p+'% · completa temas, quiz ≥ 70% y reto'}
+
+/* ---------- quiz ---------- */
+function quiz(preg,titulo,fin){
+  const modal=$('#modal'),caja=$('#caja');let i=0,ok=0,porMod={};
+  const cerrar=()=>modal.classList.remove('ver');
+  function pinta(){
+    if(i>=preg.length){const pct=Math.round(ok/preg.length*100);const res={pct,porMod};
+      caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+'</div><div class="res-n grad">'+pct+'%</div><div class="res-t">'+ok+' de '+preg.length+' correctas</div><div id="extra" style="margin-top:18px"></div><div style="display:flex;justify-content:center;margin-top:18px"><button class="btn calor" id="qFin">Listo</button></div>';
+      caja.querySelector('.cerrar').onclick=cerrar;$('#qFin').onclick=cerrar;fin&&fin(res,$('#extra'));return}
+    const q=preg[i];
+    caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+' · '+(i+1)+'/'+preg.length+'</div><div class="qprog"><i style="width:'+(i/preg.length*100)+'%"></i></div><div class="qtxt">'+esc(q.p)+'</div><div class="opc">'+q.o.map((o,k)=>'<button data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><div class="expl" id="expl"></div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" id="qSig" style="display:none">Siguiente →</button></div>';
+    caja.querySelector('.cerrar').onclick=cerrar;
+    caja.querySelectorAll('.opc button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,bien=k===q.c;porMod[q.m]=porMod[q.m]||[0,0];porMod[q.m][1]++;if(bien){ok++;porMod[q.m][0]++}
+      caja.querySelectorAll('.opc button').forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===k)x.classList.add('mal')});
+      const e=$('#expl');e.style.display='block';e.innerHTML=(bien?'✅ ':'❌ ')+esc(q.e);const s=$('#qSig');s.style.display='';s.focus();s.onclick=()=>{i++;pinta()}});
+  }
+  modal.classList.add('ver');pinta();
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('ver')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('ver')});
+
+$('#btnDiag').onclick=()=>{
+  const preg=[];MODS.filter(m=>m.quiz.length).forEach(m=>{const c=m.quiz.slice().sort(()=>Math.random()-.5).slice(0,2);c.forEach(q=>preg.push(Object.assign({m:m.id},q)))});
+  quiz(preg,'Prueba diagnóstica',(res,ex)=>{
+    const dom=[],inicio=MODS.find(m=>m.quiz.length&&!(res.porMod[m.id]&&res.porMod[m.id][0]===res.porMod[m.id][1]));
+    MODS.forEach(m=>{const r=res.porMod[m.id];if(r&&r[0]===r[1])dom.push(m.id)});
+    ex.innerHTML='<div class="panel" style="padding:16px"><b>Recomendación:</b> '+(inicio?'empieza por <b style="color:'+inicio.color+'">'+inicio.id+' · '+esc(inicio.nombre)+'</b>.':'¡dominas los fundamentos! Ve directo al <b>Proyecto de grado</b> por la ruta de validación.')+(dom.length?'<br><span style="color:var(--mut);font-size:14px">Puedes solicitar homologación por validación de: '+dom.join(', ')+' (presentando su reto de fluidez y su proyecto).</span>':'')+'</div>';
+    if(inicio)setTimeout(()=>abrir(inicio.id),50);
+  });
+};
+$('#btnAvance').onclick=()=>document.getElementById('pensum').scrollIntoView({behavior:'smooth'});
+
+abrir(MODS[0].id);refrescar();
+
+/* revelado */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ok');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.revela').forEach(x=>io?io.observe(x):x.classList.add('ok'));
+})();
+</script>
+</body>
+</html>

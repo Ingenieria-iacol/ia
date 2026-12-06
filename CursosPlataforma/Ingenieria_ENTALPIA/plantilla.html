@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ingeniería en Software ENTALPIA · Escuela de Ingeniería ENTALPIA</title>
+<meta name="description" content="Programa de formación nivel Ingeniería para dominar ENTALPIA LABS e Isoflux con fluidez: diseño, cálculo, normativa, costos, operación y entrega.">
+<link rel="icon" href="../ImagenesPlataformas/entalpia_E_icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#0e1219; --pn:#141922; --pn2:#1a2030; --bd:#2a3648; --bd2:#36445c;
+  --tx:#e4eefa; --mut:#93a3ba; --mut2:#6c7d96;
+  --amarillo:#ffe14d; --naranja:#ff8a1f; --rojo:#ff4d3d; --violeta:#4b2a9a; --indigo:#1b1352;
+  --azul:#2f86e8; --azul2:#1f6fd1;
+  --calor:linear-gradient(180deg,#fff04a 0%,#ffb020 28%,#ff6a1f 55%,#c2306a 78%,#3a1e7a 100%);
+  --calorH:linear-gradient(90deg,#ffe14d 0%,#ff8a1f 40%,#ff4d3d 65%,#7b2fd0 100%);
+  --metal:linear-gradient(135deg,#9bd0ff 0%,#2f6fcf 45%,#1b4a9a 70%,#86bdf4 100%);
+  --r:14px; --fh:"Exo 2",Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --sombra:0 10px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--fh);line-height:1.15;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+.grad{background:var(--calorH);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;border:1px solid var(--bd2);background:var(--pn);text-decoration:none;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{border-color:var(--naranja);transform:translateY(-1px)}
+.btn.calor{background:var(--calorH);border:0;color:#1a0f05;box-shadow:0 6px 24px rgba(255,138,31,.35)}
+.btn.calor:hover{box-shadow:0 8px 32px rgba(255,138,31,.55)}
+.btn.chico{padding:7px 13px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--bd);font-size:13px;color:var(--mut)}
+.chip b{color:var(--tx)}
+.eyebrow{font-family:var(--fh);letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--naranja);font-weight:700}
+section{padding:78px 0;position:relative}
+.sec-titulo{display:flex;flex-direction:column;gap:10px;margin-bottom:34px;max-width:780px}
+.sec-titulo h2{font-size:clamp(26px,3.4vw,38px)}
+.sec-titulo p{color:var(--mut);margin:0}
+
+/* ---------- barra superior ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(10,13,18,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,200,40,.45))}
+.marca span{font-family:var(--fh);font-weight:700;font-size:15px;line-height:1.1}
+.marca small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--mut)}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500}
+.nav a:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.avance{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);cursor:pointer;background:none;border:0}
+.avance svg{transform:rotate(-90deg)}
+@media(max-width:980px){.nav{display:none}.avance{margin-left:auto}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:
+   radial-gradient(900px 520px at 78% 30%,rgba(255,138,31,.18),transparent 60%),
+   radial-gradient(700px 520px at 92% 85%,rgba(91,47,208,.28),transparent 60%),
+   radial-gradient(600px 420px at 8% 12%,rgba(47,134,232,.14),transparent 60%)}
+.iso-fondo{position:absolute;inset:0;z-index:-1;opacity:.5;
+  -webkit-mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.01em;margin:14px 0 16px}
+.hero .lema{font-size:clamp(16px,1.6vw,19px);color:#c8d4e6;max-width:620px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}
+.hero .acciones{display:flex;flex-wrap:wrap;gap:12px}
+.emblema{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;width:100%}
+.emblema .aro{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,180,60,.25);animation:gira 40s linear infinite}
+.emblema .aro.a2{inset:9%;border-style:dashed;border-color:rgba(123,47,208,.45);animation-duration:60s;animation-direction:reverse}
+.emblema .aro.a3{inset:18%;border-color:rgba(47,134,232,.35);animation-duration:26s}
+.emblema .aro i{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--amarillo);box-shadow:0 0 16px var(--amarillo)}
+.emblema .aro.a2 i{background:#9b5cff;box-shadow:0 0 16px #9b5cff}
+.emblema .aro.a3 i{background:var(--azul);box-shadow:0 0 16px var(--azul)}
+.emblema img{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;filter:drop-shadow(0 0 40px rgba(255,170,40,.55));animation:flota 6s ease-in-out infinite}
+.emblema .tag{position:absolute;padding:8px 12px;border-radius:10px;background:rgba(20,25,34,.88);border:1px solid var(--bd);font-size:12px;backdrop-filter:blur(6px);box-shadow:var(--sombra)}
+.emblema .tag b{display:block;font-family:var(--fh);font-size:18px}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flota{50%{transform:translateY(-10px)}}
+
+/* ---------- tarjetas genéricas ---------- */
+.panel{background:linear-gradient(180deg,rgba(26,32,48,.85),rgba(20,25,34,.85));border:1px solid var(--bd);border-radius:var(--r);padding:22px;position:relative}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid3,.grid4{grid-template-columns:1fr}}
+.perfil .ico{font-size:26px;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:rgba(255,138,31,.1);border:1px solid rgba(255,138,31,.25);margin-bottom:14px}
+.perfil h3{font-size:18px;margin-bottom:6px}
+.perfil p{margin:0;color:var(--mut);font-size:14px}
+
+.nota{border-left:3px solid var(--naranja);background:rgba(255,138,31,.06);padding:14px 18px;border-radius:0 10px 10px 0;color:#d6dfec;font-size:14px;margin-top:26px}
+.nota b{color:var(--amarillo)}
+
+/* niveles */
+.niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.niveles::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--bd),var(--naranja),var(--bd))}
+.nivel{text-align:center;padding:0 12px;position:relative}
+.nivel .pt{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pn);border:2px solid var(--bd2);font-family:var(--fh);font-weight:800;font-size:20px;color:var(--mut)}
+.nivel.on .pt{background:var(--calor);border:0;color:#170b00;box-shadow:0 0 0 6px rgba(255,138,31,.15),0 0 34px rgba(255,138,31,.55)}
+.nivel h3{font-size:17px}
+.nivel .est{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut2);margin:4px 0 6px}
+.nivel.on .est{color:var(--amarillo)}
+.nivel p{font-size:13px;color:var(--mut);margin:0}
+@media(max-width:760px){.niveles{grid-template-columns:1fr 1fr;row-gap:26px}.niveles::before{display:none}}
+
+/* ---------- malla curricular ---------- */
+.malla{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:26px}
+@media(max-width:1000px){.malla{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.malla{grid-template-columns:repeat(2,1fr)}}
+.sem{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px 12px 14px;cursor:pointer;text-align:left;position:relative;overflow:hidden;transition:.2s;min-height:150px;display:flex;flex-direction:column}
+.sem::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.sem:hover{transform:translateY(-3px);border-color:var(--c)}
+.sem.activo{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 12px 30px rgba(0,0,0,.4);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--pn)),var(--pn))}
+.sem .cod{font-size:11px;color:var(--mut2);font-weight:600;letter-spacing:.06em}
+.sem .id{font-family:var(--fh);font-weight:800;font-size:22px;color:var(--c)}
+.sem .nom{font-size:13px;font-weight:600;line-height:1.3;margin-top:4px;flex:1}
+.sem .meta{font-size:11px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.sem .barra{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.sem .barra i{display:block;height:100%;width:0;background:var(--c);transition:width .4s}
+
+.detalle{display:grid;grid-template-columns:1fr 330px;gap:18px}
+@media(max-width:980px){.detalle{grid-template-columns:1fr}}
+.det-cab{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.det-cab .sello{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-family:var(--fh);font-weight:800;font-size:22px;color:#120a02;background:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}
+.det-cab h3{font-size:clamp(20px,2.4vw,28px)}
+.det-cab p{margin:6px 0 0;color:var(--mut)}
+.asig{border:1px solid var(--bd);border-radius:12px;margin-top:12px;background:rgba(10,13,18,.5);overflow:hidden}
+.asig>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.asig>summary::-webkit-details-marker{display:none}
+.asig>summary .cod{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 8px;border-radius:6px}
+.asig>summary .n{font-weight:600;flex:1}
+.asig>summary .h{font-size:12px;color:var(--mut)}
+.asig>summary .flecha{transition:.2s;color:var(--mut)}
+.asig[open]>summary .flecha{transform:rotate(90deg)}
+.asig .cuerpo{padding:0 16px 16px}
+.temas{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:4px}
+.temas label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.temas label:hover{background:rgba(255,255,255,.04)}
+.temas input{appearance:none;flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--bd2);margin-top:2px;display:grid;place-items:center;cursor:pointer}
+.temas input:checked{background:var(--c);border-color:var(--c)}
+.temas input:checked::after{content:"✓";font-size:12px;font-weight:800;color:#120a02}
+.temas input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.lab{background:rgba(47,134,232,.07);border:1px solid rgba(47,134,232,.25);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.lab b{color:#8fc3ff}
+.herr{display:flex;flex-wrap:wrap;gap:8px}
+.herr a{font-size:13px;padding:7px 12px;border-radius:8px;background:var(--pn2);border:1px solid var(--bd2);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.herr a:hover{border-color:var(--azul)}
+.lateral{display:flex;flex-direction:column;gap:14px}
+.lateral .panel h4{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:10px}
+.lateral .panel p{margin:0;font-size:14px}
+.insignia{display:flex;align-items:center;gap:12px}
+.insignia .hex{flex:none;width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);display:grid;place-items:center;font-size:22px;filter:grayscale(1) brightness(.6);transition:.4s}
+.insignia.ganada .hex{filter:none;box-shadow:0 0 20px var(--c)}
+.insignia small{display:block;color:var(--mut);font-size:12px}
+.medallas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.medallas div{text-align:center;padding:8px 4px;border-radius:8px;background:rgba(255,255,255,.04);font-size:12px;color:var(--mut)}
+.medallas b{display:block;font-family:var(--fh);font-size:16px;color:var(--tx)}
+.medallas .oro b{color:#ffd54a}.medallas .plata b{color:#d5dde8}.medallas .bronce b{color:#e3965a}
+.crono{font-family:var(--fh);font-size:34px;font-weight:800;text-align:center;letter-spacing:.04em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.fila-btn{display:flex;gap:8px;flex-wrap:wrap}
+.fila-btn .btn{flex:1;justify-content:center}
+.mejor{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+
+/* rutas y evaluación */
+.ruta h3{font-size:19px;margin-bottom:4px}
+.ruta .dur{font-family:var(--fh);font-size:30px;font-weight:800;margin:10px 0 2px}
+.ruta .ded{font-size:13px;color:var(--mut);margin-bottom:12px}
+.ruta p{margin:0;color:#c9d4e4;font-size:14px}
+.ruta.dest{border-color:rgba(255,138,31,.5)}
+.pesos{display:flex;height:48px;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.pesos div{display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#160b02;font-size:15px;min-width:0}
+.leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.leyenda div{font-size:13px;color:var(--mut)}
+.leyenda b{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px;margin-bottom:2px}
+.leyenda i{width:12px;height:12px;border-radius:3px;flex:none}
+table.rub{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:22px;overflow:hidden;border-radius:12px;border:1px solid var(--bd)}
+.rub th,.rub td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+.rub th{background:var(--pn2);font-family:var(--fh);font-size:13px}
+.rub tr:last-child td{border-bottom:0}
+.rub td:first-child{font-weight:600}
+.tabla-scroll{overflow-x:auto}
+
+/* classroom */
+.aula{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+@media(max-width:900px){.aula{grid-template-columns:1fr}}
+.gc-card{background:linear-gradient(160deg,#16301f 0%,#141922 55%);border:1px solid #2c5a3a;border-radius:18px;padding:26px;position:relative;overflow:hidden}
+.gc-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(30,142,62,.35),transparent 70%)}
+.gc-logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.gc-logo svg{flex:none}
+.gc-logo b{font-family:var(--fh);font-size:20px}
+.gc-logo small{display:block;color:#9fd3ad;font-size:12px}
+.codigo{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.3);border:1px dashed #3c7a4f}
+.codigo span{font-size:12px;color:#9fd3ad}
+.codigo b{font-family:var(--fh);font-size:24px;letter-spacing:.14em}
+.estructura{display:flex;flex-direction:column;gap:10px}
+.estructura .item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+.estructura .item .i{font-size:20px;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(30,142,62,.14)}
+.estructura .item b{display:block;font-size:14px}
+.estructura .item span{font-size:13px;color:var(--mut)}
+.docente{margin-top:18px}
+.docente summary{cursor:pointer;font-weight:600;color:#9fd3ad}
+.docente ol{padding-left:20px;color:#c9d4e4;font-size:14px}
+.docente code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* atajos */
+.atajos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.atajos{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.atajos{grid-template-columns:1fr}}
+.atajo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+kbd{font-family:var(--fh);font-weight:700;font-size:13px;padding:5px 9px;border-radius:7px;background:linear-gradient(180deg,#2a3346,#1a2030);border:1px solid #3a4862;border-bottom-width:3px;white-space:nowrap}
+.atajo span{font-size:14px;color:#c9d4e4}
+
+/* diagnóstico + certificado */
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+@media(max-width:900px){.diag{grid-template-columns:1fr}}
+.cert{aspect-ratio:1.414;border-radius:12px;padding:6%;background:radial-gradient(circle at 85% 15%,rgba(255,138,31,.15),transparent 50%),linear-gradient(160deg,#151b27,#0c1018);border:1px solid #4a3a20;position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sombra)}
+.cert::before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,200,80,.25);border-radius:8px;pointer-events:none}
+.cert .c1{display:flex;align-items:center;gap:10px}
+.cert .c1 img{width:34px}
+.cert .c1 span{font-family:var(--fh);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.cert h4{font-size:clamp(13px,1.4vw,16px);color:var(--mut);font-family:Inter;font-weight:500}
+.cert .nom{font-family:var(--fh);font-size:clamp(20px,2.6vw,30px);font-weight:700;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:6px;color:#d8e2f0}
+.cert .tit{font-family:var(--fh);font-weight:800;font-size:clamp(15px,1.9vw,22px)}
+.cert .pie{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--mut)}
+.cert .sello{width:62px;height:62px;border-radius:50%;background:var(--calor);display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#170b00;font-size:12px;text-align:center;line-height:1.05;box-shadow:0 0 24px rgba(255,138,31,.45)}
+.muestra{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-family:var(--fh);font-weight:800;font-size:clamp(28px,5vw,54px);color:rgba(255,255,255,.05);letter-spacing:.2em;pointer-events:none}
+.requisitos{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.requisitos li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.requisitos li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--calor);margin-top:1px;box-shadow:0 0 12px rgba(255,138,31,.4)}
+
+/* modal quiz */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,7,10,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.ver{display:flex}
+.caja{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1a2030,#121722);border:1px solid var(--bd2);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative}
+.cerrar{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--pn);cursor:pointer}
+.qprog{height:5px;border-radius:5px;background:rgba(255,255,255,.07);margin:14px 0 20px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--calorH);transition:width .3s}
+.qtxt{font-size:18px;font-weight:600;margin-bottom:16px;font-family:var(--fh)}
+.opc{display:flex;flex-direction:column;gap:8px}
+.opc button{text-align:left;padding:13px 15px;border-radius:11px;border:1px solid var(--bd2);background:var(--pn);cursor:pointer;font-size:14.5px;transition:.15s}
+.opc button:hover:not(:disabled){border-color:var(--naranja)}
+.opc button.ok{border-color:#2fbf71;background:rgba(47,191,113,.12)}
+.opc button.mal{border-color:var(--rojo);background:rgba(255,77,61,.1)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px;color:#c9d4e4;display:none}
+.res-n{font-family:var(--fh);font-size:60px;font-weight:800;text-align:center}
+.res-t{text-align:center;color:var(--mut)}
+
+footer{border-top:1px solid var(--bd);padding:40px 0 60px;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer .logos{display:flex;align-items:center;gap:16px}
+footer .logos img{height:44px;border-radius:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--pn2);border:1px solid var(--naranja);padding:11px 18px;border-radius:12px;z-index:120;transition:.35s;font-size:14px}
+.toast.ver{transform:translateX(-50%) translateY(0)}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.revela.ok{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revela{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="ENTALPIA"><span>Escuela de Ingeniería ENTALPIA<small>Hub de Ingeniería Pioneer's</small></span></a>
+    <nav class="nav">
+      <a href="#programa">Programa</a>
+      <a href="#pensum">Pensum</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#classroom">Aula</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="../index.html">Plataforma</a>
+    </nav>
+    <button class="avance" id="btnAvance" title="Tu avance en el programa (se guarda en este navegador)">
+      <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3648" stroke-width="4"/><circle id="anillo" cx="18" cy="18" r="15" fill="none" stroke="url(#gAv)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25"/><defs><linearGradient id="gAv"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff4d3d"/></linearGradient></defs></svg>
+      <span><b id="avPct" style="color:#e4eefa;font-size:14px">0%</b><br>mi avance</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio">
+  <svg class="iso-fondo" width="100%" height="100%" aria-hidden="true">
+    <defs><pattern id="iso" width="56" height="32.33" patternUnits="userSpaceOnUse"><path d="M0 16.16 L28 0 L56 16.16 L28 32.33 Z" fill="none" stroke="#2f86e8" stroke-opacity=".18" stroke-width="1"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#iso)"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" id="hEscuela"></div>
+      <h1><span id="hNombre1"></span> <span class="grad">ENTALPIA</span></h1>
+      <p class="lema" id="hLema"></p>
+      <div class="chips" id="hChips"></div>
+      <div class="acciones">
+        <a class="btn calor" href="#classroom">🎓 Ingresar al aula</a>
+        <a class="btn" href="#pensum">Ver el pensum</a>
+        <a class="btn" href="#diagnostico">⚡ Prueba diagnóstica</a>
+      </div>
+    </div>
+    <div class="emblema" aria-hidden="true">
+      <div class="aro"><i></i></div><div class="aro a2"><i></i></div><div class="aro a3"><i></i></div>
+      <img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="">
+      <div class="tag" style="top:6%;left:-2%"><b class="grad">218 h</b>de práctica real</div>
+      <div class="tag" style="top:44%;right:-6%"><b class="grad">8</b>módulos</div>
+      <div class="tag" style="bottom:6%;left:8%"><b class="grad">Oro · Plata · Bronce</b>retos de fluidez</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRAMA ================= -->
+<section id="programa">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Perfil de egreso</span><h2>Lo que harás <span class="grad">con soltura</span> al terminar</h2><p>Un esquema de formación tipo universidad, pensado al revés: cada clase termina dentro del software, con un entregable y un tiempo objetivo.</p></div>
+    <div class="grid3" id="perfil"></div>
+    <div class="nota revela" id="notaInst"></div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Niveles de formación</span><h2>La ruta académica ENTALPIA</h2><p>Este programa corresponde al <b>Nivel Ingeniería</b>: el dominio integral de la plataforma.</p></div>
+    <div class="niveles revela" id="niveles"></div>
+  </div>
+</section>
+
+<!-- ================= PENSUM ================= -->
+<section id="pensum">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Malla curricular</span><h2>Pensum <span class="grad">Nivel Ingeniería</span></h2><p>Toca un módulo para ver sus asignaturas, temas, laboratorios y reto de fluidez. Marca los temas que vas dominando: tu avance se guarda en este navegador.</p></div>
+    <div class="malla" id="malla"></div>
+    <div class="detalle" id="detalle"></div>
+  </div>
+</section>
+
+<!-- ================= RUTAS ================= -->
+<section id="rutas" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Modalidades</span><h2>Aprende a tu ritmo, <span class="grad">sin perder rigor</span></h2></div>
+    <div class="grid3" id="rutasG"></div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN ================= -->
+<section id="evaluacion">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Sistema de evaluación</span><h2>Se aprueba con evidencia, <span class="grad">no con asistencia</span></h2><p id="escala"></p></div>
+    <div class="panel revela">
+      <div class="pesos" id="pesos"></div>
+      <div class="leyenda" id="leyenda"></div>
+      <div class="tabla-scroll"><table class="rub" id="rubrica"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASSROOM ================= -->
+<section id="classroom">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Aula permanente</span><h2>Tu campus en <span class="grad">Google Classroom</span></h2><p>El aula queda disponible siempre: materiales, laboratorios, cuestionarios y calificaciones, organizados exactamente como este pensum.</p></div>
+    <div class="aula">
+      <div class="gc-card revela">
+        <div class="gc-logo">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="4" fill="#0f9d58"/><rect x="7" y="11" width="34" height="26" rx="2" fill="#57bb8a"/><circle cx="24" cy="21" r="4" fill="#fff"/><path d="M16 33c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#fff"/><circle cx="14" cy="23" r="3" fill="#e8f5e9"/><circle cx="34" cy="23" r="3" fill="#e8f5e9"/><rect x="28" y="38" width="12" height="3" rx="1" fill="#f7cb4d"/></svg>
+          <div><b id="gcNombre"></b><small id="gcSeccion"></small></div>
+        </div>
+        <p style="margin:0;color:#c9d4e4;font-size:14px">Ingresa con tu cuenta <b>Pioneer's</b> (Google Workspace del Hub). Si aún no tienes cuenta, solicítala desde el portal de la plataforma.</p>
+        <div class="codigo"><div><span>Código de clase</span><br><b id="gcCodigo">—</b></div><button class="btn chico" id="copiarCod" style="margin-left:auto">Copiar</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn calor" id="gcBoton" target="_blank" rel="noopener">Abrir el aula en Classroom ↗</a>
+          <a class="btn" href="https://classroom.google.com/h" target="_blank" rel="noopener">Unirme con código ↗</a>
+        </div>
+        <p id="gcAviso" style="font-size:12.5px;color:#9fd3ad;margin:14px 0 0"></p>
+      </div>
+      <div class="revela">
+        <div class="estructura">
+          <div class="item"><div class="i">🗂️</div><div><b>Temas = módulos</b><span>Un tema por módulo (M0 a M6 y Proyecto de grado), en el orden del pensum.</span></div></div>
+          <div class="item"><div class="i">📘</div><div><b>Material por asignatura</b><span>Guía con temas y enlaces directos a cada herramienta de ENTALPIA LABS.</span></div></div>
+          <div class="item"><div class="i">🧪</div><div><b>Laboratorios como tareas</b><span>Entregas el .json del plano y los PDF; se califican con la rúbrica.</span></div></div>
+          <div class="item"><div class="i">📝</div><div><b>Cuestionarios en Google Forms</b><span>Autocalificables, con la explicación de cada respuesta.</span></div></div>
+          <div class="item"><div class="i">⏱️</div><div><b>Retos de fluidez y proyectos</b><span>Tareas con tiempo objetivo; los proyectos se guardan en el SGC.</span></div></div>
+          <div class="item"><div class="i">📊</div><div><b>Calificaciones ponderadas</b><span>Categorías iguales a las de la evaluación: 15 · 30 · 15 · 30 · 10.</span></div></div>
+        </div>
+        <details class="docente panel" style="margin-top:14px">
+          <summary>👩‍🏫 Para docentes: crear el aula automáticamente</summary>
+          <ol>
+            <li>Abre <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> con la cuenta Pioneer's del docente y crea un proyecto nuevo.</li>
+            <li>Pega el archivo <a href="Ingenieria_ENTALPIA/Classroom_CrearAula_ENTALPIA.gs" target="_blank"><code>Classroom_CrearAula_ENTALPIA.gs</code></a>.</li>
+            <li>En <b>Servicios</b> agrega <code>Google Classroom API</code>.</li>
+            <li>Ejecuta <code>crearAulaEntalpia()</code> y autoriza. Se crean el aula, los temas, los materiales, los laboratorios en borrador y los cuestionarios en Forms.</li>
+            <li>Copia el enlace y el código del registro de ejecución en <code>plan_estudios.json</code> → <code>classroom</code> y vuelve a publicar esta página.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ATAJOS ================= -->
+<section id="atajos" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Fluidez</span><h2>Atajos que <span class="grad">ahorran horas</span></h2><p>Los profesionales de ENTALPIA casi no usan menús. Memoriza estos y tu reto de fluidez bajará de tiempo.</p></div>
+    <div class="atajos revela" id="atajosG"></div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section id="diagnostico">
+  <div class="wrap diag">
+    <div class="revela">
+      <span class="eyebrow">Prueba diagnóstica</span>
+      <h2 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0 14px">¿Por dónde empiezas? <span class="grad">Descúbrelo en 5 minutos</span></h2>
+      <p style="color:var(--mut)">14 preguntas, dos por módulo. Al final te recomendamos el módulo de inicio y los que puedes homologar por validación.</p>
+      <button class="btn calor" id="btnDiag" style="margin-top:10px">⚡ Iniciar diagnóstico</button>
+      <h3 style="margin:42px 0 14px;font-size:22px">Requisitos de grado</h3>
+      <ul class="requisitos" id="requisitos"></ul>
+    </div>
+    <div class="revela">
+      <div class="cert">
+        <div class="muestra">MUESTRA</div>
+        <div class="c1"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt=""><span>Escuela de Ingeniería ENTALPIA</span></div>
+        <div><h4>Certifica que</h4><div class="nom">Nombre del egresado</div></div>
+        <div><h4>aprobó el programa y demostró dominio profesional como</h4><div class="tit grad" id="certTit"></div></div>
+        <div class="pie"><div>Hub de Ingeniería Pioneer's<br>Industrias I.A. Col · 218 h</div><div class="sello">ENTAL<br>PIA<br>LABS</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--mut2);text-align:center;margin-top:10px">Vista de ejemplo. Certificado de dominio profesional, no título académico.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logos"><img src="../ImagenesPlataformas/logo_entalpia.png" alt="ENTALPIA"><img src="../ImagenesPlataformas/Logo_Pioneer2.png" alt="Hub de Ingeniería Pioneer's"></div>
+    <div id="pieTxt"></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal"><div class="caja" id="caja"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = /*__PLAN__*/null;
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const P=PLAN.programa, MODS=PLAN.modulos;
+const CLAVE='entalpia_ing_v1';
+let est={temas:{},quiz:{},reto:{}};
+try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)est=Object.assign(est,g)}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(est))}catch(e){}};
+const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('ver');clearTimeout(toast._t);toast._t=setTimeout(()=>x.classList.remove('ver'),2400)};
+const url=u=>encodeURI(u).replace(/'/g,'%27');
+
+/* ---------- hero ---------- */
+$('#hEscuela').textContent=P.escuela+' · '+P.nivel;
+$('#hNombre1').textContent=P.nombre.replace(/\s*ENTALPIA\s*$/,'');
+$('#hLema').textContent=P.lema;
+const semTot=MODS.reduce((a,m)=>a+m.semanas,0), nAsig=MODS.reduce((a,m)=>a+m.asignaturas.length,0);
+[['🎓',P.nivel],['⏳','<b>'+P.horasTotales+' h</b> · '+semTot+' semanas'],['📚','<b>'+nAsig+'</b> asignaturas'],['🏅',P.creditos.split(' (')[0]],['🖥️','100% práctico en el software']].forEach(([i,t])=>$('#hChips').append(el('span','chip',i+' '+t)));
+$('#notaInst').innerHTML='<b>Nota institucional.</b> '+esc(P.notaInstitucional);
+$('#certTit').textContent=P.titulo.split('·').pop().trim();
+$('#pieTxt').innerHTML=esc(P.institucion)+'<br>'+esc(P.version)+' · '+esc(P.modalidad);
+
+PLAN.perfilEgreso.forEach(p=>{const c=el('div','panel perfil revela','<div class="ico">'+p.icono+'</div><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.texto)+'</p>');$('#perfil').append(c)});
+PLAN.niveles.forEach((n,i)=>$('#niveles').append(el('div','nivel'+(n.estado==='Disponible'?' on':''),'<div class="pt">'+(i+1)+'</div><h3>'+esc(n.nombre)+'</h3><div class="est">'+esc(n.estado)+'</div><p>'+esc(n.texto)+'</p>')));
+PLAN.rutas.forEach((r,i)=>$('#rutasG').append(el('div','panel ruta revela'+(i===0?' dest':''),'<h3>'+esc(r.nombre)+'</h3><div class="dur grad">'+esc(r.duracion)+'</div><div class="ded">'+esc(r.dedicacion)+'</div><p>'+esc(r.texto)+'</p>')));
+
+/* ---------- evaluación ---------- */
+const colEv=['#ffe14d','#ffb020','#ff6a1f','#e0457b','#7b2fd0'];
+$('#escala').textContent='Escala '+P.escala+'. Cada módulo combina cinco componentes:';
+PLAN.evaluacion.forEach((e,i)=>{const d=el('div','',e.peso+'%');d.style.flex=e.peso;d.style.background=colEv[i];if(i===4)d.style.color='#fff';$('#pesos').append(d);
+  $('#leyenda').append(el('div','','<b><i style="background:'+colEv[i]+'"></i>'+esc(e.componente)+' · '+e.peso+'%</b>'+esc(e.texto)))});
+let rh='<tr><th>Criterio</th><th>Peso</th><th>Insuficiente<br>0,0–2,4</th><th>Aceptable<br>2,5–3,4</th><th>Bueno<br>3,5–4,4</th><th>Excelente<br>4,5–5,0</th></tr>';
+PLAN.rubrica.forEach(r=>{rh+='<tr><td>'+esc(r.criterio)+'</td><td>'+r.peso+'%</td>'+r.niveles.map(n=>'<td>'+esc(n)+'</td>').join('')+'</tr>'});
+$('#rubrica').innerHTML=rh;
+
+/* ---------- classroom ---------- */
+const C=PLAN.classroom;
+$('#gcNombre').textContent=C.nombreAula;$('#gcSeccion').textContent=C.seccion+' · '+C.sala;
+$('#gcCodigo').textContent=C.codigoClase||'Próximamente';
+const gb=$('#gcBoton');
+if(C.url){gb.href=C.url}else{gb.href='https://classroom.google.com/h';gb.textContent='Ir a Google Classroom ↗';$('#gcAviso').textContent='La cohorte 2026-1 está en apertura: el código de clase se publicará aquí. Mientras tanto puedes avanzar con el pensum y la prueba diagnóstica.'}
+$('#copiarCod').onclick=()=>{if(!C.codigoClase){toast('El código se publicará al abrir la cohorte');return}navigator.clipboard&&navigator.clipboard.writeText(C.codigoClase).then(()=>toast('Código copiado: '+C.codigoClase))};
+
+PLAN.atajos.forEach(a=>$('#atajosG').append(el('div','atajo','<kbd>'+esc(a.k)+'</kbd><span>'+esc(a.a)+'</span>')));
+PLAN.graduacion.forEach(g=>$('#requisitos').append(el('li','',esc(g))));
+
+/* ---------- pensum ---------- */
+const temaId=(m,a,t)=>m.id+'|'+a.codigo+'|'+t;
+const totTemas=m=>m.asignaturas.reduce((s,a)=>s+a.temas.length,0);
+const hechos=m=>m.asignaturas.reduce((s,a)=>s+a.temas.filter((t,i)=>est.temas[temaId(m,a,i)]).length,0);
+const pctMod=m=>{let t=totTemas(m),h=hechos(m);let peso=t,ok=h;if(m.quiz.length){peso+=3;ok+=(est.quiz[m.id]||0)>=70?3:0}if(est.reto[m.id]){peso+=2;ok+=2}return Math.round(ok/peso*100)};
+function refrescar(){
+  MODS.forEach(m=>{const b=document.querySelector('.sem[data-id="'+m.id+'"] .barra i');if(b)b.style.width=pctMod(m)+'%'});
+  const p=Math.round(MODS.reduce((s,m)=>s+pctMod(m),0)/MODS.length);
+  $('#avPct').textContent=p+'%';$('#anillo').style.strokeDashoffset=94.25*(1-p/100);
+}
+let activo=null;
+MODS.forEach(m=>{const b=el('button','sem','<span class="cod">'+m.codigo+'</span><span class="id">'+m.id+'</span><span class="nom">'+esc(m.nombre)+'</span><span class="meta"><span>'+m.semanas+' sem</span><span>'+m.horas+' h</span></span><span class="barra"><i></i></span>');
+  b.dataset.id=m.id;b.style.setProperty('--c',m.color);b.onclick=()=>{abrir(m.id);document.getElementById('detalle').scrollIntoView({behavior:'smooth',block:'start'})};$('#malla').append(b)});
+
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const minutos=t=>parseFloat(t)*60000;
+function medalla(m,ms){if(ms<=minutos(m.reto.oro))return'🥇 Oro';if(ms<=minutos(m.reto.plata))return'🥈 Plata';if(ms<=minutos(m.reto.bronce))return'🥉 Bronce';return'Fuera de tiempo'}
+let crono=null;
+function abrir(id){
+  const m=MODS.find(x=>x.id===id);activo=id;
+  document.querySelectorAll('.sem').forEach(s=>s.classList.toggle('activo',s.dataset.id===id));
+  const d=$('#detalle');d.style.setProperty('--c',m.color);
+  let h='<div class="panel"><div class="det-cab"><div class="sello">'+m.id+'</div><div><span class="eyebrow" style="color:'+m.color+'">'+m.codigo+' · '+m.semanas+' semana'+(m.semanas>1?'s':'')+' · '+m.horas+' h</span><h3>'+esc(m.nombre)+'</h3><p>'+esc(m.objetivo)+'</p></div></div>';
+  m.asignaturas.forEach((a,ai)=>{
+    h+='<details class="asig"'+(ai===0?' open':'')+'><summary><span class="cod">'+a.codigo+'</span><span class="n">'+esc(a.nombre)+'</span><span class="h">'+a.horas+' h</span><span class="flecha">▶</span></summary><div class="cuerpo"><ul class="temas">';
+    a.temas.forEach((t,ti)=>{const k=temaId(m,a,ti);h+='<li><label><input type="checkbox" data-k="'+esc(k)+'"'+(est.temas[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>'});
+    h+='</ul><div class="lab"><b>🧪 Laboratorio:</b> '+esc(a.practica)+'</div><div class="herr">'+a.herramientas.map(x=>'<a href="'+url(x.url)+'" target="_blank" rel="noopener">↗ '+esc(x.nombre)+'</a>').join('')+'</div></div></details>';
+  });
+  h+='<div class="lab" style="margin-top:14px;background:rgba(255,138,31,.07);border-color:rgba(255,138,31,.3)"><b style="color:var(--amarillo)">🏗️ Proyecto integrador:</b> '+esc(m.proyecto)+'</div></div>';
+  const q=est.quiz[m.id], r=est.reto[m.id];
+  h+='<div class="lateral"><div class="panel"><h4>Insignia del módulo</h4><div class="insignia'+(pctMod(m)>=100?' ganada':'')+'"><div class="hex" style="background:'+m.color+'">🏅</div><div><b>'+esc(m.insignia)+'</b><small>'+(pctMod(m)>=100?'¡Ganada!':'Avance '+pctMod(m)+'% · completa temas, quiz ≥ 70% y reto')+'</small></div></div></div>';
+  h+='<div class="panel"><h4>⏱️ Reto de fluidez</h4><p>'+esc(m.reto.tarea)+'</p><div class="medallas"><div class="oro"><b>'+m.reto.oro+'</b>Oro</div><div class="plata"><b>'+m.reto.plata+'</b>Plata</div><div class="bronce"><b>'+m.reto.bronce+'</b>Bronce</div></div><div class="crono" id="crono">00:00</div><div class="fila-btn"><button class="btn chico calor" id="cIni">▶ Iniciar</button><button class="btn chico" id="cFin">■ Terminé</button></div><div class="mejor" id="cMejor">'+(r?'Tu mejor marca: '+fmt(r)+' · '+medalla(m,r):'Abre el software, inicia el cronómetro y resuelve.')+'</div></div>';
+  if(m.quiz.length)h+='<div class="panel"><h4>📝 Autoevaluación</h4><p>'+m.quiz.length+' preguntas con explicación. Aprobado con 70%.</p><button class="btn chico calor" id="bQuiz" style="margin-top:12px;width:100%;justify-content:center">'+(q!=null?'Repetir (mejor: '+q+'%)':'Presentar autoevaluación')+'</button></div>';
+  h+='</div>';
+  d.innerHTML=h;
+  d.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)est.temas[c.dataset.k]=1;else delete est.temas[c.dataset.k];guardar();refrescar();actInsignia(m)});
+  const bq=$('#bQuiz');if(bq)bq.onclick=()=>quiz(m.quiz.map(x=>Object.assign({m:m.id},x)),'Autoevaluación · '+m.id+' · '+m.nombre,res=>{est.quiz[m.id]=Math.max(est.quiz[m.id]||0,res.pct);guardar();refrescar();abrir(m.id)});
+  clearInterval(crono&&crono.t);crono=null;
+  $('#cIni').onclick=()=>{if(crono)return;const t0=Date.now();crono={t0,t:setInterval(()=>{$('#crono').textContent=fmt(Date.now()-t0)},250)};$('#cIni').textContent='En curso…'};
+  $('#cFin').onclick=()=>{if(!crono)return;clearInterval(crono.t);const ms=Date.now()-crono.t0;crono=null;$('#cIni').textContent='▶ Iniciar';
+    const med=medalla(m,ms);if(med!=='Fuera de tiempo'&&(!est.reto[m.id]||ms<est.reto[m.id])){est.reto[m.id]=ms;guardar();refrescar()}
+    $('#cMejor').textContent='Tiempo: '+fmt(ms)+' · '+med+(est.reto[m.id]?' · Mejor: '+fmt(est.reto[m.id]):'');toast(med==='Fuera de tiempo'?'Sigue practicando: puedes repetir el reto':'¡'+med+'! Registra la evidencia en Classroom');actInsignia(m)};
+}
+function actInsignia(m){const i=document.querySelector('#detalle .insignia');if(!i)return;const p=pctMod(m);i.classList.toggle('ganada',p>=100);i.querySelector('small').textContent=p>=100?'¡Ganada!':'Avance '+p+'% · completa temas, quiz ≥ 70% y reto'}
+
+/* ---------- quiz ---------- */
+function quiz(preg,titulo,fin){
+  const modal=$('#modal'),caja=$('#caja');let i=0,ok=0,porMod={};
+  const cerrar=()=>modal.classList.remove('ver');
+  function pinta(){
+    if(i>=preg.length){const pct=Math.round(ok/preg.length*100);const res={pct,porMod};
+      caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+'</div><div class="res-n grad">'+pct+'%</div><div class="res-t">'+ok+' de '+preg.length+' correctas</div><div id="extra" style="margin-top:18px"></div><div style="display:flex;justify-content:center;margin-top:18px"><button class="btn calor" id="qFin">Listo</button></div>';
+      caja.querySelector('.cerrar').onclick=cerrar;$('#qFin').onclick=cerrar;fin&&fin(res,$('#extra'));return}
+    const q=preg[i];
+    caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+' · '+(i+1)+'/'+preg.length+'</div><div class="qprog"><i style="width:'+(i/preg.length*100)+'%"></i></div><div class="qtxt">'+esc(q.p)+'</div><div class="opc">'+q.o.map((o,k)=>'<button data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><div class="expl" id="expl"></div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" id="qSig" style="display:none">Siguiente →</button></div>';
+    caja.querySelector('.cerrar').onclick=cerrar;
+    caja.querySelectorAll('.opc button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,bien=k===q.c;porMod[q.m]=porMod[q.m]||[0,0];porMod[q.m][1]++;if(bien){ok++;porMod[q.m][0]++}
+      caja.querySelectorAll('.opc button').forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===k)x.classList.add('mal')});
+      const e=$('#expl');e.style.display='block';e.innerHTML=(bien?'✅ ':'❌ ')+esc(q.e);const s=$('#qSig');s.style.display='';s.focus();s.onclick=()=>{i++;pinta()}});
+  }
+  modal.classList.add('ver');pinta();
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('ver')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('ver')});
+
+$('#btnDiag').onclick=()=>{
+  const preg=[];MODS.filter(m=>m.quiz.length).forEach(m=>{const c=m.quiz.slice().sort(()=>Math.random()-.5).slice(0,2);c.forEach(q=>preg.push(Object.assign({m:m.id},q)))});
+  quiz(preg,'Prueba diagnóstica',(res,ex)=>{
+    const dom=[],inicio=MODS.find(m=>m.quiz.length&&!(res.porMod[m.id]&&res.porMod[m.id][0]===res.porMod[m.id][1]));
+    MODS.forEach(m=>{const r=res.porMod[m.id];if(r&&r[0]===r[1])dom.push(m.id)});
+    ex.innerHTML='<div class="panel" style="padding:16px"><b>Recomendación:</b> '+(inicio?'empieza por <b style="color:'+inicio.color+'">'+inicio.id+' · '+esc(inicio.nombre)+'</b>.':'¡dominas los fundamentos! Ve directo al <b>Proyecto de grado</b> por la ruta de validación.')+(dom.length?'<br><span style="color:var(--mut);font-size:14px">Puedes solicitar homologación por validación de: '+dom.join(', ')+' (presentando su reto de fluidez y su proyecto).</span>':'')+'</div>';
+    if(inicio)setTimeout(()=>abrir(inicio.id),50);
+  });
+};
+$('#btnAvance').onclick=()=>document.getElementById('pensum').scrollIntoView({behavior:'smooth'});
+
+abrir(MODS[0].id);refrescar();
+
+/* revelado */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ok');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.revela').forEach(x=>io?io.observe(x):x.classList.add('ok'));
+})();
+</script>
+</body>
+</html>
