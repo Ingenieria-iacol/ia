@@ -41,8 +41,8 @@ var PLAN = {
   "notaInstitucional": "La Escuela de Ingeniería ENTALPIA es un programa de formación de producto del Hub de Ingeniería Pioneer's. No es una institución de educación superior ni otorga títulos profesionales; el documento final es un Certificado de Dominio Profesional en el uso del software ENTALPIA, que no reemplaza la matrícula profesional (COPNIA u otra) exigida para firmar diseños. Su valor está en la evidencia: proyectos reales, pruebas de fluidez cronometradas y sustentación."
  },
  "classroom": {
-  "url": "",
-  "codigoClase": "",
+  "url": "https://classroom.google.com/c/ODk0MDc2NzkyMTkz",
+  "codigoClase": "qmf423s3",
   "nombreAula": "Ingeniería en Software ENTALPIA · Cohorte 2026-1",
   "seccion": "Nivel Ingeniería",
   "sala": "Hub de Ingeniería Pioneer's · Aula virtual"
