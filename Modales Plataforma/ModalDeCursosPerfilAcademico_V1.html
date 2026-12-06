@@ -367,6 +367,7 @@
                 imageColor: "bg-indigo-900",
                 gradientColor: "from-indigo-900 to-black",
                 imageUrl: "../ImagenesPlataformas/img_programa_ingenieria_software_entalpia.jpg",
+                imagenOriginal: true, // misma imagen y apariencia que la tarjeta del inicio
                 url: "../CursosPlataforma/Programa_Ingenieria_Software_ENTALPIA.html",
                 chapters: [
                     { title: "ENT-000 · Inducción al ecosistema ENTALPIA", duration: "1 semana · 8 h" },
@@ -397,6 +398,7 @@
                 imageColor: "bg-cyan-900",
                 gradientColor: "from-cyan-900 to-black",
                 imageUrl: "../ImagenesPlataformas/img_modelador_interfazDeInicio.jfif",
+                imagenOriginal: true, // misma imagen y apariencia que la tarjeta del inicio
                 url: "../CursosPlataforma/Programa_Redes_Presion_ENTALPIA.html",
                 chapters: [
                     { title: "RDP-000 · Inducción: el ingeniero de redes a presión", duration: "1 semana · 8 h" },
@@ -427,6 +429,7 @@
                 imageColor: "bg-amber-900",
                 gradientColor: "from-amber-900 to-black",
                 imageUrl: "../ImagenesPlataformas/img_programa_vaporizadores_glp_entalpia.jpg",
+                imagenOriginal: true, // misma imagen y apariencia que la tarjeta del inicio
                 url: "../CursosPlataforma/Programa_Vaporizadores_GLP_ENTALPIA.html",
                 chapters: [
                     { title: "VAP-000 · Inducción: el ecosistema de vaporización ENTALPIA", duration: "1 semana · 8 h" },
@@ -689,11 +692,11 @@
                             <img 
                                 src={plan.imageUrl} 
                                 alt={plan.title}
-                                className={`absolute inset-0 w-full h-full object-cover mix-blend-overlay ${isComingSoon ? 'opacity-30 grayscale' : 'opacity-80'}`}
+                                className={`absolute inset-0 w-full h-full object-cover ${plan.imagenOriginal ? 'object-top' : 'mix-blend-overlay'} ${isComingSoon ? 'opacity-30 grayscale' : (plan.imagenOriginal ? 'opacity-100' : 'opacity-80')}`}
                                 onError={(e) => { e.target.style.display = 'none'; }}
                             />
-                            <div className="blueprint absolute inset-0 pointer-events-none"></div>
-                            <div className="absolute inset-0 bg-gradient-to-r from-[#0c1119]/70 via-transparent to-transparent"></div>
+                            {!plan.imagenOriginal && <div className="blueprint absolute inset-0 pointer-events-none"></div>}
+                            {!plan.imagenOriginal && <div className="absolute inset-0 bg-gradient-to-r from-[#0c1119]/70 via-transparent to-transparent"></div>}
                             <div className="absolute inset-0 bg-gradient-to-t from-[#0c1119] via-[#0c1119]/20 to-black/30"></div>
                             
                             <div className="absolute bottom-0 left-0 p-6 sm:p-10 w-full z-20">
@@ -971,11 +974,11 @@
                                                 <img 
                                                     src={plan.imageUrl} 
                                                     alt={plan.title}
-                                                    className="absolute inset-0 w-full h-full object-cover opacity-70 mix-blend-overlay group-hover:scale-105 transition-transform duration-700"
+                                                    className={`absolute inset-0 w-full h-full object-cover ${plan.imagenOriginal ? 'opacity-100' : 'opacity-70 mix-blend-overlay'} group-hover:scale-105 transition-transform duration-700`}
                                                     onError={(e) => { e.target.style.display = 'none'; }}
                                                 />
-                                                <div className="card-blueprint absolute inset-0 pointer-events-none"></div>
-                                                <div className="absolute inset-0 bg-gradient-to-t from-[#101722] via-[#101722]/20 to-transparent"></div>
+                                                {!plan.imagenOriginal && <div className="card-blueprint absolute inset-0 pointer-events-none"></div>}
+                                                <div className={`absolute inset-0 bg-gradient-to-t ${plan.imagenOriginal ? 'from-[#101722]/80 via-transparent' : 'from-[#101722] via-[#101722]/20'} to-transparent`}></div>
 
                                                 <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
                                                     <span className="card-chip text-xs font-semibold px-2.5 py-1 rounded truncate">{plan.category}</span>
