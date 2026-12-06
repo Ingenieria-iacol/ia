@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ingeniería en Vaporización de GLP ENTALPIA · Escuela de Ingeniería ENTALPIA</title>
+<meta name="description" content="Programa de formación nivel Ingeniería en vaporización de GLP: termodinámica, vaporización natural, vaporizadores forzados, diseño de estaciones, norma y operación, con VaporGLP, GLP líquido e Isoflux.">
+<link rel="icon" href="../ImagenesPlataformas/entalpia_E_icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#0e1219; --pn:#141922; --pn2:#1a2030; --bd:#2a3648; --bd2:#36445c;
+  --tx:#e4eefa; --mut:#93a3ba; --mut2:#6c7d96;
+  --amarillo:#ffe14d; --naranja:#ff8a1f; --rojo:#ff4d3d; --violeta:#4b2a9a; --indigo:#1b1352;
+  --azul:#2f86e8; --azul2:#1f6fd1;
+  --calor:linear-gradient(180deg,#fff04a 0%,#ffb020 28%,#ff6a1f 55%,#c2306a 78%,#3a1e7a 100%);
+  --calorH:linear-gradient(90deg,#ffe14d 0%,#ff8a1f 40%,#ff4d3d 65%,#7b2fd0 100%);
+  --metal:linear-gradient(135deg,#9bd0ff 0%,#2f6fcf 45%,#1b4a9a 70%,#86bdf4 100%);
+  --r:14px; --fh:"Exo 2",Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --sombra:0 10px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--fh);line-height:1.15;margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 22px}
+.grad{background:var(--calorH);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;border:1px solid var(--bd2);background:var(--pn);text-decoration:none;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn:hover{border-color:var(--naranja);transform:translateY(-1px)}
+.btn.calor{background:var(--calorH);border:0;color:#1a0f05;box-shadow:0 6px 24px rgba(255,138,31,.35)}
+.btn.calor:hover{box-shadow:0 8px 32px rgba(255,138,31,.55)}
+.btn.chico{padding:7px 13px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--bd);font-size:13px;color:var(--mut)}
+.chip b{color:var(--tx)}
+.eyebrow{font-family:var(--fh);letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--naranja);font-weight:700}
+section{padding:78px 0;position:relative}
+.sec-titulo{display:flex;flex-direction:column;gap:10px;margin-bottom:34px;max-width:780px}
+.sec-titulo h2{font-size:clamp(26px,3.4vw,38px)}
+.sec-titulo p{color:var(--mut);margin:0}
+
+/* ---------- barra superior ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(10,13,18,.78);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none}
+.marca img{width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(255,200,40,.45))}
+.marca span{font-family:var(--fh);font-weight:700;font-size:15px;line-height:1.1}
+.marca small{display:block;font-family:Inter;font-weight:500;font-size:11px;color:var(--mut)}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:14px;font-weight:500}
+.nav a:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.avance{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);cursor:pointer;background:none;border:0}
+.avance svg{transform:rotate(-90deg)}
+@media(max-width:980px){.nav{display:none}.avance{margin-left:auto}}
+
+/* ---------- hero ---------- */
+.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;
+  background:
+   radial-gradient(900px 520px at 78% 30%,rgba(255,138,31,.18),transparent 60%),
+   radial-gradient(700px 520px at 92% 85%,rgba(91,47,208,.28),transparent 60%),
+   radial-gradient(600px 420px at 8% 12%,rgba(47,134,232,.14),transparent 60%)}
+.iso-fondo{position:absolute;inset:0;z-index:-1;opacity:.5;
+  -webkit-mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%);mask-image:radial-gradient(circle at 70% 45%,#000 0,transparent 70%)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(38px,6vw,72px);font-weight:800;letter-spacing:-.01em;margin:14px 0 16px}
+.hero .lema{font-size:clamp(16px,1.6vw,19px);color:#c8d4e6;max-width:620px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 30px}
+.hero .acciones{display:flex;flex-wrap:wrap;gap:12px}
+.emblema{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto;width:100%}
+.emblema .aro{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,180,60,.25);animation:gira 40s linear infinite}
+.emblema .aro.a2{inset:9%;border-style:dashed;border-color:rgba(123,47,208,.45);animation-duration:60s;animation-direction:reverse}
+.emblema .aro.a3{inset:18%;border-color:rgba(47,134,232,.35);animation-duration:26s}
+.emblema .aro i{position:absolute;top:-5px;left:50%;width:10px;height:10px;border-radius:50%;background:var(--amarillo);box-shadow:0 0 16px var(--amarillo)}
+.emblema .aro.a2 i{background:#9b5cff;box-shadow:0 0 16px #9b5cff}
+.emblema .aro.a3 i{background:var(--azul);box-shadow:0 0 16px var(--azul)}
+.emblema img{position:absolute;inset:30%;width:40%;height:40%;object-fit:contain;filter:drop-shadow(0 0 40px rgba(255,170,40,.55));animation:flota 6s ease-in-out infinite}
+.emblema .tag{position:absolute;padding:8px 12px;border-radius:10px;background:rgba(20,25,34,.88);border:1px solid var(--bd);font-size:12px;backdrop-filter:blur(6px);box-shadow:var(--sombra)}
+.emblema .tag b{display:block;font-family:var(--fh);font-size:18px}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes flota{50%{transform:translateY(-10px)}}
+
+/* ---------- tarjetas genéricas ---------- */
+.panel{background:linear-gradient(180deg,rgba(26,32,48,.85),rgba(20,25,34,.85));border:1px solid var(--bd);border-radius:var(--r);padding:22px;position:relative}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:900px){.grid3,.grid4{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid3,.grid4{grid-template-columns:1fr}}
+.perfil .ico{font-size:26px;width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:rgba(255,138,31,.1);border:1px solid rgba(255,138,31,.25);margin-bottom:14px}
+.perfil h3{font-size:18px;margin-bottom:6px}
+.perfil p{margin:0;color:var(--mut);font-size:14px}
+
+.nota{border-left:3px solid var(--naranja);background:rgba(255,138,31,.06);padding:14px 18px;border-radius:0 10px 10px 0;color:#d6dfec;font-size:14px;margin-top:26px}
+.nota b{color:var(--amarillo)}
+
+/* niveles */
+.niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.niveles::before{content:"";position:absolute;top:27px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--bd),var(--naranja),var(--bd))}
+.nivel{text-align:center;padding:0 12px;position:relative}
+.nivel .pt{width:56px;height:56px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;background:var(--pn);border:2px solid var(--bd2);font-family:var(--fh);font-weight:800;font-size:20px;color:var(--mut)}
+.nivel.on .pt{background:var(--calor);border:0;color:#170b00;box-shadow:0 0 0 6px rgba(255,138,31,.15),0 0 34px rgba(255,138,31,.55)}
+.nivel h3{font-size:17px}
+.nivel .est{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut2);margin:4px 0 6px}
+.nivel.on .est{color:var(--amarillo)}
+.nivel p{font-size:13px;color:var(--mut);margin:0}
+@media(max-width:760px){.niveles{grid-template-columns:1fr 1fr;row-gap:26px}.niveles::before{display:none}}
+
+/* ---------- malla curricular ---------- */
+.malla{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:26px}
+@media(max-width:1000px){.malla{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.malla{grid-template-columns:repeat(2,1fr)}}
+.sem{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px 12px 14px;cursor:pointer;text-align:left;position:relative;overflow:hidden;transition:.2s;min-height:150px;display:flex;flex-direction:column}
+.sem::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.sem:hover{transform:translateY(-3px);border-color:var(--c)}
+.sem.activo{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 12px 30px rgba(0,0,0,.4);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--pn)),var(--pn))}
+.sem .cod{font-size:11px;color:var(--mut2);font-weight:600;letter-spacing:.06em}
+.sem .id{font-family:var(--fh);font-weight:800;font-size:22px;color:var(--c)}
+.sem .nom{font-size:13px;font-weight:600;line-height:1.3;margin-top:4px;flex:1}
+.sem .meta{font-size:11px;color:var(--mut);margin-top:8px;display:flex;justify-content:space-between}
+.sem .barra{height:4px;border-radius:4px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.sem .barra i{display:block;height:100%;width:0;background:var(--c);transition:width .4s}
+
+.detalle{display:grid;grid-template-columns:1fr 330px;gap:18px}
+@media(max-width:980px){.detalle{grid-template-columns:1fr}}
+.det-cab{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+.det-cab .sello{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-family:var(--fh);font-weight:800;font-size:22px;color:#120a02;background:var(--c);box-shadow:0 0 30px color-mix(in srgb,var(--c) 55%,transparent)}
+.det-cab h3{font-size:clamp(20px,2.4vw,28px)}
+.det-cab p{margin:6px 0 0;color:var(--mut)}
+.asig{border:1px solid var(--bd);border-radius:12px;margin-top:12px;background:rgba(10,13,18,.5);overflow:hidden}
+.asig>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.asig>summary::-webkit-details-marker{display:none}
+.asig>summary .cod{font-size:12px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:3px 8px;border-radius:6px}
+.asig>summary .n{font-weight:600;flex:1}
+.asig>summary .h{font-size:12px;color:var(--mut)}
+.asig>summary .flecha{transition:.2s;color:var(--mut)}
+.asig[open]>summary .flecha{transform:rotate(90deg)}
+.asig .cuerpo{padding:0 16px 16px}
+.temas{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:4px}
+.temas label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.temas label:hover{background:rgba(255,255,255,.04)}
+.temas input{appearance:none;flex:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--bd2);margin-top:2px;display:grid;place-items:center;cursor:pointer}
+.temas input:checked{background:var(--c);border-color:var(--c)}
+.temas input:checked::after{content:"✓";font-size:12px;font-weight:800;color:#120a02}
+.temas input:checked+span{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.lab{background:rgba(47,134,232,.07);border:1px solid rgba(47,134,232,.25);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px}
+.lab b{color:#8fc3ff}
+.herr{display:flex;flex-wrap:wrap;gap:8px}
+.herr a{font-size:13px;padding:7px 12px;border-radius:8px;background:var(--pn2);border:1px solid var(--bd2);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.herr a:hover{border-color:var(--azul)}
+.lateral{display:flex;flex-direction:column;gap:14px}
+.lateral .panel h4{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);margin-bottom:10px}
+.lateral .panel p{margin:0;font-size:14px}
+.insignia{display:flex;align-items:center;gap:12px}
+.insignia .hex{flex:none;width:52px;height:58px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);display:grid;place-items:center;font-size:22px;filter:grayscale(1) brightness(.6);transition:.4s}
+.insignia.ganada .hex{filter:none;box-shadow:0 0 20px var(--c)}
+.insignia small{display:block;color:var(--mut);font-size:12px}
+.medallas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.medallas div{text-align:center;padding:8px 4px;border-radius:8px;background:rgba(255,255,255,.04);font-size:12px;color:var(--mut)}
+.medallas b{display:block;font-family:var(--fh);font-size:16px;color:var(--tx)}
+.medallas .oro b{color:#ffd54a}.medallas .plata b{color:#d5dde8}.medallas .bronce b{color:#e3965a}
+.crono{font-family:var(--fh);font-size:34px;font-weight:800;text-align:center;letter-spacing:.04em;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.fila-btn{display:flex;gap:8px;flex-wrap:wrap}
+.fila-btn .btn{flex:1;justify-content:center}
+.mejor{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
+
+/* rutas y evaluación */
+.ruta h3{font-size:19px;margin-bottom:4px}
+.ruta .dur{font-family:var(--fh);font-size:30px;font-weight:800;margin:10px 0 2px}
+.ruta .ded{font-size:13px;color:var(--mut);margin-bottom:12px}
+.ruta p{margin:0;color:#c9d4e4;font-size:14px}
+.ruta.dest{border-color:rgba(255,138,31,.5)}
+.pesos{display:flex;height:48px;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.pesos div{display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#160b02;font-size:15px;min-width:0}
+.leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.leyenda div{font-size:13px;color:var(--mut)}
+.leyenda b{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px;margin-bottom:2px}
+.leyenda i{width:12px;height:12px;border-radius:3px;flex:none}
+table.rub{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:22px;overflow:hidden;border-radius:12px;border:1px solid var(--bd)}
+.rub th,.rub td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+.rub th{background:var(--pn2);font-family:var(--fh);font-size:13px}
+.rub tr:last-child td{border-bottom:0}
+.rub td:first-child{font-weight:600}
+.tabla-scroll{overflow-x:auto}
+
+/* classroom */
+.aula{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start}
+@media(max-width:900px){.aula{grid-template-columns:1fr}}
+.gc-card{background:linear-gradient(160deg,#16301f 0%,#141922 55%);border:1px solid #2c5a3a;border-radius:18px;padding:26px;position:relative;overflow:hidden}
+.gc-card::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(30,142,62,.35),transparent 70%)}
+.gc-logo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.gc-logo svg{flex:none}
+.gc-logo b{font-family:var(--fh);font-size:20px}
+.gc-logo small{display:block;color:#9fd3ad;font-size:12px}
+.codigo{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.3);border:1px dashed #3c7a4f}
+.codigo span{font-size:12px;color:#9fd3ad}
+.codigo b{font-family:var(--fh);font-size:24px;letter-spacing:.14em}
+.estructura{display:flex;flex-direction:column;gap:10px}
+.estructura .item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+.estructura .item .i{font-size:20px;flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:rgba(30,142,62,.14)}
+.estructura .item b{display:block;font-size:14px}
+.estructura .item span{font-size:13px;color:var(--mut)}
+.docente{margin-top:18px}
+.docente summary{cursor:pointer;font-weight:600;color:#9fd3ad}
+.docente ol{padding-left:20px;color:#c9d4e4;font-size:14px}
+.docente code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* calendario */
+.cal{margin-top:22px}
+.cal-cab{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.cal-cab h3{font-size:22px;margin:8px 0 4px}
+.cal-cab p{margin:0;color:var(--mut);font-size:14px;max-width:640px}
+.cal-cab label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut)}
+.cal-cab input{font:inherit;font-size:15px;color:var(--tx);background:var(--bg2);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;color-scheme:dark}
+.cal-ini{margin:18px 0 14px;padding:12px 16px;border-radius:12px;background:rgba(255,138,31,.08);border:1px solid rgba(255,138,31,.3);font-size:15px}
+.cal-ini b{color:var(--amarillo)}
+.cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.cal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.cal-grid{grid-template-columns:1fr}}
+.cal-m{padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);border-left:4px solid var(--c)}
+.cal-m b{font-family:var(--fh);color:var(--c)}
+.cal-m div{font-size:13px;color:var(--mut);margin-top:4px}
+.cal-m span{color:var(--tx)}
+.cal-m.hoy{box-shadow:0 0 0 1px var(--c)}
+
+/* atajos */
+.atajos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:900px){.atajos{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.atajos{grid-template-columns:1fr}}
+.atajo{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--pn);border:1px solid var(--bd)}
+kbd{font-family:var(--fh);font-weight:700;font-size:13px;padding:5px 9px;border-radius:7px;background:linear-gradient(180deg,#2a3346,#1a2030);border:1px solid #3a4862;border-bottom-width:3px;white-space:nowrap}
+.atajo span{font-size:14px;color:#c9d4e4}
+
+/* diagnóstico + certificado */
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center}
+@media(max-width:900px){.diag{grid-template-columns:1fr}}
+.cert{aspect-ratio:1.414;border-radius:12px;padding:6%;background:radial-gradient(circle at 85% 15%,rgba(255,138,31,.15),transparent 50%),linear-gradient(160deg,#151b27,#0c1018);border:1px solid #4a3a20;position:relative;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--sombra)}
+.cert::before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,200,80,.25);border-radius:8px;pointer-events:none}
+.cert .c1{display:flex;align-items:center;gap:10px}
+.cert .c1 img{width:34px}
+.cert .c1 span{font-family:var(--fh);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.cert h4{font-size:clamp(13px,1.4vw,16px);color:var(--mut);font-family:Inter;font-weight:500}
+.cert .nom{font-family:var(--fh);font-size:clamp(20px,2.6vw,30px);font-weight:700;border-bottom:1px solid rgba(255,255,255,.15);padding-bottom:6px;color:#d8e2f0}
+.cert .tit{font-family:var(--fh);font-weight:800;font-size:clamp(15px,1.9vw,22px)}
+.cert .pie{display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:var(--mut)}
+.cert .sello{width:62px;height:62px;border-radius:50%;background:var(--calor);display:grid;place-items:center;font-family:var(--fh);font-weight:800;color:#170b00;font-size:12px;text-align:center;line-height:1.05;box-shadow:0 0 24px rgba(255,138,31,.45)}
+.muestra{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-18deg);font-family:var(--fh);font-weight:800;font-size:clamp(28px,5vw,54px);color:rgba(255,255,255,.05);letter-spacing:.2em;pointer-events:none}
+.requisitos{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.requisitos li{display:flex;gap:12px;align-items:flex-start;font-size:15px}
+.requisitos li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--calor);margin-top:1px;box-shadow:0 0 12px rgba(255,138,31,.4)}
+
+/* modal quiz */
+.modal{position:fixed;inset:0;z-index:100;background:rgba(5,7,10,.75);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.ver{display:flex}
+.caja{width:min(640px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#1a2030,#121722);border:1px solid var(--bd2);border-radius:18px;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.6);position:relative}
+.cerrar{position:absolute;top:14px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--bd2);background:var(--pn);cursor:pointer}
+.qprog{height:5px;border-radius:5px;background:rgba(255,255,255,.07);margin:14px 0 20px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--calorH);transition:width .3s}
+.qtxt{font-size:18px;font-weight:600;margin-bottom:16px;font-family:var(--fh)}
+.opc{display:flex;flex-direction:column;gap:8px}
+.opc button{text-align:left;padding:13px 15px;border-radius:11px;border:1px solid var(--bd2);background:var(--pn);cursor:pointer;font-size:14.5px;transition:.15s}
+.opc button:hover:not(:disabled){border-color:var(--naranja)}
+.opc button.ok{border-color:#2fbf71;background:rgba(47,191,113,.12)}
+.opc button.mal{border-color:var(--rojo);background:rgba(255,77,61,.1)}
+.expl{margin-top:14px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);font-size:14px;color:#c9d4e4;display:none}
+.res-n{font-family:var(--fh);font-size:60px;font-weight:800;text-align:center}
+.res-t{text-align:center;color:var(--mut)}
+
+footer{border-top:1px solid var(--bd);padding:40px 0 60px;color:var(--mut);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer .logos{display:flex;align-items:center;gap:16px}
+footer .logos img{height:44px;border-radius:8px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--pn2);border:1px solid var(--naranja);padding:11px 18px;border-radius:12px;z-index:120;transition:.35s;font-size:14px}
+.toast.ver{transform:translateX(-50%) translateY(0)}
+.revela{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.revela.ok{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.revela{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marca" href="#inicio"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="ENTALPIA"><span>Escuela de Ingeniería ENTALPIA<small>Hub de Ingeniería Pioneer's</small></span></a>
+    <nav class="nav">
+      <a href="#programa">Programa</a>
+      <a href="#pensum">Pensum</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#classroom">Aula</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="../index.html">Plataforma</a>
+    </nav>
+    <button class="avance" id="btnAvance" title="Tu avance en el programa (se guarda en este navegador)">
+      <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#2a3648" stroke-width="4"/><circle id="anillo" cx="18" cy="18" r="15" fill="none" stroke="url(#gAv)" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25"/><defs><linearGradient id="gAv"><stop offset="0" stop-color="#ffe14d"/><stop offset="1" stop-color="#ff4d3d"/></linearGradient></defs></svg>
+      <span><b id="avPct" style="color:#e4eefa;font-size:14px">0%</b><br>mi avance</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="inicio">
+  <svg class="iso-fondo" width="100%" height="100%" aria-hidden="true">
+    <defs><pattern id="iso" width="56" height="32.33" patternUnits="userSpaceOnUse"><path d="M0 16.16 L28 0 L56 16.16 L28 32.33 Z" fill="none" stroke="#2f86e8" stroke-opacity=".18" stroke-width="1"/></pattern></defs>
+    <rect width="100%" height="100%" fill="url(#iso)"/>
+  </svg>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow" id="hEscuela"></div>
+      <h1><span id="hNombre1"></span> <span class="grad">ENTALPIA</span></h1>
+      <p class="lema" id="hLema"></p>
+      <div class="chips" id="hChips"></div>
+      <div class="acciones">
+        <a class="btn calor" href="#classroom">🎓 Ingresar al aula</a>
+        <a class="btn" href="#pensum">Ver el pensum</a>
+        <a class="btn" href="#diagnostico">⚡ Prueba diagnóstica</a>
+      </div>
+    </div>
+    <div class="emblema" aria-hidden="true">
+      <div class="aro"><i></i></div><div class="aro a2"><i></i></div><div class="aro a3"><i></i></div>
+      <img src="../ImagenesPlataformas/entalpia_E_icono.png" alt="">
+      <div class="tag" style="top:6%;left:-2%"><b class="grad">218 h</b>de práctica real</div>
+      <div class="tag" style="top:44%;right:-6%"><b class="grad">8</b>módulos</div>
+      <div class="tag" style="bottom:6%;left:8%"><b class="grad">Oro · Plata · Bronce</b>retos de fluidez</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROGRAMA ================= -->
+<section id="programa">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Perfil de egreso</span><h2>Lo que harás <span class="grad">con soltura</span> al terminar</h2><p>Un esquema de formación tipo universidad, pensado al revés: cada clase termina dentro del software, con un entregable y un tiempo objetivo.</p></div>
+    <div class="grid3" id="perfil"></div>
+    <div class="nota revela" id="notaInst"></div>
+  </div>
+</section>
+
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Niveles de formación</span><h2>La ruta académica ENTALPIA</h2><p>Este programa corresponde al <b>Nivel Ingeniería</b> en vaporización de GLP.</p></div>
+    <div class="niveles revela" id="niveles"></div>
+  </div>
+</section>
+
+<!-- ================= PENSUM ================= -->
+<section id="pensum">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Malla curricular</span><h2>Pensum <span class="grad">Nivel Ingeniería</span></h2><p>Toca un módulo para ver sus asignaturas, temas, laboratorios y reto de fluidez. Marca los temas que vas dominando: tu avance se guarda en este navegador.</p></div>
+    <div class="malla" id="malla"></div>
+    <div class="detalle" id="detalle"></div>
+  </div>
+</section>
+
+<!-- ================= RUTAS ================= -->
+<section id="rutas" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Modalidades</span><h2>Aprende a tu ritmo, <span class="grad">sin perder rigor</span></h2></div>
+    <div class="grid3" id="rutasG"></div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN ================= -->
+<section id="evaluacion">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Sistema de evaluación</span><h2>Se aprueba con evidencia, <span class="grad">no con asistencia</span></h2><p id="escala"></p></div>
+    <div class="panel revela">
+      <div class="pesos" id="pesos"></div>
+      <div class="leyenda" id="leyenda"></div>
+      <div class="tabla-scroll"><table class="rub" id="rubrica"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CLASSROOM ================= -->
+<section id="classroom">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Aula permanente</span><h2>Tu campus en <span class="grad">Google Classroom</span></h2><p>El aula queda disponible siempre: materiales, laboratorios, cuestionarios y calificaciones, organizados exactamente como este pensum.</p></div>
+    <div class="aula">
+      <div class="gc-card revela">
+        <div class="gc-logo">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="7" width="42" height="34" rx="4" fill="#0f9d58"/><rect x="7" y="11" width="34" height="26" rx="2" fill="#57bb8a"/><circle cx="24" cy="21" r="4" fill="#fff"/><path d="M16 33c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#fff"/><circle cx="14" cy="23" r="3" fill="#e8f5e9"/><circle cx="34" cy="23" r="3" fill="#e8f5e9"/><rect x="28" y="38" width="12" height="3" rx="1" fill="#f7cb4d"/></svg>
+          <div><b id="gcNombre"></b><small id="gcSeccion"></small></div>
+        </div>
+        <p style="margin:0;color:#c9d4e4;font-size:14px">Ingresa con tu cuenta <b>Pioneer's</b> (Google Workspace del Hub). Si aún no tienes cuenta, solicítala desde el portal de la plataforma.</p>
+        <div class="codigo"><div><span>Código de clase</span><br><b id="gcCodigo">—</b></div><button class="btn chico" id="copiarCod" style="margin-left:auto">Copiar</button></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn calor" id="gcBoton" target="_blank" rel="noopener">Abrir el aula en Classroom ↗</a>
+          <a class="btn" href="https://classroom.google.com/h" target="_blank" rel="noopener">Unirme con código ↗</a>
+        </div>
+        <p id="gcAviso" style="font-size:12.5px;color:#9fd3ad;margin:14px 0 0"></p>
+      </div>
+      <div class="revela">
+        <div class="estructura">
+          <div class="item"><div class="i">🗂️</div><div><b>Temas = módulos</b><span>Un tema por módulo (M0 a M6 y Proyecto de grado), en el orden del pensum.</span></div></div>
+          <div class="item"><div class="i">📘</div><div><b>Material por asignatura</b><span>Guía con temas, lecturas y enlaces directos a VaporGLP, GLP líquido e Isoflux.</span></div></div>
+          <div class="item"><div class="i">🧪</div><div><b>Laboratorios como tareas</b><span>Entregas el .json del modelo y la memoria o las capturas; se califican con la rúbrica.</span></div></div>
+          <div class="item"><div class="i">📝</div><div><b>Cuestionarios en Google Forms</b><span>Autocalificables, con la explicación de cada respuesta.</span></div></div>
+          <div class="item"><div class="i">⏱️</div><div><b>Retos de fluidez y proyectos</b><span>Tareas con tiempo objetivo; los proyectos se guardan en el SGC.</span></div></div>
+          <div class="item"><div class="i">📊</div><div><b>Calificaciones ponderadas</b><span>Categorías iguales a las de la evaluación: 15 · 30 · 15 · 30 · 10.</span></div></div>
+        </div>
+        <details class="docente panel" style="margin-top:14px">
+          <summary>👩‍🏫 Para docentes: crear el aula automáticamente</summary>
+          <ol>
+            <li>Abre <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> con la cuenta Pioneer's del docente y crea un proyecto nuevo.</li>
+            <li>Pega el archivo <a href="Vaporizadores_ENTALPIA/Classroom_Aula_Vaporizadores.gs" target="_blank"><code>Classroom_Aula_Vaporizadores.gs</code></a>.</li>
+            <li>En <b>Servicios</b> agrega <code>Google Classroom API</code>.</li>
+            <li>Ejecuta <code>prepararAulaVaporizadores()</code> y autoriza. No crea un aula nueva: usa el aula existente (código del programa), le pone el nombre y la descripción, y crea los temas, los materiales, los laboratorios en borrador y los cuestionarios en Forms. Lo que ya había en el aula se conserva.</li>
+            <li>En el registro aparecen los materiales previos del aula y el tema al que debes moverlos.</li>
+            <li><b>Cohortes semanales:</b> en el mismo proyecto pega <a href="Vaporizadores_ENTALPIA/Classroom_Cohortes_Vaporizadores.gs" target="_blank"><code>Classroom_Cohortes_Vaporizadores.gs</code></a> y ejecuta <code>instalarCohortes()</code>. Cada hora ubica a los estudiantes nuevos en la cohorte del lunes siguiente y les asigna sus tareas con fecha. Las tareas en borrador son las plantillas: no las publiques.</li>
+          </ol>
+        </details>
+      </div>
+    </div>
+    <div class="panel revela cal" id="calendario">
+      <div class="cal-cab"><div><span class="eyebrow">Cohortes semanales</span><h3>📅 Mi calendario de entregas</h3><p id="calRegla"></p></div>
+        <label>Fecha de inscripción<input type="date" id="calFecha"></label></div>
+      <div class="cal-ini" id="calIni"></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ATAJOS ================= -->
+<section id="atajos" style="padding-top:30px">
+  <div class="wrap">
+    <div class="sec-titulo revela"><span class="eyebrow">Fluidez</span><h2>Atajos que <span class="grad">ahorran horas</span></h2><p>Los atajos del módulo GLP líquido y los botones rápidos de VaporGLP: memorízalos y tu reto de fluidez bajará de tiempo.</p></div>
+    <div class="atajos revela" id="atajosG"></div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section id="diagnostico">
+  <div class="wrap diag">
+    <div class="revela">
+      <span class="eyebrow">Prueba diagnóstica</span>
+      <h2 style="font-size:clamp(26px,3.4vw,38px);margin:10px 0 14px">¿Por dónde empiezas? <span class="grad">Descúbrelo en 5 minutos</span></h2>
+      <p style="color:var(--mut)">14 preguntas, dos por módulo. Al final te recomendamos el módulo de inicio y los que puedes homologar por validación.</p>
+      <button class="btn calor" id="btnDiag" style="margin-top:10px">⚡ Iniciar diagnóstico</button>
+      <h3 style="margin:42px 0 14px;font-size:22px">Requisitos de grado</h3>
+      <ul class="requisitos" id="requisitos"></ul>
+    </div>
+    <div class="revela">
+      <div class="cert">
+        <div class="muestra">MUESTRA</div>
+        <div class="c1"><img src="../ImagenesPlataformas/entalpia_E_icono.png" alt=""><span>Escuela de Ingeniería ENTALPIA</span></div>
+        <div><h4>Certifica que</h4><div class="nom">Nombre del egresado</div></div>
+        <div><h4>aprobó el programa y demostró dominio profesional como</h4><div class="tit grad" id="certTit"></div></div>
+        <div class="pie"><div>Hub de Ingeniería Pioneer's<br>Industrias I.A. Col · 218 h</div><div class="sello">ENTAL<br>PIA<br>LABS</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--mut2);text-align:center;margin-top:10px">Vista de ejemplo. Certificado de dominio profesional, no título académico.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="logos"><img src="../ImagenesPlataformas/logo_entalpia.png" alt="ENTALPIA"><img src="../ImagenesPlataformas/Logo_Pioneer2.png" alt="Hub de Ingeniería Pioneer's"></div>
+    <div id="pieTxt"></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal"><div class="caja" id="caja"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PLAN = {"programa":{"nombre":"Ingeniería en Vaporización de GLP ENTALPIA","escuela":"Escuela de Ingeniería ENTALPIA","nivel":"Nivel Ingeniería","lema":"Del líquido saturado al gas a la presión justa: calcula, selecciona, instala y opera vaporizadores de GLP con criterio de alta ingeniería.","institucion":"Hub de Ingeniería Pioneer's · un desarrollo de Industrias I.A. Col","version":"Pensum 2026-1 · v1.0","modalidad":"Virtual, práctica y autodirigida, con aula permanente en Google Classroom","escala":"0,0 – 5,0 · nota mínima de aprobación 3,5","horasTotales":218,"creditos":"4,5 créditos equivalentes (1 crédito = 48 h de trabajo académico)","titulo":"Certificado de Dominio Profesional · Ingeniero en Vaporización de GLP ENTALPIA","notaInstitucional":"La Escuela de Ingeniería ENTALPIA es un programa de formación de producto del Hub de Ingeniería Pioneer's. No es una institución de educación superior ni otorga títulos profesionales; el documento final es un Certificado de Dominio Profesional en el diseño y la verificación de sistemas de vaporización de GLP con el software ENTALPIA, que no reemplaza la matrícula profesional (COPNIA u otra) exigida para firmar diseños ni la certificación de un organismo de inspección acreditado. Las normas citadas (NFPA 58, NTC 3853, NTC 3853-1, NTC 4282 y resoluciones del MME) se estudian como referencia técnica: verifica siempre la edición y la vigencia antes de construir u operar."},"classroom":{"url":"https://classroom.google.com/c/NzAwMzUxNjg0MDE3","codigoClase":"o7tizlio","courseId":"700351684017","nombreAula":"Ingeniería en Vaporización de GLP ENTALPIA · Cohorte 2026-1","seccion":"Nivel Ingeniería","sala":"Hub de Ingeniería Pioneer's · Aula virtual","cohortes":"Cohortes semanales: cada estudiante inicia el lunes siguiente a su inscripción; entregas los domingos 23:59 (hora de Colombia), sin días de gracia."},"materialesPrevios":{"nota":"Materiales publicados en el aula en jul-2025 e integrados al pensum. Muévelos al tema indicado (menú ⋮ ▸ Editar ▸ Tema) y borra los temas viejos cuando queden vacíos.","items":[{"titulo":"Que es un vaporizador","temaViejo":"Introduccion","destino":"M0","nota":"Se conserva; se fusiona en clase con «Cómo funciona» (contenido muy parecido)."},{"titulo":"Como funciona un vaporizador","temaViejo":"Introduccion","destino":"M0","nota":"Se conserva."},{"titulo":"Importancia de la vaporización","temaViejo":"Introduccion","destino":"M0","nota":"Se conserva."},{"titulo":"Tipos de vaporizadores de GLP","temaViejo":"Introduccion","destino":"M3","nota":"Se conserva. Revisa que cada descripción muestre el nombre del tipo (Baño de agua, Eléctrico, Fuego directo): en la lectura del aula solo se ven las descripciones."},{"titulo":"Partes de un vaporizador","temaViejo":"Modulo 1","destino":"M3","nota":"Se conserva. Revisa que se vean los subtítulos de cada parte (Intercambiador de calor, Sistema de calentamiento, Control de temperatura, Dispositivos de seguridad): en la lectura del aula los párrafos aparecen sin ellos."},{"titulo":"Como elegir un vaporizador","temaViejo":"Modulo 1","destino":"M3","nota":"Se conserva con dos precisiones: la altitud no cambia la presión de vapor absoluta (cambia la lectura manométrica y la combustión) y el de combustión directa usa el propio GLP como combustible."}]},"perfilEgreso":[{"icono":"🌡️","titulo":"Domina la termodinámica del GLP","texto":"Predice presión de vapor, calor latente, punto de rocío y recondensación de mezclas propano–butano con Antoine, Raoult y Watson, y entiende el «envejecimiento» del tanque."},{"icono":"🛢️","titulo":"Sabe cuánto vaporiza un tanque","texto":"Calcula la vaporización natural por área mojada, nivel y clima en VaporGLP; simula 24–72 h de operación y evalúa baterías de tanques en manifold."},{"icono":"🔥","titulo":"Selecciona el vaporizador correcto","texto":"Compara eléctrico seco, baño de agua, fuego directo e indirecto; dimensiona capacidad, potencia térmica, consumo propio y reserva N+1 con el catálogo del módulo GLP líquido."},{"icono":"🧩","titulo":"Diseña el sistema completo","texto":"Alimentación de líquido, bomba y NPSH, alivio hidrostático, protección contra arrastre de líquido, regulación aguas abajo y red de vapor modelada en Isoflux."},{"icono":"🛡️","titulo":"Verifica seguridad y norma","texto":"Ubicación y distancias, clasificación de áreas, controles de llama, Auditor y ruta de certificación según NFPA 58, NTC 3853 / 3853-1 / 4282 y el reglamento del MME vigente."},{"icono":"🔧","titulo":"Opera, mantiene y diagnostica","texto":"Puesta en marcha, purga de residuos pesados, mantenimiento del baño, diagnóstico de fallas con sondas Psinapsis y sistemas propano–aire (SNG) por índice de Wobbe."}],"niveles":[{"nombre":"Operador","estado":"Próximamente","texto":"Operación segura de estaciones de GLP y lectura de instrumentos del vaporizador."},{"nombre":"Tecnólogo","estado":"Próximamente","texto":"Montaje, puesta en marcha y mantenimiento de vaporizadores comerciales."},{"nombre":"Ingeniería","estado":"Disponible","texto":"Cálculo, selección, diseño del sistema, verificación normativa y operación de vaporización natural y forzada."},{"nombre":"Especialización","estado":"Próximamente","texto":"Plantas propano–aire (SNG), peak shaving, terminales y estaciones de gran escala."}],"rutas":[{"nombre":"Ruta estándar","duracion":"21 semanas","dedicacion":"≈10 h/semana","texto":"Un módulo cada 3 semanas, con su reto de fluidez y su proyecto integrador sobre un caso real."},{"nombre":"Ruta intensiva","duracion":"11 semanas","dedicacion":"≈20 h/semana","texto":"Dos asignaturas en paralelo; ideal para el equipo que tiene una estación de GLP en diseño o en obra."},{"nombre":"Ruta por validación","duracion":"Variable","dedicacion":"Según diagnóstico","texto":"Si ya diseñas estaciones de GLP, presenta la prueba diagnóstica: los módulos que domines se homologan con su reto y su proyecto."}],"evaluacion":[{"componente":"Autoevaluaciones (cuestionarios)","peso":15,"texto":"Un cuestionario al cierre de cada módulo, con la explicación técnica de cada respuesta."},{"componente":"Laboratorios en el software","peso":30,"texto":"Prácticas guiadas en VaporGLP, GLP líquido e Isoflux; se entrega el .json del modelo y la memoria o las capturas pedidas."},{"componente":"Reto de fluidez cronometrado","peso":15,"texto":"Parcial práctico por tiempo: mide la agilidad real para resolver un caso, no solo el conocimiento."},{"componente":"Proyecto integrador del módulo","peso":30,"texto":"Entregable profesional sobre un caso real o simulado, guardado en un proyecto del SGC."},{"componente":"Bitácora técnica","peso":10,"texto":"Registro de supuestos, datos de fabricante, decisiones, dudas resueltas y mejoras propuestas al software."}],"rubrica":[{"criterio":"Dominio de la herramienta","peso":30,"niveles":["Requiere guía paso a paso","Usa la función con errores menores","Usa la función correcta con soltura","Combina VaporGLP, GLP líquido e Isoflux de forma óptima"]},{"criterio":"Corrección técnica","peso":30,"niveles":["Resultados incorrectos o sin verificar","Correctos con observaciones","Correctos y verificados a mano","Correctos, verificados y justificados con norma y dato de fabricante"]},{"criterio":"Agilidad (tiempo)","peso":20,"niveles":["Fuera de tiempo","Bronce","Plata","Oro"]},{"criterio":"Calidad del entregable","peso":20,"niveles":["Incompleto","Completo sin presentación","Completo y ordenado","Listo para el cliente y el organismo de inspección"]}],"graduacion":["Aprobar los 7 módulos (M0–M6) con nota ≥ 3,5 / 5,0.","Lograr al menos nivel Plata en 4 de los 7 retos de fluidez.","Tener los proyectos integradores guardados en proyectos del SGC.","Aprobar y sustentar el Proyecto de Grado (VAP-190): estación de vaporización completa.","Mantener la bitácora técnica completa en el aula."],"atajos":[{"k":"T","a":"GLP líquido: herramienta Tubería"},{"k":"Números + Enter","a":"Longitud exacta del tramo que trazas"},{"k":"↑ / ↓ / ← →","a":"Con Tubería: subir, bajar o seguir a nivel"},{"k":"Esc / clic derecho","a":"Terminar el trazo"},{"k":"Supr","a":"Eliminar la selección"},{"k":"Ctrl + Z / Ctrl + Y","a":"Deshacer / rehacer (también correcciones automáticas)"},{"k":"P","a":"Mostrar u ocultar el panel derecho"},{"k":"F","a":"Ajustar el dibujo a la ventana"},{"k":"Aire quieto · Con viento","a":"VaporGLP: U = 5 o 12 W/m²·K en un clic"}],"modulos":[{"id":"M0","codigo":"VAP-000","nombre":"Inducción: el ecosistema de vaporización ENTALPIA","semanas":1,"horas":8,"insignia":"Iniciado en Vaporización","color":"#f5c542","objetivo":"Conocer las tres herramientas que se usan en todo el programa (VaporGLP, el módulo GLP líquido e Isoflux), el aula y la forma de trabajar con proyectos del SGC.","asignaturas":[{"codigo":"VAP-001","nombre":"Por qué vaporizar: del tanque al quemador","horas":3,"temas":["Lecturas base del aula (2025): «Qué es un vaporizador», «Cómo funciona un vaporizador» e «Importancia de la vaporización»","Vaporización natural vs. vaporización forzada: cuándo el tanque deja de alcanzar","Síntomas de un sistema sub-dimensionado: escarcha en el tanque, caída de presión en horas pico, llamas amarillas","Relación líquido : vapor ≈ 1 : 270 y por qué el GLP se almacena líquido y se consume gas","Mapa del programa y de la bitácora técnica"],"practica":"Lee las tres lecturas base del aula. Luego abre VaporGLP con los valores por defecto, baja el nivel al 20 % y la temperatura a 5 °C, y describe en la bitácora qué pasa con el banner y por qué, usando lo que leíste.","herramientas":[{"nombre":"Lecturas base en el aula","url":"https://classroom.google.com/c/NzAwMzUxNjg0MDE3"},{"nombre":"VaporGLP (simulador de vaporización)","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Seguridad en tanques de GLP (curso libre)","url":"../CursosPlataforma/CursoCapacitacionSeguridadTanquesGLP_V_Libre.html"}]},{"codigo":"VAP-002","nombre":"Las tres herramientas y cómo se conectan","horas":3,"temas":["VaporGLP: simulador, tanque 3D y componentes, normativa y cronograma, memoria, proyecto y simulador dinámico","GLP líquido: redes en fase líquida, bombas, vaporizadores con catálogo y verificación, Tutor, Auditor y PDF consolidado","Isoflux: red de vapor, «Estación GLP con vaporizador», tanques en manifold y el panel flotante de VaporGLP","El relevo de datos: la demanda de la red viaja a VaporGLP y el tanque dimensionado vuelve a Isoflux"],"practica":"En Isoflux inserta el sistema integrado «Estación GLP con vaporizador» y abre VaporGLP en el panel flotante. Captura ambos y anota qué dato pasa de uno a otro.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"GLP líquido","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"}]},{"codigo":"VAP-003","nombre":"Proyectos, evidencias y trazabilidad","horas":2,"temas":["El proyecto del SGC como expediente: modelos .json, memorias PDF y fotos de campo","Exportar e importar proyectos en VaporGLP y en GLP líquido","Datos de fabricante: qué se escribe en el catálogo y qué queda «por confirmar»","Cómo usar esta aula, las cohortes semanales y los retos cronometrados"],"practica":"Crea (o pide) tu proyecto de práctica en el Portal de Proyectos, guarda un proyecto de VaporGLP exportado en .json y registra el código en la bitácora.","herramientas":[{"nombre":"Portal de Proyectos (SGC)","url":"../Modales Plataforma/ModalPortalProyectosClaude.html"},{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"}]}],"proyecto":"Ficha de ingreso: perfil, proyecto SGC asignado, captura de las tres herramientas abiertas y un caso real de tu entorno donde sospeches falta de vaporización.","reto":{"tarea":"Abrir VaporGLP, cargar un tanque horizontal de 1,2 m × 4 m al 30 % y exportar el proyecto en .json","oro":"3 min","plata":"5 min","bronce":"8 min"},"quiz":[{"p":"Un tanque de GLP abastece bien en la tarde pero falla a las 6 a. m. en invierno. ¿Cuál es la causa más probable?","o":["Falta de odorizante","La vaporización natural cae con el frío y con la demanda pico","El regulador de segunda etapa está sobredimensionado","La tubería es de cobre"],"c":1,"e":"La vaporización natural depende del calor que entra por el área mojada: con aire frío y demanda alta, el líquido se enfría, baja su presión de vapor y el tanque no alcanza."},{"p":"¿Qué herramienta del ecosistema verifica la capacidad de un vaporizador forzado contra un catálogo de modelos?","o":["El convertidor de unidades","El módulo GLP líquido (Herramientas ▸ Vaporizadores)","El Portal de Proyectos","El calibrador de combustión"],"c":1,"e":"El módulo GLP líquido trae un catálogo editable de vaporizadores y comprueba capacidad, presiones, potencia térmica y reserva N+1."},{"p":"En Isoflux, ¿cuándo deja de limitar la vaporización natural del tanque?","o":["Nunca","Cuando el dibujo incluye un vaporizador forzado o una estación de GLP","Cuando el tanque es vertical","Cuando la tubería es de acero"],"c":1,"e":"Isoflux calcula la vaporización natural del tanque, pero si hay un vaporizador forzado o una estación de GLP en el dibujo, la vaporización no limita el suministro."},{"p":"¿Aproximadamente cuántos volúmenes de gas produce un volumen de propano líquido?","o":["≈ 27","≈ 270","≈ 2 700","≈ 1"],"c":1,"e":"La relación líquido a vapor del propano es del orden de 1 : 270; por eso se almacena líquido."},{"p":"¿Qué hace el software con un dato de catálogo que está en blanco (por ejemplo, la potencia útil)?","o":["Lo inventa","Usa un valor típico y lo aprueba","No lo comprueba: queda pendiente de confirmar con el fabricante","Bloquea el cálculo"],"c":2,"e":"El catálogo base deja en blanco lo que el fabricante debe confirmar, y lo que está en blanco no se comprueba. Por eso la bitácora registra cada dato de fabricante."}]},{"id":"M1","codigo":"VAP-110","nombre":"Termodinámica aplicada del GLP","semanas":3,"horas":30,"insignia":"Termodinámico del GLP","color":"#ffb020","objetivo":"Predecir el comportamiento de fase de mezclas propano–butano: presión de vapor, calor de vaporización, punto de rocío y recondensación, base de todo cálculo de vaporizadores.","asignaturas":[{"codigo":"VAP-111","nombre":"Propiedades del propano, el butano y sus mezclas","horas":10,"temas":["Propano C₃H₈ (ebulle a ≈ −42 °C) y n-butano C₄H₁₀ (≈ −0,5 °C): por qué el butano no vaporiza con frío","Composición en masa, en mol y en volumen de líquido: conversiones y su efecto en los resultados","Densidad del líquido, densidad relativa del vapor (≈ 1,5 aire = 1), poder calorífico y la equivalencia kg/h ↔ gal/h ↔ kW ↔ m³/h","Presión de vapor de una mezcla: Antoine para cada componente y Raoult para la mezcla","Especificación comercial del GLP en Colombia y su impacto en la vaporización","Poder calorífico: el butano tiene más energía por m³ de gas, pero ligeramente menos por kg que el propano"],"practica":"En VaporGLP cambia el % de propano de 100 a 60 % con el mismo tanque y clima. Tabula capacidad, presión y temperatura mínima admisible; explica la diferencia con Raoult.","herramientas":[{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Convertidor universal GLP","url":"../AppsPlataforma/app_convertidor_universal_glp.html"},{"nombre":"Convertidor de unidades","url":"../AppsPlataforma/Convertidor de unidades Todas las unidades.html"}]},{"codigo":"VAP-112","nombre":"Calor de vaporización y balance de energía","horas":10,"temas":["Calor latente Lv y su variación con la temperatura (correlación de Watson)","Potencia térmica de vaporización: Q = ṁ · Lv, más el sobrecalentamiento del vapor (cp · ΔT)","Autorrefrigeración: por qué el líquido se enfría al vaporizar y aparece escarcha","Calor disponible del ambiente: Q = U · A · (T_amb − T_líq) y el significado físico de U","Tres resistencias en serie (aire exterior, pared de acero, líquido): la convección exterior es la que limita (Informe ENT-2026-GLP-01)","Ojo con los datos: Lv del propano ≈ 426 kJ/kg es en su punto de ebullición (−42 °C); a 0–15 °C es del orden de 350–375 kJ/kg","Memoria de cálculo de VaporGLP: auditar cada ecuación con tus números"],"practica":"Calcula a mano la potencia necesaria para vaporizar 100 kg/h de propano a 0 °C y sobrecalentarlo a 40 °C. Compara con el «calor requerido» que informa GLP líquido para un vaporizador de 100 kg/h.","herramientas":[{"nombre":"Informe ENT-2026-GLP-01 · Termodinámica y dinámica de vaporización (PDF)","url":"https://drive.google.com/file/d/1KO6wwEsRs26fX2ODlQXkuVBxaEqWVH2l/view"},{"nombre":"VaporGLP · Memoria de cálculo","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"GLP líquido · Librería de ecuaciones","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"}]},{"codigo":"VAP-113","nombre":"Fraccionamiento, punto de rocío y recondensación","horas":10,"temas":["Vaporización diferencial: el propano sale primero y el butano se queda (envejecimiento del tanque)","Por qué los vaporizadores forzados entregan la composición del líquido y el tanque natural no","Punto de rocío del vapor a la presión de la línea: dónde recondensa el GLP","Regla de diseño: regulador de primera etapa inmediatamente aguas abajo del vaporizador","Residuos pesados (aceites) y su acumulación en vaporizadores"],"practica":"Con una mezcla 70/30 propano–butano, estima la temperatura a la que recondensa el vapor a 7 bar man. y a 1,5 bar man. Concluye dónde debe ir el regulador y documenta el criterio.","herramientas":[{"nombre":"GLP líquido · Glosario y ecuaciones","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"Selector de reguladores","url":"../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html"}]}],"proyecto":"Ficha termodinámica de la mezcla de tu distribuidor: curvas de presión de vapor (−10 a 40 °C), Lv, punto de rocío a tres presiones y recomendaciones de diseño, verificadas con VaporGLP.","reto":{"tarea":"Dada una composición y una temperatura, obtener en VaporGLP la presión de vapor, la T mínima admisible para 0,7 bar man. y exportar la curva CSV","oro":"4 min","plata":"7 min","bronce":"10 min"},"quiz":[{"p":"¿Por qué una mezcla con mucho butano entrega poca presión en clima frío?","o":["Porque el butano es más denso como gas","Porque el butano ebulle cerca de 0 °C y su presión de vapor cae mucho con el frío","Porque el butano no tiene poder calorífico","Porque el butano corroe el tanque"],"c":1,"e":"El n-butano ebulle a ≈ −0,5 °C: a temperaturas cercanas o inferiores apenas tiene presión de vapor, y por Raoult arrastra hacia abajo la presión de la mezcla."},{"p":"La presión de vapor de una mezcla ideal se estima con…","o":["Darcy-Weisbach","La ley de Raoult, sumando x_i · Psat_i(T)","La ecuación de Mueller","La regla de Hardy Cross"],"c":1,"e":"Raoult: la presión de burbuja de la mezcla es la suma de la fracción molar de cada componente por su presión de saturación (Antoine) a esa temperatura."},{"p":"Para vaporizar 100 kg/h de propano con Lv ≈ 370 kJ/kg se necesitan, solo para el cambio de fase, del orden de…","o":["1 kW","10 kW","100 kW","1 000 kW"],"c":1,"e":"Q = ṁ · Lv = (100/3600 kg/s) × 370 kJ/kg ≈ 10,3 kW. El sobrecalentamiento del vapor suma un poco más."},{"p":"¿Qué es el «envejecimiento» de un tanque con vaporización natural?","o":["La corrosión de la lámina","El enriquecimiento en butano del líquido porque el propano vaporiza primero","La pérdida de odorizante","El vencimiento de la prueba hidrostática"],"c":1,"e":"En vaporización diferencial el componente más volátil (propano) sale primero; el líquido remanente se enriquece en butano y su presión de vapor baja."},{"p":"¿Por qué se instala el regulador de primera etapa inmediatamente después del vaporizador?","o":["Por estética","Para que el vapor quede a baja presión, lejos de su punto de rocío, y no recondense en la línea","Para aumentar la presión","Porque lo exige el medidor"],"c":1,"e":"A alta presión el vapor recondensa con poco enfriamiento; bajando la presión cerca del vaporizador, el punto de rocío cae y la línea transporta solo gas."}]},{"id":"M2","codigo":"VAP-120","nombre":"Vaporización natural de tanques","semanas":3,"horas":30,"insignia":"Maestro del Tanque","color":"#ff8a1f","objetivo":"Determinar con rigor cuánto gas puede entregar un tanque o una batería de tanques sin vaporizador, en régimen estacionario y a lo largo del día.","asignaturas":[{"codigo":"VAP-121","nombre":"Área mojada, nivel y clima","horas":10,"temas":["Área mojada de tanques horizontales (θ = 2·arccos(1 − 2h/D)) y verticales","Coeficiente global U: aire quieto (≈ 5 W/m²·K) y con viento (≈ 12 W/m²·K); por qué es empírico","Presión mínima de entrega y temperatura mínima admisible del líquido","Las tres gráficas de VaporGLP: si baja el nivel, si cambia el clima, si pides más gas","Reglas de campo del fabricante: método D × L × K a 0 °F y factor por temperatura (RegO)","Punto de diseño: el nivel mínimo antes del rellenado (≈ 15–20 %), nunca el tanque al 80 %","En tanques horizontales la altura del líquido no es proporcional al % de volumen: VaporGLP convierte nivel → altura real","Escarcha exterior: el hielo aísla, reduce U y acelera la autorrefrigeración"],"practica":"Para un tanque de 24\" × 68\" (≈ 120 gal) al 30 %, aplica el método D × L × K y compáralo con VaporGLP a −18 °C. Explica la diferencia entre ambos métodos en la bitácora.","herramientas":[{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Informe ENT-2026-GLP-01 (área húmeda y patologías térmicas)","url":"https://drive.google.com/file/d/1KO6wwEsRs26fX2ODlQXkuVBxaEqWVH2l/view"},{"nombre":"RegO · Determining Propane Vapor Capacity (PDF)","url":"https://www.regoproducts.com/content/dam/pes/field_topics/Field_Topic_2022-08_Determining_Propane_Vapor_Capacity.pdf"},{"nombre":"Análisis de vaporización natural (Univ. de Rijeka)","url":"https://sciforum.net/paper/20994"}]},{"codigo":"VAP-122","nombre":"Simulación dinámica de 24 a 72 horas","horas":10,"temas":["Perfiles de demanda: residencial, restaurante, industrial 1 turno y continuo","Inercia térmica del líquido y del acero; hora más fría y oscilación diaria","Lectura de eventos: presión de entrega bajo el mínimo, alerta de nivel","Alternativas de tanque comparadas por margen de entrega (L = 3,5·D)","Lista de consumos (kW, cantidad, simultaneidad) como demanda del proyecto"],"practica":"Arma en VaporGLP el proyecto de un restaurante (lista de consumos real), simula 48 h con la hora más fría a las 5 a. m. e identifica la hora crítica y el margen. Prueba dos alternativas de tanque.","herramientas":[{"nombre":"VaporGLP · Simulador dinámico y Proyecto","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"}]},{"codigo":"VAP-123","nombre":"Baterías de tanques y enlace con la red","horas":10,"temas":["Tanques en manifold: la capacidad es la suma de la vaporización de cada tanque, con su nivel y temperatura","Tanques enterrados o semienterrados: otra transferencia de calor, otro criterio","Isoflux: capacidad sostenible del tanque (kg/h y m³/h) y aviso de déficit frente a la demanda","Cuándo agregar tanques y cuándo instalar un vaporizador: criterio técnico y económico"],"practica":"Dibuja en Isoflux una red con dos tanques en manifold, abre VaporGLP en el panel flotante, sincroniza cada tanque y verifica la capacidad combinada contra la demanda de la red.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"}]}],"proyecto":"Informe de suficiencia de vaporización natural de una instalación real o simulada: demanda, tanque(s), simulación de 48 h, gráficas y conclusión «alcanza / justo / no alcanza» con la alternativa recomendada.","reto":{"tarea":"Con una lista de 4 equipos, determinar en VaporGLP si un tanque dado alcanza a 5 °C y proponer la alternativa de tanque con margen ≥ 1,2","oro":"6 min","plata":"9 min","bronce":"13 min"},"quiz":[{"p":"¿De qué depende principalmente la vaporización natural de un tanque?","o":["Del color de la etiqueta","Del área mojada por el líquido, de U y de la diferencia de temperatura ambiente–líquido","Solo del volumen del tanque","De la longitud de la red"],"c":1,"e":"El calor entra por la superficie en contacto con el líquido (área mojada): Q = U·A·(T_amb − T_líq). Menos nivel o menos temperatura significa menos vaporización."},{"p":"Con el método D × L × K, un tanque de 24\" × 68\" que se rellena al 30 % (K = 70) entrega a 0 °F…","o":["≈ 11 400 BTU/h","≈ 114 000 BTU/h","≈ 1 140 000 BTU/h","≈ 68 000 BTU/h"],"c":1,"e":"24 × 68 × 70 = 114 240 BTU/h a 0 °F. A otras temperaturas se multiplica por el factor de temperatura del fabricante."},{"p":"Si el nivel del tanque baja del 60 % al 20 %, la capacidad de vaporización natural…","o":["Sube","No cambia","Baja, porque se reduce el área mojada","Se duplica"],"c":2,"e":"Menos líquido es menos área mojada: en el método D × L × K el factor K baja de 100 a 60."},{"p":"Dos tanques iguales en manifold con distinto nivel. ¿Cómo evalúa Isoflux el suministro?","o":["Solo cuenta el tanque más lleno","Como la suma de la vaporización de cada tanque con su propio nivel y temperatura","Divide la demanda en partes iguales sin calcular","No permite manifold"],"c":1,"e":"Desde la v33.x Isoflux evalúa la capacidad combinada del manifold como la suma de la vaporización de cada tanque."},{"p":"¿Con qué nivel de llenado se debe verificar la vaporización natural de diseño?","o":["Con el tanque al 80 %","Con el nivel mínimo operativo antes del rellenado (≈ 15–20 %)","Con el tanque al 50 % siempre","El nivel no influye"],"c":1,"e":"La capacidad cae con el área húmeda; el caso crítico es el nivel más bajo con el que el tanque debe seguir abasteciendo antes de que llegue el carrotanque."},{"p":"¿Por qué el coeficiente U del tanque se debe validar en campo?","o":["Porque es un dato del fabricante del tanque","Porque es empírico: depende de viento, sol, pintura, lluvia y ubicación","Porque lo fija la NTC 2505","No hace falta validarlo"],"c":1,"e":"VaporGLP lo advierte en «Modelo y límites»: U es empírico (≈ 5 aire quieto, ≈ 12 con viento) y debe contrastarse con mediciones."}]},{"id":"M3","codigo":"VAP-130","nombre":"Vaporizadores forzados: tecnología, selección y dimensionamiento","semanas":3,"horas":30,"insignia":"Selector de Vaporizadores","color":"#ff6a1f","objetivo":"Seleccionar y dimensionar el vaporizador adecuado por tecnología, capacidad, energía disponible, mezcla y ubicación, y verificarlo dentro del diseño.","asignaturas":[{"codigo":"VAP-131","nombre":"Tecnologías de vaporización","horas":10,"temas":["Lecturas base del aula: «Tipos de vaporizadores de GLP» y «Partes de un vaporizador» (intercambiador, sistema de calentamiento, control de temperatura y dispositivos de seguridad)","Eléctrico seco: resistencias en bloque metálico; arranque rápido, poco mantenimiento, requiere potencia y área clasificada","Baño de agua (o glicol) a gas o eléctrico: serpentín sumergido, inercia térmica, mantenimiento del baño","Fuego directo: llama sobre el recipiente; sin electricidad, mayores distancias, poco tolerante a butano y residuos","Indirecto con vapor o agua caliente de planta; vaporizadores ambientales (aire)","Componentes internos: control de nivel de líquido, válvula de alivio, termostato y protección contra arrastre de líquido","Caso de estudio del Hub: fuego directo (Serie DF) vs. eléctrico seco (Zimmer): autonomía, arranque, huella, dependencia eléctrica"],"practica":"Lee las dos lecturas base y el caso DF vs. Zimmer. En GLP líquido abre Herramientas ▸ Vaporizadores ▸ «Tipos y selección» y construye una matriz de decisión con 6 criterios (energía, caudal, mezcla, ubicación, mantenimiento, costo) para tres casos de tu entorno. Contrasta cada dato del caso con la ficha del fabricante.","herramientas":[{"nombre":"Lecturas base en el aula","url":"https://classroom.google.com/c/NzAwMzUxNjg0MDE3"},{"nombre":"Caso: Serie DF vs. Zimmer (PDF)","url":"https://drive.google.com/file/d/1cPsc2_OD3r6MGdvh9OpCL2LVgsJNBkmO/view"},{"nombre":"GLP líquido · Vaporizadores","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"}]},{"codigo":"VAP-132","nombre":"Dimensionamiento térmico y de capacidad","horas":10,"temas":["Lectura base del aula: «Cómo elegir un vaporizador» (consumo horario, horas pico, composición, clima, altitud, energía y espacio)","Demanda de diseño: carga simultánea máxima, factor de seguridad y crecimiento futuro","Capacidad en kg/h y gal/h (1 gal de propano líquido ≈ 1,92 kg); capacidad de catálogo dada para propano","Potencia térmica: calor requerido, vapor producido y consumo propio de gas del vaporizador a gas","Eficiencia: eléctricos secos cerca del 98 % según fabricantes; baños de agua a gas con pérdidas por chimenea","Aviso del software: con más de 30 % de butanos la capacidad de catálogo deja de ser válida","Altitud: no cambia la presión de vapor absoluta del GLP; cambia la lectura manométrica y el aire disponible para la combustión de los equipos"],"practica":"Para una demanda de 400 kg/h, calcula a mano el calor requerido y el consumo propio de un baño de agua a gas (η = 80 %). Verifícalo en GLP líquido asignando un modelo de catálogo al vaporizador.","herramientas":[{"nombre":"GLP líquido","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"Convertidor universal GLP","url":"../AppsPlataforma/app_convertidor_universal_glp.html"}]},{"codigo":"VAP-133","nombre":"Catálogo, redundancia y verificación en el diseño","horas":10,"temas":["Catálogo editable: agregar, editar, duplicar, filtrar, exportar CSV y restaurar la base","Botón «Sugerido»: el menor modelo que cubre la demanda con 10 % de holgura","Unidades en paralelo y reserva N+1: capacidad con una unidad fuera de servicio","Verificaciones: capacidad, presión mínima de entrada, presión máxima admisible, potencia térmica","El vaporizador en Isoflux: tipo, capacidad (gal/h) y presión de salida en la ficha"],"practica":"Carga en el catálogo los datos reales de un vaporizador comercial (hoja del fabricante), asígnalo a un diseño con 2 unidades y reserva N+1, y deja todas las verificaciones en verde o justificadas.","herramientas":[{"nombre":"GLP líquido · Catálogo de vaporizadores","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]}],"proyecto":"Memoria de selección de vaporizador para un cliente industrial: comparación de 3 tecnologías, dimensionamiento térmico, modelo elegido con N+1, consumo de energía anual y verificación del software.","reto":{"tarea":"En GLP líquido, asignar a un vaporizador de 300 kg/h el modelo «Sugerido», configurar 2 unidades con reserva N+1 y dejar sin rojos el diagnóstico","oro":"4 min","plata":"7 min","bronce":"10 min"},"quiz":[{"p":"Una planta sin acometida eléctrica trifásica necesita 500 kg/h. ¿Qué tecnología suele convenir?","o":["Eléctrico seco","Baño de agua a gas o fuego directo","Ninguna: no se puede","Vaporizador ambiental de 5 kg/h"],"c":1,"e":"Los vaporizadores a gas (baño de agua con quemador o fuego directo) usan el propio GLP como fuente de energía; el eléctrico seco exige potencia eléctrica disponible."},{"p":"¿Qué hace el botón «Sugerido» del módulo GLP líquido?","o":["Elige el modelo más grande","Propone el menor modelo del catálogo que cubre la demanda con 10 % de holgura","Compra el equipo","Cambia la mezcla a propano puro"],"c":1,"e":"«Sugerido» propone el menor modelo que cubre la demanda con 10 % de holgura; el ingeniero confirma con la hoja del fabricante."},{"p":"La reserva N+1 significa que…","o":["Se instala un tanque adicional","Con una unidad fuera de servicio, las restantes siguen cubriendo la demanda","La presión es una unidad mayor","Se agrega un regulador"],"c":1,"e":"N+1: si sale de servicio una unidad, la capacidad de las demás (N) debe seguir cubriendo la demanda. El software la verifica cuando la exiges."},{"p":"¿Por qué el software avisa si la mezcla supera 30 % de butanos?","o":["Porque el butano es tóxico","Porque las capacidades de catálogo están dadas para propano y la capacidad real cambia","Porque el butano no se puede vaporizar","Por un error de interfaz"],"c":1,"e":"Los catálogos de distribuidor dan la capacidad para propano; con mezclas ricas en butano cambian calor latente y presión, y la capacidad debe confirmarse con el fabricante."},{"p":"En una planta con cortes de energía frecuentes y demanda de 300 kg/h, ¿qué riesgo tiene elegir solo vaporizadores eléctricos?","o":["Ninguno","Si se va la energía, la vaporización se detiene por completo","Producen demasiado gas","No se pueden poner en paralelo"],"c":1,"e":"Es la «dependencia crítica» del eléctrico seco que señala el caso DF vs. Zimmer: sin energía no hay vaporización. Se compensa con respaldo eléctrico, una unidad a gas o vaporización natural suficiente."},{"p":"¿Qué tecnología es la menos tolerante a mezclas con butano y a residuos pesados?","o":["Indirecto con vapor de planta","Baño de agua","Fuego directo","Eléctrico seco"],"c":2,"e":"La guía «Tipos y selección» del software lo indica: fuego directo tiene mayores distancias de seguridad y es poco tolerante a butano y a residuos."}]},{"id":"M4","codigo":"VAP-140","nombre":"Ingeniería del sistema: alimentación de líquido y red de vapor","semanas":3,"horas":30,"insignia":"Diseñador de Estaciones","color":"#e0457b","objetivo":"Diseñar la estación completa: línea de líquido al vaporizador, bomba cuando hace falta, protecciones, regulación y la red de vapor hasta los equipos.","asignaturas":[{"codigo":"VAP-141","nombre":"Línea de líquido, presión de entrada y bomba","horas":10,"temas":["El líquido sale saturado del tanque: cualquier pérdida de presión o subida genera flash","Presión mínima de entrada del vaporizador y el día más frío: cuándo se necesita bomba","NPSH disponible vs. requerido; margen sobre burbuja en la llegada al vaporizador","By-pass diferencial, válvula de retención, exceso de flujo y alivio hidrostático en tramos que pueden quedar bloqueados","Diseño mecánico: presión de diseño, cédula, golpe de ariete (Joukowsky) y líquido atrapado"],"practica":"Carga en GLP líquido el «Ejemplo: red con vaporizador», reduce la temperatura del líquido a 0 °C y corrige con el Diagnóstico hasta eliminar el flash y cumplir NPSH. Documenta cada corrección.","herramientas":[{"nombre":"GLP líquido · Ejemplo: red con vaporizador","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"}]},{"codigo":"VAP-142","nombre":"La estación de vaporización","horas":10,"temas":["Arreglo típico: válvula del tanque, filtro, vaporizador, regulador de primera etapa, manómetro y válvula de salida","Protección contra arrastre de líquido (flotador, termostato o válvula de entrada) y válvula de alivio propia","Línea de by-pass de vapor del tanque y operación mixta natural + forzada","Purga de residuos pesados, separador de aceite y acceso para mantenimiento","Isoflux: sistema integrado «Estación GLP con vaporizador» y sus fichas"],"practica":"Dibuja en Isoflux una estación de GLP con vaporizador, regulador de primera y segunda etapa y by-pass, con todas las fichas completas (tipo, capacidad, presión de salida, marca).","herramientas":[{"nombre":"Isoflux · Estación GLP con vaporizador","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Selector de reguladores","url":"../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html"}]},{"codigo":"VAP-143","nombre":"Red de vapor y regulación","horas":10,"temas":["Presión de salida del vaporizador y cascada de regulación hasta los equipos","Selección de reguladores para el caudal de diseño y presión de cierre (lock-up)","Dimensionamiento de la red de vapor en Isoflux y caída de presión admisible","Recondensación en tramos fríos o a la intemperie: aislamiento, trazado y ubicación de reguladores","Simulación con Isoflux y el relevo con VaporGLP cuando la estación tiene operación natural parcial"],"practica":"Completa en Isoflux la red de vapor desde la estación del laboratorio VAP-142 hasta 4 equipos; selecciona los reguladores con el Selector y verifica que todos los equipos reciben la presión mínima.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Selector de reguladores","url":"../AppsPlataforma/CadgasV2/Selector_de_Reguladores_GN_GLP_Pioneer's_V2.html"}]}],"proyecto":"Ingeniería básica de una estación de vaporización: P&ID simplificado, modelo de la línea de líquido (GLP líquido), estación y red de vapor (Isoflux), lista de equipos y memoria consolidada en PDF.","reto":{"tarea":"Partiendo de un modelo con flash en la llegada al vaporizador, dejarlo sin incumplimientos usando el Diagnóstico y «Aplicar correcciones»","oro":"5 min","plata":"8 min","bronce":"12 min"},"quiz":[{"p":"¿Por qué en GLP líquido es tan fácil que aparezca flash en la línea al vaporizador?","o":["Porque el GLP es muy viscoso","Porque el líquido sale del tanque saturado: cualquier caída de presión o subida lo hace hervir","Porque las tuberías son de cobre","Por el odorizante"],"c":1,"e":"El GLP en el tanque está en su punto de ebullición; pérdidas por fricción o tramos que suben reducen la presión por debajo de la de burbuja y se forma vapor."},{"p":"¿Cuándo se necesita una bomba para alimentar el vaporizador?","o":["Siempre","Cuando la presión del tanque en el día más frío no alcanza la presión mínima de entrada del vaporizador más las pérdidas","Nunca","Solo con vaporizadores eléctricos"],"c":1,"e":"Si la presión de vapor del tanque cae (frío, butano) por debajo de lo que pide el vaporizador más las pérdidas, el líquido no llega con el caudal requerido: se presuriza con bomba."},{"p":"Un tramo de tubería de líquido entre dos válvulas que pueden cerrarse necesita…","o":["Un manómetro decorativo","Una válvula de alivio hidrostático","Un regulador de segunda etapa","Nada"],"c":1,"e":"El líquido atrapado se calienta, se expande y puede romper la tubería; el alivio hidrostático limita esa presión."},{"p":"¿Qué impide que llegue GLP líquido a la red de vapor si el vaporizador se satura?","o":["El medidor","La protección contra arrastre de líquido (flotador, termostato o válvula de entrada)","El odorizante","La pintura del tanque"],"c":1,"e":"Todo vaporizador debe tener un medio automático que impida el paso de líquido a la descarga de vapor."},{"p":"En el NPSH de una bomba de GLP, el NPSH disponible es esencialmente…","o":["La presión del tanque en psi","La altura del líquido del tanque sobre la bomba menos las pérdidas de la succión","El caudal de la bomba","El diámetro de la descarga"],"c":1,"e":"Como el líquido está saturado, la presión del tanque no aporta margen; el NPSH disponible es prácticamente la columna de líquido sobre la bomba menos las pérdidas de succión."}]},{"id":"M5","codigo":"VAP-150","nombre":"Seguridad, normativa y ubicación","semanas":3,"horas":30,"insignia":"Guardián de la Norma","color":"#b03ad0","objetivo":"Ubicar, proteger y documentar un sistema de vaporización conforme a la normativa nacional e internacional, y prepararlo para inspección y certificación.","asignaturas":[{"codigo":"VAP-151","nombre":"Marco normativo","horas":10,"temas":["NFPA 58: construcción de vaporizadores (código ASME de recipientes a presión), marcación e instalación de vaporizadores directos e indirectos","NTC 3853 y NTC 3853-1 (equipos, accesorios e instalación de sistemas de GLP) y NTC 4282 (gas en edificaciones industriales)","Resoluciones del MME: 40246/2016 (recibo, almacenamiento y distribución) y el estado de 40245/2016 → 40490/2022","Cómo verificar vigencia: Gestor Normativo de la CREG, ICONTEC y organismos de inspección acreditados","Ámbito: servicio público domiciliario vs. instalación industrial privada"],"practica":"Construye en el Gestor Normativo una matriz de requisitos aplicables a una estación con vaporizador (norma, numeral, requisito, evidencia) y marca qué debes confirmar en la edición vigente.","herramientas":[{"nombre":"Gestor normativo","url":"../AppsPlataforma/app_gestor_normativo.html"},{"nombre":"VaporGLP · Normativa y cronograma","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Res. MME 40246/2016 (Gestor CREG)","url":"https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_minminas_40246_2016.htm"},{"nombre":"Res. MME 40490/2022 (Gestor CREG)","url":"https://gestornormativo.creg.gov.co/gestor/entorno/docs/resolucion_minminas_40490_2022.htm"},{"nombre":"NFPA 58 (página oficial)","url":"https://www.nfpa.org/codes-and-standards/nfpa-58-standard-development/58"}]},{"codigo":"VAP-152","nombre":"Ubicación, distancias y áreas clasificadas","horas":10,"temas":["Distancias del vaporizador a tanques, válvulas de corte, punto de trasiego y edificaciones; más estrictas para fuego directo","Separación de reguladores respecto de la llama abierta de un vaporizador de fuego directo","Vaporizadores indirectos en recintos dedicados: ventilación, resistencia al fuego y detección de gas","Clasificación de áreas para equipos eléctricos (NFPA 70 / RETIE) y vaporizadores a prueba de explosión","Distancias mínimas de tanques (NTC 3853-1) en VaporGLP"],"practica":"Sobre un plano de implantación (Isoflux o PDF de fondo), ubica tanque, vaporizador de fuego directo y reguladores; acota las distancias y contrástalas con la tabla de VaporGLP y con la norma que aplique.","herramientas":[{"nombre":"VaporGLP · Tanque 3D y distancias","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]},{"codigo":"VAP-153","nombre":"Dispositivos de seguridad, auditoría y certificación","horas":10,"temas":["Cierre automático de gas al quemador si falla la llama piloto; corte manual de quemador y piloto","Prohibición de tapones fusibles en vaporizadores; alivio dimensionado y descarga a sitio seguro","Auditor del módulo GLP líquido (grupo H: vaporizadores): Cumple, No cumple, Verificar, No aplica","Ruta de certificación y cronograma en VaporGLP; declaración de conformidad e inspección","Análisis de riesgos (qué pasa si…) aplicado a la estación"],"practica":"Ejecuta el Auditor de GLP líquido sobre tu estación del módulo M4, resuelve los «No cumple» y documenta las evidencias de los «Verificar». Genera la ruta de certificación con fechas en VaporGLP.","herramientas":[{"nombre":"GLP líquido · Auditor","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"VaporGLP · Ruta de certificación","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"}]}],"proyecto":"Expediente de cumplimiento de la estación: matriz normativa, plano de implantación con distancias, listado de dispositivos de seguridad, resultado del Auditor y cronograma de certificación.","reto":{"tarea":"Con el Auditor de GLP líquido, llevar un diseño dado a cero «No cumple» y exportar el PDF consolidado","oro":"6 min","plata":"9 min","bronce":"13 min"},"quiz":[{"p":"Según los reglamentos derivados de NFPA 58, ¿qué dispositivo está prohibido en los vaporizadores?","o":["La válvula de alivio","Los tapones fusibles","El manómetro","El termostato"],"c":1,"e":"Los tapones fusibles están prohibidos en vaporizadores; la protección por sobrepresión se hace con válvulas de alivio."},{"p":"Un vaporizador de fuego directo, comparado con uno indirecto, normalmente exige…","o":["Menores distancias","Mayores distancias de seguridad a tanques, trasiego y edificaciones","Las mismas distancias","Ninguna distancia"],"c":1,"e":"Por tener llama abierta, el fuego directo exige mayores distancias; además, los reguladores cercanos deben quedar separados de la llama."},{"p":"Si falla la llama piloto de un vaporizador a gas, el sistema debe…","o":["Seguir con el quemador principal","Cortar automáticamente el gas a los quemadores principales","Aumentar la presión","Encender una alarma solamente"],"c":1,"e":"Los sistemas de calentamiento a gas deben tener dispositivos automáticos que corten el gas a los quemadores principales si falla el piloto."},{"p":"¿Dónde se confirma la vigencia de una resolución del MME sobre GLP?","o":["En un foro","En el Gestor Normativo de la CREG y con el organismo de inspección","En el catálogo del fabricante","No es necesario confirmarla"],"c":1,"e":"VaporGLP lo advierte: el estado de las resoluciones cambia (40245 → 40490 → reglamento nuevo). Se verifica en fuentes oficiales antes de contratar o construir."},{"p":"Un vaporizador eléctrico instalado junto a tanques de GLP debe…","o":["Ser de uso doméstico","Ser apto para el área clasificada donde se instala (por ejemplo, a prueba de explosión)","Ir sin puesta a tierra","Estar dentro de la cocina"],"c":1,"e":"Los equipos eléctricos en zonas con posible atmósfera inflamable deben cumplir la clasificación de áreas (NFPA 70 / RETIE)."}]},{"id":"M6","codigo":"VAP-160","nombre":"Operación, mantenimiento, monitoreo y aplicaciones avanzadas","semanas":3,"horas":30,"insignia":"Operador de Alta Ingeniería","color":"#7b2fd0","objetivo":"Poner en marcha, operar, mantener y diagnosticar sistemas de vaporización, y conocer aplicaciones avanzadas como las mezclas propano–aire.","asignaturas":[{"codigo":"VAP-161","nombre":"Puesta en marcha y mantenimiento","horas":10,"temas":["Pruebas de hermeticidad, purga e inertización antes del primer llenado","Secuencia de arranque y parada; prueba funcional de la protección contra arrastre de líquido y del corte por falla de llama","Mantenimiento: purga de residuos pesados, nivel y anticongelante del baño, limpieza del quemador, revisión de alivios","Plan de mantenimiento y cronograma de actividades"],"practica":"Redacta el procedimiento de arranque, parada y mantenimiento de la estación de tu proyecto y cárgalo como cronograma en el planificador ENTALPIA.","herramientas":[{"nombre":"ENTALPIA Planner","url":"../AppsPlataforma/app_entalpiaplaner.html"},{"nombre":"Calibrador de combustión","url":"../AppsPlataforma/appcalibradorcombustion.html"}]},{"codigo":"VAP-162","nombre":"Diagnóstico de fallas y monitoreo","horas":10,"temas":["Fallas típicas: escarcha en el tanque, baja presión en pico, arrastre de líquido, recondensación, disparos de alivio","Fricciones de campo: hidrocarburos pesados (filtro obligatorio con GLP de calidad variable), transitorios eléctricos en electrónica de estado sólido y viento que apaga el piloto y agota la batería del reencendido","Árbol de diagnóstico: de la queja del usuario a la causa raíz","Sondas Psinapsis: temperatura del líquido, presión de salida y caudal como hoja de vida del equipo","Comparar lo medido con lo simulado: calibrar U y la demanda real en VaporGLP"],"practica":"Con datos de una sonda (reales o del ejemplo), compara la presión de salida medida contra la simulación de 24 h de VaporGLP, ajusta U y la demanda y explica la desviación.","herramientas":[{"nombre":"Psinapsis · Sondas","url":"../Modales Plataforma/modal_network.html"},{"nombre":"Colector de campo","url":"../Modales Plataforma/ColectorCampo.html"},{"nombre":"VaporGLP · Simulador dinámico","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"Caso: Serie DF vs. Zimmer · fricciones de campo (PDF)","url":"https://drive.google.com/file/d/1cPsc2_OD3r6MGdvh9OpCL2LVgsJNBkmO/view"}]},{"codigo":"VAP-163","nombre":"Aplicaciones avanzadas: propano–aire (SNG) y respaldo","horas":10,"temas":["Gas natural sintético (SNG): GLP vaporizado mezclado con aire para sustituir gas natural","Índice de Wobbe: intercambiabilidad de gases y por qué gobierna la mezcla","Mezcla típica de referencia ≈ 53 % GLP / 47 % aire (en volumen) y control de la proporción","Usos: respaldo (standby), recorte de picos (peak shaving) y combustible puente antes de la llegada del gas natural","Límites de inflamabilidad y seguridad del mezclador"],"practica":"Calcula el índice de Wobbe del gas natural de tu zona y la proporción propano–aire que lo iguala. Dimensiona el vaporizador que necesitaría una planta de respaldo para una demanda de 1 000 kW.","herramientas":[{"nombre":"Convertidor universal GLP","url":"../AppsPlataforma/app_convertidor_universal_glp.html"},{"nombre":"Índice de Wobbe (referencia)","url":"https://en.wikipedia.org/wiki/Wobbe_index"},{"nombre":"GLP líquido","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"}]}],"proyecto":"Manual de operación y mantenimiento de una estación de vaporización, con árbol de fallas, plan de monitoreo con sondas y un estudio de prefactibilidad de respaldo propano–aire.","reto":{"tarea":"Ante un síntoma dado (escarcha y baja presión a las 6 a. m.), identificar la causa con VaporGLP y proponer la corrección con su verificación numérica","oro":"5 min","plata":"8 min","bronce":"12 min"},"quiz":[{"p":"Aparece escarcha en la parte inferior de un tanque en la hora pico. Indica que…","o":["El tanque está sobrepresionado","El líquido se enfrió por debajo de 0 °C por vaporizar más de lo que entra de calor","Hay una fuga de agua","El tanque está vacío"],"c":1,"e":"La escarcha marca el área mojada a temperatura bajo cero: el tanque vaporiza más rápido de lo que recibe calor del ambiente; la presión cae."},{"p":"El índice de Wobbe se define como…","o":["Densidad × presión","Poder calorífico dividido por la raíz cuadrada de la densidad relativa","Caudal × temperatura","Presión de vapor / temperatura"],"c":1,"e":"Wobbe = poder calorífico / √(densidad relativa). Dos gases con el mismo Wobbe entregan la misma potencia por el mismo inyector."},{"p":"Una aplicación típica de un sistema propano–aire es…","o":["Llenar cilindros","Respaldo o recorte de picos de una red de gas natural sin cambiar quemadores","Medir caudal","Odorizar"],"c":1,"e":"El SNG propano–aire se mezcla a un Wobbe equivalente al del gas natural: sirve de respaldo, peak shaving o combustible puente sin cambiar inyectores."},{"p":"¿Qué mantenimiento es propio de los vaporizadores de baño de agua?","o":["Cambiar el odorizante","Controlar nivel y anticongelante del baño y el estado del quemador","Pintar el tanque cada mes","Ninguno"],"c":1,"e":"La guía del software lo indica: en baño de agua se vigilan el nivel y el anticongelante del baño; si es a gas, también el quemador y su consumo."},{"p":"Si la presión medida por la sonda queda siempre por debajo de la simulada, el primer paso es…","o":["Cambiar el tanque","Revisar y calibrar los supuestos del modelo (U, demanda real, composición) contra lo medido","Ignorar la sonda","Subir el regulador"],"c":1,"e":"Un modelo se calibra con medición: U, perfil de demanda y composición real son los supuestos con más incertidumbre."}]},{"id":"PG","codigo":"VAP-190","nombre":"Proyecto de grado y sustentación","semanas":2,"horas":30,"insignia":"Ingeniero en Vaporización ENTALPIA","color":"#2f86e8","objetivo":"Demostrar dominio integral diseñando, verificando y sustentando una estación de vaporización completa sobre un caso real.","asignaturas":[{"codigo":"VAP-191","nombre":"Proyecto de grado: estación de vaporización completa","horas":22,"temas":["Bases de diseño: demanda, mezcla, clima y presiones","Evaluación de vaporización natural (VaporGLP) y decisión técnica–económica","Selección del vaporizador con N+1, línea de líquido (GLP líquido) y red de vapor (Isoflux)","Expediente normativo, Auditor y ruta de certificación","Manual de operación, mantenimiento y monitoreo"],"practica":"Entrega en el proyecto del SGC: modelos .json de las tres herramientas, PDF consolidado, expediente normativo y manual de O&M.","herramientas":[{"nombre":"VaporGLP","url":"../AppsPlataforma/CadgasV2/Vaporizador_V5.html"},{"nombre":"GLP líquido","url":"../AppsPlataforma/CadgasV2/GLP_Liquido_V2.18_Entalpia_Lab.html"},{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"},{"nombre":"Portal de Proyectos (SGC)","url":"../Modales Plataforma/ModalPortalProyectosClaude.html"}]},{"codigo":"VAP-192","nombre":"Sustentación técnica","horas":8,"temas":["Presentación al cliente y al organismo de inspección","Defensa de supuestos, márgenes y datos de fabricante","Demostración en vivo en el software","Lecciones aprendidas y mejoras propuestas al software"],"practica":"Sustenta en 20 minutos con demostración en vivo y responde las preguntas del jurado.","herramientas":[{"nombre":"Isoflux","url":"../AppsPlataforma/CadgasV2/Isoflux_V18_Entalpia_Lab (1).html"}]}],"proyecto":"Proyecto de grado sustentado y aprobado por el jurado.","reto":{"tarea":"Demostración en vivo: de la lista de consumos al vaporizador seleccionado y verificado en Isoflux","oro":"15 min","plata":"20 min","bronce":"30 min"},"quiz":[]}]};
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const P=PLAN.programa, MODS=PLAN.modulos;
+const CLAVE='entalpia_vap_v1';
+let est={temas:{},quiz:{},reto:{}};
+try{const g=JSON.parse(localStorage.getItem(CLAVE)||'null');if(g)est=Object.assign(est,g)}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(est))}catch(e){}};
+const toast=t=>{const x=$('#toast');x.textContent=t;x.classList.add('ver');clearTimeout(toast._t);toast._t=setTimeout(()=>x.classList.remove('ver'),2400)};
+const url=u=>encodeURI(u).replace(/'/g,'%27');
+
+/* ---------- hero ---------- */
+$('#hEscuela').textContent=P.escuela+' · '+P.nivel;
+$('#hNombre1').textContent=P.nombre.replace(/\s*ENTALPIA\s*$/,'');
+$('#hLema').textContent=P.lema;
+const semTot=MODS.reduce((a,m)=>a+m.semanas,0), nAsig=MODS.reduce((a,m)=>a+m.asignaturas.length,0);
+[['🎓',P.nivel],['⏳','<b>'+P.horasTotales+' h</b> · '+semTot+' semanas'],['📚','<b>'+nAsig+'</b> asignaturas'],['🏅',P.creditos.split(' (')[0]],['🖥️','100% práctico en el software']].forEach(([i,t])=>$('#hChips').append(el('span','chip',i+' '+t)));
+$('#notaInst').innerHTML='<b>Nota institucional.</b> '+esc(P.notaInstitucional);
+$('#certTit').textContent=P.titulo.split('·').pop().trim();
+$('#pieTxt').innerHTML=esc(P.institucion)+'<br>'+esc(P.version)+' · '+esc(P.modalidad);
+
+PLAN.perfilEgreso.forEach(p=>{const c=el('div','panel perfil revela','<div class="ico">'+p.icono+'</div><h3>'+esc(p.titulo)+'</h3><p>'+esc(p.texto)+'</p>');$('#perfil').append(c)});
+PLAN.niveles.forEach((n,i)=>$('#niveles').append(el('div','nivel'+(n.estado==='Disponible'?' on':''),'<div class="pt">'+(i+1)+'</div><h3>'+esc(n.nombre)+'</h3><div class="est">'+esc(n.estado)+'</div><p>'+esc(n.texto)+'</p>')));
+PLAN.rutas.forEach((r,i)=>$('#rutasG').append(el('div','panel ruta revela'+(i===0?' dest':''),'<h3>'+esc(r.nombre)+'</h3><div class="dur grad">'+esc(r.duracion)+'</div><div class="ded">'+esc(r.dedicacion)+'</div><p>'+esc(r.texto)+'</p>')));
+
+/* ---------- evaluación ---------- */
+const colEv=['#ffe14d','#ffb020','#ff6a1f','#e0457b','#7b2fd0'];
+$('#escala').textContent='Escala '+P.escala+'. Cada módulo combina cinco componentes:';
+PLAN.evaluacion.forEach((e,i)=>{const d=el('div','',e.peso+'%');d.style.flex=e.peso;d.style.background=colEv[i];if(i===4)d.style.color='#fff';$('#pesos').append(d);
+  $('#leyenda').append(el('div','','<b><i style="background:'+colEv[i]+'"></i>'+esc(e.componente)+' · '+e.peso+'%</b>'+esc(e.texto)))});
+let rh='<tr><th>Criterio</th><th>Peso</th><th>Insuficiente<br>0,0–2,4</th><th>Aceptable<br>2,5–3,4</th><th>Bueno<br>3,5–4,4</th><th>Excelente<br>4,5–5,0</th></tr>';
+PLAN.rubrica.forEach(r=>{rh+='<tr><td>'+esc(r.criterio)+'</td><td>'+r.peso+'%</td>'+r.niveles.map(n=>'<td>'+esc(n)+'</td>').join('')+'</tr>'});
+$('#rubrica').innerHTML=rh;
+
+/* ---------- classroom ---------- */
+const C=PLAN.classroom;
+$('#gcNombre').textContent=C.nombreAula;$('#gcSeccion').textContent=C.seccion+' · '+C.sala;
+$('#gcCodigo').textContent=C.codigoClase||'Próximamente';
+const gb=$('#gcBoton');
+if(C.url){gb.href=C.url}else{gb.href='https://classroom.google.com/h';gb.textContent='Ir a Google Classroom ↗';$('#gcAviso').textContent='La cohorte 2026-1 está en apertura: el código de clase se publicará aquí. Mientras tanto puedes avanzar con el pensum y la prueba diagnóstica.'}
+$('#copiarCod').onclick=()=>{if(!C.codigoClase){toast('El código se publicará al abrir la cohorte');return}navigator.clipboard&&navigator.clipboard.writeText(C.codigoClase).then(()=>toast('Código copiado: '+C.codigoClase))};
+
+PLAN.atajos.forEach(a=>$('#atajosG').append(el('div','atajo','<kbd>'+esc(a.k)+'</kbd><span>'+esc(a.a)+'</span>')));
+PLAN.graduacion.forEach(g=>$('#requisitos').append(el('li','',esc(g))));
+
+/* ---------- pensum ---------- */
+const temaId=(m,a,t)=>m.id+'|'+a.codigo+'|'+t;
+const totTemas=m=>m.asignaturas.reduce((s,a)=>s+a.temas.length,0);
+const hechos=m=>m.asignaturas.reduce((s,a)=>s+a.temas.filter((t,i)=>est.temas[temaId(m,a,i)]).length,0);
+const pctMod=m=>{let t=totTemas(m),h=hechos(m);let peso=t,ok=h;if(m.quiz.length){peso+=3;ok+=(est.quiz[m.id]||0)>=70?3:0}if(est.reto[m.id]){peso+=2;ok+=2}return Math.round(ok/peso*100)};
+function refrescar(){
+  MODS.forEach(m=>{const b=document.querySelector('.sem[data-id="'+m.id+'"] .barra i');if(b)b.style.width=pctMod(m)+'%'});
+  const p=Math.round(MODS.reduce((s,m)=>s+pctMod(m),0)/MODS.length);
+  $('#avPct').textContent=p+'%';$('#anillo').style.strokeDashoffset=94.25*(1-p/100);
+}
+let activo=null;
+MODS.forEach(m=>{const b=el('button','sem','<span class="cod">'+m.codigo+'</span><span class="id">'+m.id+'</span><span class="nom">'+esc(m.nombre)+'</span><span class="meta"><span>'+m.semanas+' sem</span><span>'+m.horas+' h</span></span><span class="barra"><i></i></span>');
+  b.dataset.id=m.id;b.style.setProperty('--c',m.color);b.onclick=()=>{abrir(m.id);document.getElementById('detalle').scrollIntoView({behavior:'smooth',block:'start'})};$('#malla').append(b)});
+
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const minutos=t=>parseFloat(t)*60000;
+function medalla(m,ms){if(ms<=minutos(m.reto.oro))return'🥇 Oro';if(ms<=minutos(m.reto.plata))return'🥈 Plata';if(ms<=minutos(m.reto.bronce))return'🥉 Bronce';return'Fuera de tiempo'}
+let crono=null;
+function abrir(id){
+  const m=MODS.find(x=>x.id===id);activo=id;
+  document.querySelectorAll('.sem').forEach(s=>s.classList.toggle('activo',s.dataset.id===id));
+  const d=$('#detalle');d.style.setProperty('--c',m.color);
+  let h='<div class="panel"><div class="det-cab"><div class="sello">'+m.id+'</div><div><span class="eyebrow" style="color:'+m.color+'">'+m.codigo+' · '+m.semanas+' semana'+(m.semanas>1?'s':'')+' · '+m.horas+' h</span><h3>'+esc(m.nombre)+'</h3><p>'+esc(m.objetivo)+'</p></div></div>';
+  m.asignaturas.forEach((a,ai)=>{
+    h+='<details class="asig"'+(ai===0?' open':'')+'><summary><span class="cod">'+a.codigo+'</span><span class="n">'+esc(a.nombre)+'</span><span class="h">'+a.horas+' h</span><span class="flecha">▶</span></summary><div class="cuerpo"><ul class="temas">';
+    a.temas.forEach((t,ti)=>{const k=temaId(m,a,ti);h+='<li><label><input type="checkbox" data-k="'+esc(k)+'"'+(est.temas[k]?' checked':'')+'><span>'+esc(t)+'</span></label></li>'});
+    h+='</ul><div class="lab"><b>🧪 Laboratorio:</b> '+esc(a.practica)+'</div><div class="herr">'+a.herramientas.map(x=>'<a href="'+url(x.url)+'" target="_blank" rel="noopener">↗ '+esc(x.nombre)+'</a>').join('')+'</div></div></details>';
+  });
+  h+='<div class="lab" style="margin-top:14px;background:rgba(255,138,31,.07);border-color:rgba(255,138,31,.3)"><b style="color:var(--amarillo)">🏗️ Proyecto integrador:</b> '+esc(m.proyecto)+'</div></div>';
+  const q=est.quiz[m.id], r=est.reto[m.id];
+  h+='<div class="lateral"><div class="panel"><h4>Insignia del módulo</h4><div class="insignia'+(pctMod(m)>=100?' ganada':'')+'"><div class="hex" style="background:'+m.color+'">🏅</div><div><b>'+esc(m.insignia)+'</b><small>'+(pctMod(m)>=100?'¡Ganada!':'Avance '+pctMod(m)+'% · completa temas, quiz ≥ 70% y reto')+'</small></div></div></div>';
+  h+='<div class="panel"><h4>⏱️ Reto de fluidez</h4><p>'+esc(m.reto.tarea)+'</p><div class="medallas"><div class="oro"><b>'+m.reto.oro+'</b>Oro</div><div class="plata"><b>'+m.reto.plata+'</b>Plata</div><div class="bronce"><b>'+m.reto.bronce+'</b>Bronce</div></div><div class="crono" id="crono">00:00</div><div class="fila-btn"><button class="btn chico calor" id="cIni">▶ Iniciar</button><button class="btn chico" id="cFin">■ Terminé</button></div><div class="mejor" id="cMejor">'+(r?'Tu mejor marca: '+fmt(r)+' · '+medalla(m,r):'Abre el software, inicia el cronómetro y resuelve.')+'</div></div>';
+  if(m.quiz.length)h+='<div class="panel"><h4>📝 Autoevaluación</h4><p>'+m.quiz.length+' preguntas con explicación. Aprobado con 70%.</p><button class="btn chico calor" id="bQuiz" style="margin-top:12px;width:100%;justify-content:center">'+(q!=null?'Repetir (mejor: '+q+'%)':'Presentar autoevaluación')+'</button></div>';
+  h+='</div>';
+  d.innerHTML=h;
+  d.querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>{if(c.checked)est.temas[c.dataset.k]=1;else delete est.temas[c.dataset.k];guardar();refrescar();actInsignia(m)});
+  const bq=$('#bQuiz');if(bq)bq.onclick=()=>quiz(m.quiz.map(x=>Object.assign({m:m.id},x)),'Autoevaluación · '+m.id+' · '+m.nombre,res=>{est.quiz[m.id]=Math.max(est.quiz[m.id]||0,res.pct);guardar();refrescar();abrir(m.id)});
+  clearInterval(crono&&crono.t);crono=null;
+  $('#cIni').onclick=()=>{if(crono)return;const t0=Date.now();crono={t0,t:setInterval(()=>{$('#crono').textContent=fmt(Date.now()-t0)},250)};$('#cIni').textContent='En curso…'};
+  $('#cFin').onclick=()=>{if(!crono)return;clearInterval(crono.t);const ms=Date.now()-crono.t0;crono=null;$('#cIni').textContent='▶ Iniciar';
+    const med=medalla(m,ms);if(med!=='Fuera de tiempo'&&(!est.reto[m.id]||ms<est.reto[m.id])){est.reto[m.id]=ms;guardar();refrescar()}
+    $('#cMejor').textContent='Tiempo: '+fmt(ms)+' · '+med+(est.reto[m.id]?' · Mejor: '+fmt(est.reto[m.id]):'');toast(med==='Fuera de tiempo'?'Sigue practicando: puedes repetir el reto':'¡'+med+'! Registra la evidencia en Classroom');actInsignia(m)};
+}
+function actInsignia(m){const i=document.querySelector('#detalle .insignia');if(!i)return;const p=pctMod(m);i.classList.toggle('ganada',p>=100);i.querySelector('small').textContent=p>=100?'¡Ganada!':'Avance '+p+'% · completa temas, quiz ≥ 70% y reto'}
+
+/* ---------- quiz ---------- */
+function quiz(preg,titulo,fin){
+  const modal=$('#modal'),caja=$('#caja');let i=0,ok=0,porMod={};
+  const cerrar=()=>modal.classList.remove('ver');
+  function pinta(){
+    if(i>=preg.length){const pct=Math.round(ok/preg.length*100);const res={pct,porMod};
+      caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+'</div><div class="res-n grad">'+pct+'%</div><div class="res-t">'+ok+' de '+preg.length+' correctas</div><div id="extra" style="margin-top:18px"></div><div style="display:flex;justify-content:center;margin-top:18px"><button class="btn calor" id="qFin">Listo</button></div>';
+      caja.querySelector('.cerrar').onclick=cerrar;$('#qFin').onclick=cerrar;fin&&fin(res,$('#extra'));return}
+    const q=preg[i];
+    caja.innerHTML='<button class="cerrar">✕</button><div class="eyebrow">'+esc(titulo)+' · '+(i+1)+'/'+preg.length+'</div><div class="qprog"><i style="width:'+(i/preg.length*100)+'%"></i></div><div class="qtxt">'+esc(q.p)+'</div><div class="opc">'+q.o.map((o,k)=>'<button data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><div class="expl" id="expl"></div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" id="qSig" style="display:none">Siguiente →</button></div>';
+    caja.querySelector('.cerrar').onclick=cerrar;
+    caja.querySelectorAll('.opc button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,bien=k===q.c;porMod[q.m]=porMod[q.m]||[0,0];porMod[q.m][1]++;if(bien){ok++;porMod[q.m][0]++}
+      caja.querySelectorAll('.opc button').forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===k)x.classList.add('mal')});
+      const e=$('#expl');e.style.display='block';e.innerHTML=(bien?'✅ ':'❌ ')+esc(q.e);const s=$('#qSig');s.style.display='';s.focus();s.onclick=()=>{i++;pinta()}});
+  }
+  modal.classList.add('ver');pinta();
+}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('ver')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('ver')});
+
+$('#btnDiag').onclick=()=>{
+  const preg=[];MODS.filter(m=>m.quiz.length).forEach(m=>{const c=m.quiz.slice().sort(()=>Math.random()-.5).slice(0,2);c.forEach(q=>preg.push(Object.assign({m:m.id},q)))});
+  quiz(preg,'Prueba diagnóstica',(res,ex)=>{
+    const dom=[],inicio=MODS.find(m=>m.quiz.length&&!(res.porMod[m.id]&&res.porMod[m.id][0]===res.porMod[m.id][1]));
+    MODS.forEach(m=>{const r=res.porMod[m.id];if(r&&r[0]===r[1])dom.push(m.id)});
+    ex.innerHTML='<div class="panel" style="padding:16px"><b>Recomendación:</b> '+(inicio?'empieza por <b style="color:'+inicio.color+'">'+inicio.id+' · '+esc(inicio.nombre)+'</b>.':'¡dominas los fundamentos! Ve directo al <b>Proyecto de grado</b> por la ruta de validación.')+(dom.length?'<br><span style="color:var(--mut);font-size:14px">Puedes solicitar homologación por validación de: '+dom.join(', ')+' (presentando su reto de fluidez y su proyecto).</span>':'')+'</div>';
+    if(inicio)setTimeout(()=>abrir(inicio.id),50);
+  });
+};
+$('#btnAvance').onclick=()=>document.getElementById('pensum').scrollIntoView({behavior:'smooth'});
+
+
+/* ---------- calendario de cohorte ---------- */
+(function(){
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const f=d=>d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const inp=$('#calFecha');let g=null;try{g=localStorage.getItem(CLAVE+'_inscripcion')}catch(e){}
+  inp.value=g||iso(new Date());
+  $('#calRegla').textContent='Entras a la cohorte que inicia el lunes siguiente a tu inscripción (si te inscribes un lunes, empiezas ese mismo día). Cada semana cierra el domingo a las 23:59, hora de Colombia, sin días de gracia.';
+  function pinta(){
+    const p=inp.value.split('-').map(Number);if(p.length<3||!p[0])return;
+    const d=new Date(p[0],p[1]-1,p[2]);const dia=d.getDay();d.setDate(d.getDate()+(dia===1?0:(8-dia)%7));
+    const lunes=new Date(d);let acc=0,html='';const hoy=new Date();
+    MODS.forEach(m=>{const ini=new Date(lunes);ini.setDate(ini.getDate()+7*acc);const fin=new Date(lunes);fin.setDate(fin.getDate()+7*(acc+m.semanas)-1);acc+=m.semanas;
+      let sem='';for(let w=1;w<=m.semanas;w++){const dom=new Date(ini);dom.setDate(dom.getDate()+7*w-1);const labs=m.asignaturas.filter((a,i)=>Math.min(i+1,m.semanas)===w).map(a=>a.codigo);
+        sem+='<div>Sem '+w+' · '+f(dom)+': <span>'+(labs.length?'Lab '+labs.map(c=>'<i style="font-style:normal;white-space:nowrap">'+c+'</i>').join(', '):'')+(w===m.semanas?(labs.length?' + ':'')+(m.quiz.length?'quiz, ':'')+'reto y proyecto':'')+'</span></div>'}
+      const act=hoy>=ini&&hoy<=new Date(fin.getTime()+86399999);
+      html+='<div class="cal-m'+(act?' hoy':'')+'" style="--c:'+m.color+'"><b>'+m.id+'</b> · '+esc(m.nombre)+'<div>'+f(ini)+' → '+f(fin)+'</div>'+sem+'</div>'});
+    const fin=new Date(lunes);fin.setDate(fin.getDate()+7*acc-1);
+    $('#calIni').innerHTML='Tu cohorte inicia el <b>'+f(lunes)+'</b> y el programa cierra el <b>'+f(fin)+'</b> (ruta estándar, '+acc+' semanas).';
+    $('#calGrid').innerHTML=html;try{localStorage.setItem(CLAVE+'_inscripcion',inp.value)}catch(e){}
+  }
+  inp.onchange=pinta;pinta();
+})();
+
+abrir(MODS[0].id);refrescar();
+
+/* revelado */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ok');io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll('.revela').forEach(x=>io?io.observe(x):x.classList.add('ok'));
+})();
+</script>
+</body>
+</html>
