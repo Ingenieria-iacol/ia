@@ -780,6 +780,19 @@
             .pi-body { padding: 0 16px 24px; }
             .pi-body h2 { font-size: 1.5rem; }
         }
+        /* --- Tarjetas informativas de programas: el acceso es únicamente por el Campus --- */
+        .card-programa .campus-badge {
+            position: absolute; top: 8px; right: 8px; z-index: 3;
+            background: rgba(0,0,0,.72); border: 1px solid rgba(0,113,235,.55);
+            color: #9fc4e8; font-size: .7rem; font-weight: 700; letter-spacing: .3px;
+            padding: 4px 8px; border-radius: 12px; backdrop-filter: blur(4px);
+        }
+        .card-programa .card-meta { font-size: .75rem; color: #b8c7d9; margin-top: 4px; }
+        .card-programa:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+        .pg-mods { list-style: none; display: grid; gap: 6px; margin-bottom: 18px; counter-reset: none; }
+        .pg-mods li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 6px; background: #1c1c1c; border: 1px solid #2a2a2a; font-size: .9rem; color: #ccc; }
+        .pg-mods li b { color: #fff; font-weight: 600; }
+        .pg-mods li span { color: #8a9bb0; white-space: nowrap; font-size: .8rem; }
     </style>
 </head>
 <body>
@@ -929,29 +942,29 @@
                 </div>
             </a>
 
-            <!-- Programa de formación: Ingeniería en Software ENTALPIA (aula en Google Classroom) -->
-            <a href="../CursosPlataforma/Programa_Ingenieria_Software_ENTALPIA.html" class="card">
+            <!-- Programa de formación: Ingeniería en Software ENTALPIA · tarjeta informativa (acceso únicamente por el Campus, id 201) -->
+            <div class="card card-programa" data-programa="201" role="button" tabindex="0">
                 <img src="../ImagenesPlataformas/img_programa_ingenieria_software_entalpia.jpg" alt="Programa de Ingeniería en Software ENTALPIA" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=ENTALPIA';">
                 <div class="card-overlay">
                     <div class="card-title">Programa de Ingeniería en Software ENTALPIA</div>
                 </div>
-            </a>
+            </div>
 
-            <!-- Programa de formación: Diseño y Modelado de Redes a Presión (aula en Google Classroom) -->
-            <a href="../CursosPlataforma/Programa_Redes_Presion_ENTALPIA.html" class="card">
+            <!-- Programa de formación: Diseño y Modelado de Redes a Presión · tarjeta informativa (acceso únicamente por el Campus, id 202) -->
+            <div class="card card-programa" data-programa="202" role="button" tabindex="0">
                 <img src="../ImagenesPlataformas/img_modelador_interfazDeInicio.jfif" alt="Programa de Diseño y Modelado de Redes a Presión" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=ENTALPIA';">
                 <div class="card-overlay">
                     <div class="card-title">Programa de Diseño y Modelado de Redes a Presión</div>
                 </div>
-            </a>
+            </div>
 
-            <!-- Programa de formación: Ingeniería en Vaporización de GLP ENTALPIA (aula Classroom o7tizlio) -->
-            <a href="../CursosPlataforma/Programa_Vaporizadores_GLP_ENTALPIA.html" class="card">
+            <!-- Programa de formación: Ingeniería en Vaporización de GLP ENTALPIA · tarjeta informativa (acceso únicamente por el Campus, id 203) -->
+            <div class="card card-programa" data-programa="203" role="button" tabindex="0">
                 <img src="../ImagenesPlataformas/img_programa_vaporizadores_glp_entalpia.jpg" alt="Programa de Ingeniería en Vaporización de GLP ENTALPIA" onerror="this.onerror=null;this.src='https://placehold.co/300x200/141414/white?text=Vaporizadores';">
                 <div class="card-overlay">
                     <div class="card-title">Programa de Ingeniería en Vaporización de GLP ENTALPIA</div>
                 </div>
-            </a>
+            </div>
 
 
 
@@ -1037,6 +1050,30 @@
         <br>
         <p style="font-size: 0.8rem;">© 2025 Software De Inteligencia Artificial - SofI.A.</p>
     </footer>
+
+    <!-- Ficha informativa de programas de la Escuela de Ingeniería ENTALPIA: solo informa; el acceso es por el Campus -->
+    <div class="pi-modal" id="pg-modal" role="dialog" aria-modal="true" aria-labelledby="pg-title">
+        <div class="pi-box">
+            <div class="pi-banner" id="pg-banner">
+                <button class="pi-close" id="pg-close" aria-label="Cerrar">&times;</button>
+            </div>
+            <div class="pi-body">
+                <h2 id="pg-title"></h2>
+                <div class="pi-chips" id="pg-chips"></div>
+                <p class="pi-desc" id="pg-desc"></p>
+                <h3 class="pi-fx-title">Plan de estudios</h3>
+                <ul class="pg-mods" id="pg-mods"></ul>
+                <p class="pi-alcance">Modalidad virtual, práctica y autodirigida, con aula permanente en Google Classroom. Escala 0,0 – 5,0 · nota mínima de aprobación 3,5.</p>
+                <div class="pi-cta">
+                    <h3>🎓 Disponible en el Campus</h3>
+                    <p>Este programa se cursa únicamente desde el Campus de la plataforma: allí te inscribes, ingresas a las clases y llevas tu avance.</p>
+                    <div class="pi-actions">
+                        <a class="pi-btn primary" id="pg-campus" href="../Modales Plataforma/ModalDeCursosPerfilAcademico_V1.html">Ir al Campus</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Ficha informativa de herramientas "Alta Ingeniería": muestra la ficha del catálogo, sin abrir la herramienta -->
     <div class="pi-modal" id="pi-modal" role="dialog" aria-modal="true" aria-labelledby="pi-title">
@@ -1486,6 +1523,84 @@
             modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrar(); });
             cargarCatalogo(); // precarga para que la ficha abra al instante
+        })();
+    </script>
+
+    <script>
+        // Tarjetas informativas de los programas de la Escuela de Ingeniería ENTALPIA.
+        // No enlazan al programa: abren una ficha y el único acceso es "Ir al Campus" (?programa=ID abre el curso allí).
+        (function () {
+            const CAMPUS = '../Modales Plataforma/ModalDeCursosPerfilAcademico_V1.html';
+            const PROGRAMAS = {
+                201: {
+                    nombre: "Ingeniería en Software ENTALPIA",
+                    lema: "Del primer trazo a la entrega del proyecto: domina ENTALPIA LABS con fluidez de ingeniero.",
+                    descripcion: "Programa de formación nivel Ingeniería para dominar ENTALPIA LABS e Isoflux con fluidez: diseño, cálculo, normativa, costos, operación y entrega.",
+                    modulos: [["ENT-000","Inducción al ecosistema ENTALPIA","1 sem · 8 h"],["ENT-110","Interfaz y modelado isométrico con fluidez","3 sem · 30 h"],["ENT-120","Hidráulica computacional de redes a presión","3 sem · 30 h"],["ENT-130","Regulación, medición y GLP","3 sem · 30 h"],["ENT-140","Normativa, validación técnica y costos","3 sem · 30 h"],["ENT-150","Gestión de proyectos, campo y operación","3 sem · 30 h"],["ENT-160","Inteligencia artificial, presentación e inmersión","3 sem · 30 h"],["ENT-190","Proyecto de grado y sustentación","3 sem · 30 h"]]
+                },
+                202: {
+                    nombre: "Diseño y Modelado de Redes a Presión",
+                    lema: "De la ecuación de estado a la red que funciona: diseña y modela redes a presión con el criterio de un ingeniero de fluidos.",
+                    descripcion: "Programa de formación nivel Ingeniería en diseño y modelado de redes a presión: mecánica de gases, termodinámica de fluidos, ecuaciones de flujo, redes ramificadas y malladas, GLP y gases técnicos.",
+                    modulos: [["RDP-000","Inducción: el ingeniero de redes a presión","1 sem · 8 h"],["RDP-110","Mecánica de gases y propiedades de los fluidos","3 sem · 30 h"],["RDP-120","Termodinámica y dinámica de fluidos a presión","3 sem · 30 h"],["RDP-130","Ecuaciones de flujo para gases: catálogo y criterio","3 sem · 30 h"],["RDP-140","Diseño hidráulico de redes ramificadas","3 sem · 30 h"],["RDP-150","Redes malladas, métodos numéricos y simulación","3 sem · 30 h"],["RDP-160","Fluidos especiales: GLP, gases técnicos y aire comprimido","3 sem · 30 h"],["RDP-190","Proyecto de grado y sustentación","3 sem · 30 h"]]
+                },
+                203: {
+                    nombre: "Ingeniería en Vaporización de GLP ENTALPIA",
+                    lema: "Del líquido saturado al gas a la presión justa: calcula, selecciona, instala y opera vaporizadores de GLP con criterio de alta ingeniería.",
+                    descripcion: "Programa de formación nivel Ingeniería en vaporización de GLP: termodinámica, vaporización natural, vaporizadores forzados, diseño de estaciones, norma y operación, con VaporGLP, GLP líquido e Isoflux.",
+                    modulos: [["VAP-000","Inducción: el ecosistema de vaporización ENTALPIA","1 sem · 8 h"],["VAP-110","Termodinámica aplicada del GLP","3 sem · 30 h"],["VAP-120","Vaporización natural de tanques","3 sem · 30 h"],["VAP-130","Vaporizadores forzados: tecnología, selección y dimensionamiento","3 sem · 30 h"],["VAP-140","Ingeniería del sistema: alimentación de líquido y red de vapor","3 sem · 30 h"],["VAP-150","Seguridad, normativa y ubicación","3 sem · 30 h"],["VAP-160","Operación, mantenimiento, monitoreo y aplicaciones avanzadas","3 sem · 30 h"],["VAP-190","Proyecto de grado y sustentación","2 sem · 30 h"]]
+                }
+            };
+            const $ = id => document.getElementById(id);
+            const modal = $('pg-modal');
+            if (!modal) return;
+            let ultimoFoco = null;
+
+            function abrir(tarjeta) {
+                const id = tarjeta.dataset.programa, p = PROGRAMAS[id];
+                if (!p) return;
+                ultimoFoco = tarjeta;
+                const img = (tarjeta.querySelector('img') || {}).getAttribute ? tarjeta.querySelector('img').getAttribute('src') : '';
+                $('pg-banner').style.backgroundImage = img ? `url("${img.replace(/"/g, '%22')}")` : 'none';
+                $('pg-title').textContent = p.nombre;
+                const chips = $('pg-chips'); chips.innerHTML = '';
+                [['Escuela de Ingeniería ENTALPIA', ''], ['Nivel Ingeniería', 'blue'], ['218 h · 8 módulos', ''], ['Google Classroom', 'gold']].forEach(([t, c]) => {
+                    const s = document.createElement('span'); s.className = 'pi-chip ' + c; s.textContent = t; chips.appendChild(s);
+                });
+                $('pg-desc').textContent = p.lema + ' ' + p.descripcion;
+                const ul = $('pg-mods'); ul.innerHTML = '';
+                p.modulos.forEach(([cod, nom, dur]) => {
+                    const li = document.createElement('li');
+                    const a = document.createElement('div'); const b = document.createElement('b'); b.textContent = cod + ' · '; a.appendChild(b); a.appendChild(document.createTextNode(nom));
+                    const d = document.createElement('span'); d.textContent = dur;
+                    li.appendChild(a); li.appendChild(d); ul.appendChild(li);
+                });
+                $('pg-campus').href = CAMPUS + '?programa=' + encodeURIComponent(id);
+                modal.classList.add('open'); modal.scrollTop = 0;
+                document.body.style.overflow = 'hidden';
+                $('pg-close').focus();
+            }
+            function cerrar() {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                if (ultimoFoco) ultimoFoco.focus();
+            }
+
+            document.querySelectorAll('.card-programa').forEach(t => {
+                const badge = document.createElement('span');
+                badge.className = 'campus-badge';
+                badge.textContent = '🎓 En el Campus';
+                t.appendChild(badge);
+                const meta = document.createElement('div');
+                meta.className = 'card-meta';
+                meta.textContent = 'Nivel Ingeniería · 218 h · Acceso desde el Campus';
+                const ov = t.querySelector('.card-overlay'); if (ov) ov.appendChild(meta);
+                t.addEventListener('click', () => abrir(t));
+                t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(t); } });
+            });
+            $('pg-close').addEventListener('click', cerrar);
+            modal.addEventListener('click', e => { if (e.target === modal) cerrar(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) cerrar(); });
         })();
     </script>
 

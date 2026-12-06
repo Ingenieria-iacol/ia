@@ -348,8 +348,99 @@
 
         // --- DATOS DE CURSOS (BLOQUE COMPLETO RESTAURADO) ---
         const initialTrainingPlans = [
-            { 
-                id: 108, 
+            // --- ESCUELA DE INGENIERÍA ENTALPIA (acceso únicamente desde el Campus) ---
+            {
+                id: 201,
+                title: "Ingeniería en Software ENTALPIA",
+                category: "Escuela de Ingeniería ENTALPIA",
+                status: "active",
+                description: "Programa de formación nivel Ingeniería para dominar ENTALPIA LABS e Isoflux con fluidez: diseño, cálculo, normativa, costos, operación y entrega. Aula permanente en Google Classroom.",
+                matchScore: 97,
+                year: "2026",
+                instructor: "Escuela de Ingeniería ENTALPIA · Hub Pioneer's",
+                tags: ["ENTALPIA LABS", "Isoflux", "Redes a presión"],
+                type: "Programa de Ingeniería",
+                hours: 218,
+                level: "Ingeniería",
+                enrolled: false,
+                progress: 0,
+                imageColor: "bg-indigo-900",
+                gradientColor: "from-indigo-900 to-black",
+                imageUrl: "../ImagenesPlataformas/img_programa_ingenieria_software_entalpia.jpg",
+                url: "../CursosPlataforma/Programa_Ingenieria_Software_ENTALPIA.html",
+                chapters: [
+                    { title: "ENT-000 · Inducción al ecosistema ENTALPIA", duration: "1 semana · 8 h" },
+                    { title: "ENT-110 · Interfaz y modelado isométrico con fluidez", duration: "3 semanas · 30 h" },
+                    { title: "ENT-120 · Hidráulica computacional de redes a presión", duration: "3 semanas · 30 h" },
+                    { title: "ENT-130 · Regulación, medición y GLP", duration: "3 semanas · 30 h" },
+                    { title: "ENT-140 · Normativa, validación técnica y costos", duration: "3 semanas · 30 h" },
+                    { title: "ENT-150 · Gestión de proyectos, campo y operación", duration: "3 semanas · 30 h" },
+                    { title: "ENT-160 · Inteligencia artificial, presentación e inmersión", duration: "3 semanas · 30 h" },
+                    { title: "ENT-190 · Proyecto de grado y sustentación", duration: "3 semanas · 30 h" }
+                ]
+            },
+            {
+                id: 202,
+                title: "Diseño y Modelado de Redes a Presión",
+                category: "Escuela de Ingeniería ENTALPIA",
+                status: "active",
+                description: "Programa de formación nivel Ingeniería en diseño y modelado de redes a presión: mecánica de gases, termodinámica de fluidos, ecuaciones de flujo, redes ramificadas y malladas, GLP y gases técnicos.",
+                matchScore: 96,
+                year: "2026",
+                instructor: "Escuela de Ingeniería ENTALPIA · Hub Pioneer's",
+                tags: ["Mecánica de gases", "Ecuaciones de flujo", "Redes malladas"],
+                type: "Programa de Ingeniería",
+                hours: 218,
+                level: "Ingeniería",
+                enrolled: false,
+                progress: 0,
+                imageColor: "bg-cyan-900",
+                gradientColor: "from-cyan-900 to-black",
+                imageUrl: "../ImagenesPlataformas/img_modelador_interfazDeInicio.jfif",
+                url: "../CursosPlataforma/Programa_Redes_Presion_ENTALPIA.html",
+                chapters: [
+                    { title: "RDP-000 · Inducción: el ingeniero de redes a presión", duration: "1 semana · 8 h" },
+                    { title: "RDP-110 · Mecánica de gases y propiedades de los fluidos", duration: "3 semanas · 30 h" },
+                    { title: "RDP-120 · Termodinámica y dinámica de fluidos a presión", duration: "3 semanas · 30 h" },
+                    { title: "RDP-130 · Ecuaciones de flujo para gases: catálogo y criterio", duration: "3 semanas · 30 h" },
+                    { title: "RDP-140 · Diseño hidráulico de redes ramificadas", duration: "3 semanas · 30 h" },
+                    { title: "RDP-150 · Redes malladas, métodos numéricos y simulación", duration: "3 semanas · 30 h" },
+                    { title: "RDP-160 · Fluidos especiales: GLP, gases técnicos y aire comprimido", duration: "3 semanas · 30 h" },
+                    { title: "RDP-190 · Proyecto de grado y sustentación", duration: "3 semanas · 30 h" }
+                ]
+            },
+            {
+                id: 203,
+                title: "Ingeniería en Vaporización de GLP ENTALPIA",
+                category: "Escuela de Ingeniería ENTALPIA",
+                status: "active",
+                description: "Programa de formación nivel Ingeniería en vaporización de GLP: termodinámica, vaporización natural, vaporizadores forzados, diseño de estaciones, norma y operación, con VaporGLP, GLP líquido e Isoflux.",
+                matchScore: 96,
+                year: "2026",
+                instructor: "Escuela de Ingeniería ENTALPIA · Hub Pioneer's",
+                tags: ["VaporGLP", "GLP líquido", "Isoflux"],
+                type: "Programa de Ingeniería",
+                hours: 218,
+                level: "Ingeniería",
+                enrolled: false,
+                progress: 0,
+                imageColor: "bg-amber-900",
+                gradientColor: "from-amber-900 to-black",
+                imageUrl: "../ImagenesPlataformas/img_programa_vaporizadores_glp_entalpia.jpg",
+                url: "../CursosPlataforma/Programa_Vaporizadores_GLP_ENTALPIA.html",
+                chapters: [
+                    { title: "VAP-000 · Inducción: el ecosistema de vaporización ENTALPIA", duration: "1 semana · 8 h" },
+                    { title: "VAP-110 · Termodinámica aplicada del GLP", duration: "3 semanas · 30 h" },
+                    { title: "VAP-120 · Vaporización natural de tanques", duration: "3 semanas · 30 h" },
+                    { title: "VAP-130 · Vaporizadores forzados: tecnología, selección y dimensionamiento", duration: "3 semanas · 30 h" },
+                    { title: "VAP-140 · Ingeniería del sistema: alimentación de líquido y red de vapor", duration: "3 semanas · 30 h" },
+                    { title: "VAP-150 · Seguridad, normativa y ubicación", duration: "3 semanas · 30 h" },
+                    { title: "VAP-160 · Operación, mantenimiento, monitoreo y aplicaciones avanzadas", duration: "3 semanas · 30 h" },
+                    { title: "VAP-190 · Proyecto de grado y sustentación", duration: "2 semanas · 30 h" }
+                ]
+            },
+            {
+                id: 108,
                 title: "Avanzado: Evaluacion Diagnostica instaladores Residencial y comercial.", 
                 category: "Diagnostico", 
                 status: "active", 
@@ -759,6 +850,15 @@
             const typeOptions = ['Todos', ...Array.from(new Set(activePlans.map(p => p.type)))];
             const visiblePlans = typeFilter === 'Todos' ? activePlans : activePlans.filter(p => p.type === typeFilter);
 
+            // Enlace directo desde las tarjetas informativas del inicio: ?programa=201 abre la ficha del programa
+            useEffect(() => {
+                try {
+                    const pid = parseInt(new URLSearchParams(window.location.search).get('programa'), 10);
+                    const plan = plans.find(p => p.id === pid);
+                    if (plan) setSelectedPlan(plan);
+                } catch (e) { /* sin parámetro: catálogo normal */ }
+            }, []);
+
             const upcomingPlans = plans.filter(p => p.status === 'coming_soon');
             const carouselPlans = [...upcomingPlans, ...upcomingPlans]; 
 
@@ -785,6 +885,8 @@
 
             const handleNavigation = (url) => {
                 if (!url) return;
+                // Pase de acceso: los programas de la Escuela de Ingeniería ENTALPIA solo abren si se llega desde el Campus
+                try { sessionStorage.setItem('entalpia_acceso_campus', String(Date.now())); } catch (e) {}
                 try {
                     const baseUrl = window.location.href;
                     const targetUrl = new URL(url, baseUrl).href;

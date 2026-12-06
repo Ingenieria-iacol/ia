@@ -2,6 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script>
+/* Acceso únicamente por el Campus: sin el pase que deja el Campus en esta pestaña, se redirige al Campus con la ficha de este programa (id 201) */
+(function(){
+  var ok=false;
+  try{ ok=!!sessionStorage.getItem('entalpia_acceso_campus'); }catch(e){}
+  if(!ok && (document.referrer||'').indexOf('ModalDeCursosPerfilAcademico')>-1) ok=true;
+  if(ok){ try{ sessionStorage.setItem('entalpia_acceso_campus', String(Date.now())); }catch(e){} return; }
+  document.documentElement.style.visibility='hidden';
+  location.replace('../Modales%20Plataforma/ModalDeCursosPerfilAcademico_V1.html?programa=201');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Ingeniería en Software ENTALPIA · Escuela de Ingeniería ENTALPIA</title>
 <meta name="description" content="Programa de formación nivel Ingeniería para dominar ENTALPIA LABS e Isoflux con fluidez: diseño, cálculo, normativa, costos, operación y entrega.">
