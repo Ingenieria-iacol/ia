@@ -23,6 +23,7 @@
  *      el aula cada hora. Los estudiantes que ya estén inscritos entran a la
  *      primera cohorte.
  *   3. Para ver el estado: ejecuta verCohortes() y mira el registro.
+ *      verPlantillas() muestra las tareas plantilla y sus fechas (solo lectura).
  * ============================================================================
  */
 
@@ -1296,6 +1297,7 @@ function instalarCohortes() {
   ScriptApp.newTrigger('revisarCohortes').timeBased().everyHours(1).create();
   revisarCohortes();
   Logger.log('Cohortes semanales activas: revisión cada hora.');
+  verPlantillas();
 }
 
 /** Se ejecuta cada hora: ubica a los estudiantes nuevos en su cohorte. */
@@ -1477,4 +1479,11 @@ function verCohortes() {
     (por[k] = por[k] || []).push(s.profile && s.profile.name ? s.profile.name.fullName : s.userId);
   });
   Object.keys(por).sort().forEach(function (k) { Logger.log('Cohorte ' + k + ': ' + por[k].join(', ')); });
+}
+
+/** Diagnóstico (solo lectura): lista las tareas plantilla y la fecha que tendrían en la próxima cohorte. */
+function verPlantillas() {
+  var k = lunesDeCohorte_(new Date()), l = plantillas_();
+  Logger.log('Próxima cohorte: ' + k + ' · plantillas encontradas: ' + l.length);
+  l.forEach(function (p) { Logger.log(p.mod.id + ' · sem ' + p.semana + ' · vence ' + fechaLocal_(k, p.mod, p.semana) + ' · ' + p.c.title); });
 }
