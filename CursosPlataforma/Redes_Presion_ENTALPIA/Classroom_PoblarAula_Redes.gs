@@ -47,9 +47,9 @@ var PLAN = {
   "notaInstitucional": "La Escuela de Ingeniería ENTALPIA es un programa de formación del Hub de Ingeniería Pioneer's. No es una institución de educación superior ni otorga títulos profesionales; el documento final es un Certificado de Dominio Profesional en diseño y modelado de redes a presión con ENTALPIA LABS, que no reemplaza la matrícula profesional (COPNIA u otra) exigida para firmar diseños. Su valor está en la evidencia: memorias de cálculo verificadas, retos cronometrados y sustentación."
  },
  "classroom": {
-  "url": "",
+  "url": "https://classroom.google.com/c/NzcwNjE5Nzk4NjU4",
   "codigoClase": "tzhs3pga",
-  "courseId": "",
+  "courseId": "770619798658",
   "nombreAula": "Diseño y Modelado de Redes a Presión · Cohorte 2026-1",
   "seccion": "Nivel Ingeniería",
   "sala": "Hub de Ingeniería Pioneer's · Aula virtual",
@@ -1874,4 +1874,34 @@ function crearCuestionario_(m) {
     it.setFeedbackForCorrect(fb).setFeedbackForIncorrect(fb);
   });
   return f;
+}
+
+/** Categorías ponderadas: si la API no deja crearlas (pasa en algunas cuentas), créalas a mano en
+ *  Configuración ▸ Calificaciones con los mismos nombres y pesos y ejecuta esta función: asigna
+ *  la categoría a cada tarea plantilla según su ícono (📝 🧪 ⏱️ 🏗️). */
+function arreglarCalificaciones() {
+  var id = buscarAula_(PLAN.classroom.codigoClase);
+  var actual = Classroom.Courses.get(id).gradebookSettings;
+  Logger.log('Configuración actual: ' + JSON.stringify(actual));
+  var cats = PLAN.evaluacion.map(function (e) { return { name: e.componente, weight: e.peso * 10000 }; });
+  var r = (actual && actual.gradeCategories && actual.gradeCategories.length) ? { gradebookSettings: actual } : null;
+  try { if (!r) r = Classroom.Courses.patch({ gradebookSettings: { calculationType: 'WEIGHTED_CATEGORIES', gradeCategories: cats } }, id, { updateMask: 'gradebookSettings' }); }
+  catch (e) { Logger.log('La API no permitió crear las categorías: ' + e.message); }
+  if (!r) { Logger.log('Créalas a mano en Configuración ▸ Calificaciones (mismos nombres y pesos) y vuelve a ejecutar esta función.'); return; }
+  var cat = {};
+  (r.gradebookSettings.gradeCategories || []).forEach(function (g) { cat[g.name] = g.id; });
+  var mapa = [['📝', 0], ['🧪', 1], ['⏱️', 2], ['🏗️', 3]];
+  var tok, n = 0;
+  do {
+    var w = Classroom.Courses.CourseWork.list(id, { courseWorkStates: ['DRAFT', 'PUBLISHED'], pageSize: 100, pageToken: tok });
+    (w.courseWork || []).forEach(function (c) {
+      var k = mapa.filter(function (x) { return c.title.indexOf(x[0]) === 0; })[0];
+      var cid = k && cat[PLAN.evaluacion[k[1]].componente];
+      if (!cid) return;
+      try { Classroom.Courses.CourseWork.patch({ gradeCategory: { id: cid } }, id, c.id, { updateMask: 'gradeCategory' }); n++; }
+      catch (e) { Logger.log('No asigné ' + c.title + ': ' + e.message); }
+    });
+    tok = w.nextPageToken;
+  } while (tok);
+  Logger.log('Tareas con categoría: ' + n);
 }
