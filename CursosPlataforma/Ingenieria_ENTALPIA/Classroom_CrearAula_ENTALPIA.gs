@@ -43,9 +43,11 @@ var PLAN = {
  "classroom": {
   "url": "https://classroom.google.com/c/ODk0MDc2NzkyMTkz",
   "codigoClase": "qmf423s3",
+  "courseId": "894076792193",
   "nombreAula": "Ingeniería en Software ENTALPIA · Cohorte 2026-1",
   "seccion": "Nivel Ingeniería",
-  "sala": "Hub de Ingeniería Pioneer's · Aula virtual"
+  "sala": "Hub de Ingeniería Pioneer's · Aula virtual",
+  "cohortes": "Cohortes semanales: cada estudiante inicia el lunes siguiente a su inscripción; entregas los domingos 23:59 (hora de Colombia), sin días de gracia."
  },
  "perfilEgreso": [
   {

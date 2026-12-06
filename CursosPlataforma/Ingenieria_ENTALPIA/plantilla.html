@@ -207,6 +207,24 @@ table.rub{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;ma
 .docente ol{padding-left:20px;color:#c9d4e4;font-size:14px}
 .docente code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px}
 
+/* calendario */
+.cal{margin-top:22px}
+.cal-cab{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.cal-cab h3{font-size:22px;margin:8px 0 4px}
+.cal-cab p{margin:0;color:var(--mut);font-size:14px;max-width:640px}
+.cal-cab label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mut)}
+.cal-cab input{font:inherit;font-size:15px;color:var(--tx);background:var(--bg2);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;color-scheme:dark}
+.cal-ini{margin:18px 0 14px;padding:12px 16px;border-radius:12px;background:rgba(255,138,31,.08);border:1px solid rgba(255,138,31,.3);font-size:15px}
+.cal-ini b{color:var(--amarillo)}
+.cal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:900px){.cal-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.cal-grid{grid-template-columns:1fr}}
+.cal-m{padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);border-left:4px solid var(--c)}
+.cal-m b{font-family:var(--fh);color:var(--c)}
+.cal-m div{font-size:13px;color:var(--mut);margin-top:4px}
+.cal-m span{color:var(--tx)}
+.cal-m.hoy{box-shadow:0 0 0 1px var(--c)}
+
 /* atajos */
 .atajos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:900px){.atajos{grid-template-columns:1fr 1fr}}
@@ -389,9 +407,16 @@ footer .logos img{height:44px;border-radius:8px}
             <li>En <b>Servicios</b> agrega <code>Google Classroom API</code>.</li>
             <li>Ejecuta <code>crearAulaEntalpia()</code> y autoriza. Se crean el aula, los temas, los materiales, los laboratorios en borrador y los cuestionarios en Forms.</li>
             <li>Copia el enlace y el código del registro de ejecución en <code>plan_estudios.json</code> → <code>classroom</code> y vuelve a publicar esta página.</li>
+            <li><b>Cohortes semanales:</b> en el mismo proyecto pega <a href="Ingenieria_ENTALPIA/Classroom_CohortesSemanales_ENTALPIA.gs" target="_blank"><code>Classroom_CohortesSemanales_ENTALPIA.gs</code></a> y ejecuta <code>instalarCohortes()</code>. Cada hora ubica a los estudiantes nuevos en la cohorte del lunes siguiente y les asigna sus tareas con fecha. Las tareas en borrador son las plantillas: no las publiques.</li>
           </ol>
         </details>
       </div>
+    </div>
+    <div class="panel revela cal" id="calendario">
+      <div class="cal-cab"><div><span class="eyebrow">Cohortes semanales</span><h3>📅 Mi calendario de entregas</h3><p id="calRegla"></p></div>
+        <label>Fecha de inscripción<input type="date" id="calFecha"></label></div>
+      <div class="cal-ini" id="calIni"></div>
+      <div class="cal-grid" id="calGrid"></div>
     </div>
   </div>
 </section>
@@ -561,6 +586,30 @@ $('#btnDiag').onclick=()=>{
   });
 };
 $('#btnAvance').onclick=()=>document.getElementById('pensum').scrollIntoView({behavior:'smooth'});
+
+
+/* ---------- calendario de cohorte ---------- */
+(function(){
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const f=d=>d.toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const inp=$('#calFecha');let g=null;try{g=localStorage.getItem(CLAVE+'_inscripcion')}catch(e){}
+  inp.value=g||iso(new Date());
+  $('#calRegla').textContent='Entras a la cohorte que inicia el lunes siguiente a tu inscripción (si te inscribes un lunes, empiezas ese mismo día). Cada semana cierra el domingo a las 23:59, hora de Colombia, sin días de gracia.';
+  function pinta(){
+    const p=inp.value.split('-').map(Number);if(p.length<3||!p[0])return;
+    const d=new Date(p[0],p[1]-1,p[2]);const dia=d.getDay();d.setDate(d.getDate()+(dia===1?0:(8-dia)%7));
+    const lunes=new Date(d);let acc=0,html='';const hoy=new Date();
+    MODS.forEach(m=>{const ini=new Date(lunes);ini.setDate(ini.getDate()+7*acc);const fin=new Date(lunes);fin.setDate(fin.getDate()+7*(acc+m.semanas)-1);acc+=m.semanas;
+      let sem='';for(let w=1;w<=m.semanas;w++){const dom=new Date(ini);dom.setDate(dom.getDate()+7*w-1);const labs=m.asignaturas.filter((a,i)=>Math.min(i+1,m.semanas)===w).map(a=>a.codigo);
+        sem+='<div>Sem '+w+' · '+f(dom)+': <span>'+(labs.length?'Lab '+labs.map(c=>'<i style="font-style:normal;white-space:nowrap">'+c+'</i>').join(', '):'')+(w===m.semanas?(labs.length?' + ':'')+(m.quiz.length?'quiz, ':'')+'reto y proyecto':'')+'</span></div>'}
+      const act=hoy>=ini&&hoy<=new Date(fin.getTime()+86399999);
+      html+='<div class="cal-m'+(act?' hoy':'')+'" style="--c:'+m.color+'"><b>'+m.id+'</b> · '+esc(m.nombre)+'<div>'+f(ini)+' → '+f(fin)+'</div>'+sem+'</div>'});
+    const fin=new Date(lunes);fin.setDate(fin.getDate()+7*acc-1);
+    $('#calIni').innerHTML='Tu cohorte inicia el <b>'+f(lunes)+'</b> y el programa cierra el <b>'+f(fin)+'</b> (ruta estándar, '+acc+' semanas).';
+    $('#calGrid').innerHTML=html;try{localStorage.setItem(CLAVE+'_inscripcion',inp.value)}catch(e){}
+  }
+  inp.onchange=pinta;pinta();
+})();
 
 abrir(MODS[0].id);refrescar();
 
