@@ -56,7 +56,10 @@ section{padding:78px 0;position:relative}
 @media(max-width:980px){.nav{display:none}.avance{margin-left:auto}}
 
 /* ---------- hero ---------- */
-.hero{min-height:100vh;display:flex;align-items:center;padding:110px 0 70px;overflow:hidden;isolation:isolate}
+.banner-curso{padding-top:84px}
+.banner-curso img{display:block;width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;border-radius:16px;border:1px solid var(--bd);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+@media(max-width:600px){.banner-curso{padding-top:76px}.banner-curso img{border-radius:10px}}
+.hero{min-height:calc(100vh - 84px);display:flex;align-items:center;padding:40px 0 70px;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;
   background:
    radial-gradient(900px 520px at 78% 30%,rgba(255,138,31,.18),transparent 60%),
@@ -300,7 +303,8 @@ footer .logos img{height:44px;border-radius:8px}
 </header>
 
 <!-- ================= HERO ================= -->
-<section class="hero" id="inicio">
+<div class="wrap banner-curso" id="inicio"><img src="../ImagenesPlataformas/Banner_Classroom_Vaporizadores_GLP.png" alt="Escuela de Ingeniería ENTALPIA · Del líquido saturado al gas a la presión justa · VaporGLP, GLP líquido e Isoflux" width="1600" height="400"></div>
+<section class="hero" id="programa-inicio">
   <svg class="iso-fondo" width="100%" height="100%" aria-hidden="true">
     <defs><pattern id="iso" width="56" height="32.33" patternUnits="userSpaceOnUse"><path d="M0 16.16 L28 0 L56 16.16 L28 32.33 Z" fill="none" stroke="#2f86e8" stroke-opacity=".18" stroke-width="1"/></pattern></defs>
     <rect width="100%" height="100%" fill="url(#iso)"/>
