@@ -688,18 +688,18 @@
                         </button>
 
                         {/* HERO */}
-                        <div className={`relative h-[22rem] sm:h-[26rem] w-full bg-gradient-to-b ${plan.gradientColor}`}>
+                        <div className={plan.imagenOriginal ? 'relative w-full bg-[#0c1119]' : `relative h-[22rem] sm:h-[26rem] w-full bg-gradient-to-b ${plan.gradientColor}`}>
                             <img 
                                 src={plan.imageUrl} 
                                 alt={plan.title}
-                                className={`absolute inset-0 w-full h-full object-cover ${plan.imagenOriginal ? 'object-top' : 'mix-blend-overlay'} ${isComingSoon ? 'opacity-30 grayscale' : (plan.imagenOriginal ? 'opacity-100' : 'opacity-80')}`}
+                                className={plan.imagenOriginal ? 'relative block w-full h-auto' : `absolute inset-0 w-full h-full object-cover mix-blend-overlay ${isComingSoon ? 'opacity-30 grayscale' : 'opacity-80'}`}
                                 onError={(e) => { e.target.style.display = 'none'; }}
                             />
                             {!plan.imagenOriginal && <div className="blueprint absolute inset-0 pointer-events-none"></div>}
                             {!plan.imagenOriginal && <div className="absolute inset-0 bg-gradient-to-r from-[#0c1119]/70 via-transparent to-transparent"></div>}
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#0c1119] via-[#0c1119]/20 to-black/30"></div>
+                            {!plan.imagenOriginal && <div className="absolute inset-0 bg-gradient-to-t from-[#0c1119] via-[#0c1119]/20 to-black/30"></div>}
                             
-                            <div className="absolute bottom-0 left-0 p-6 sm:p-10 w-full z-20">
+                            <div className={plan.imagenOriginal ? 'relative p-6 sm:p-10 pt-6 sm:pt-8 w-full z-20' : 'absolute bottom-0 left-0 p-6 sm:p-10 w-full z-20'}>
                                 <div className="flex flex-wrap items-center gap-2 mb-4">
                                     {isComingSoon && (
                                         <span className="chip-warn text-xs font-bold px-3 py-1 rounded">
