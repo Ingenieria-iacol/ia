@@ -1473,6 +1473,9 @@ function prepararAulaVaporizadores() {
     return { id: id, url: curso.alternateLink, codigo: curso.enrollmentCode };
   }
   var previos = Classroom.Courses.Topics.list(id).topic || [];
+  var nombresProg = PLAN.modulos.map(function (m) { return m.id + ' · ' + m.nombre + ' (' + m.codigo + ')'; });
+  previos.filter(function (t) { return nombresProg.indexOf(t.name) >= 0; }).forEach(function (t) { limpiarTema_(id, t.topicId, t.name); });
+  previos = previos.filter(function (t) { return nombresProg.indexOf(t.name) < 0; });
   if (previos.length) Logger.log('El aula ya tenía ' + previos.length + ' tema(s); se conservan: ' + previos.map(function (t) { return t.name; }).join(' | '));
 
   try {
@@ -1527,10 +1530,10 @@ function configurarCalificaciones_(id) {
   var cat = {};
   try {
     var cats = PLAN.evaluacion.map(function (e) {
-      return { name: e.componente, weight: e.peso * 10000, defaultGradeDenominator: 50 };
+      return { name: e.componente, weight: e.peso * 10000 };
     });
     var r = Classroom.Courses.patch({
-      gradebookSettings: { calculationType: 'WEIGHTED_CATEGORIES', displaySetting: 'SHOW_OVERALL_GRADE', gradeCategories: cats }
+      gradebookSettings: { calculationType: 'WEIGHTED_CATEGORIES', gradeCategories: cats }
     }, id, { updateMask: 'gradebookSettings' });
     (r.gradebookSettings.gradeCategories || []).forEach(function (g) { cat[g.name] = g; });
   } catch (e) {
@@ -1552,6 +1555,36 @@ function olvidarConstruccion() {
 }
 
 function abs_(u) { if (/^https?:/i.test(u)) return u; return encodeURI('https://desarrollosdeia.org/' + u.replace(/^\.\.\//, '')).replace(/'/g, '%27'); }
+
+/** Classroom no acepta enlaces de Drive como adjunto sin permiso de Drive: van en el texto. */
+function esDrive_(u) { return /drive\.google\.com|docs\.google\.com/i.test(u); }
+function enlacesDe_(a) {
+  return a.herramientas.filter(function (h) { return !esDrive_(h.url); })
+    .map(function (h) { return { link: { url: abs_(h.url), title: h.nombre } }; }).slice(0, 19);
+}
+function textoDrive_(a) {
+  var d = a.herramientas.filter(function (h) { return esDrive_(h.url); });
+  return d.length ? '\n\nLecturas del Hub (Drive):\n' + d.map(function (h) { return '• ' + h.nombre + ': ' + h.url; }).join('\n') : '';
+}
+
+/** Borra un tema del programa que quedó a medias (solo lo que creó este proyecto) para rehacerlo limpio. */
+function limpiarTema_(id, topicId, nombre) {
+  var borrados = 0;
+  [Classroom.Courses.CourseWork, Classroom.Courses.CourseWorkMaterials].forEach(function (svc, k) {
+    var tok;
+    do {
+      var r = k === 0 ? svc.list(id, { courseWorkStates: ['DRAFT', 'PUBLISHED'], pageSize: 100, pageToken: tok })
+                      : svc.list(id, { courseWorkMaterialStates: ['DRAFT', 'PUBLISHED'], pageSize: 100, pageToken: tok });
+      ((k === 0 ? r.courseWork : r.courseWorkMaterial) || []).forEach(function (x) {
+        if (x.topicId !== topicId) return;
+        try { svc.remove(id, x.id); borrados++; } catch (e) { Logger.log('No pude borrar «' + x.title + '»: ' + e.message); }
+      });
+      tok = r.nextPageToken;
+    } while (tok);
+  });
+  try { Classroom.Courses.Topics.remove(id, topicId); } catch (e) { Logger.log('No pude borrar el tema ' + nombre + ': ' + e.message); }
+  Logger.log('Tema a medias limpiado: ' + nombre + ' (' + borrados + ' elementos)');
+}
 
 function crearTarea_(id, obj, categoria) {
   if (categoria) obj.gradeCategory = categoria;
@@ -1591,16 +1624,16 @@ function crearModulo_(id, m, cat) {
   }
 
   m.asignaturas.slice().reverse().forEach(function (a) {
-    var enlaces = a.herramientas.map(function (h) { return { link: { url: abs_(h.url), title: h.nombre } }; }).slice(0, 19);
+    var enlaces = enlacesDe_(a);
     crearTarea_(id, {
       title: '🧪 Laboratorio ' + a.codigo + ' · ' + a.nombre,
-      description: a.practica + '\n\nEntrega: el .json del modelo (VaporGLP, GLP líquido o Isoflux) y las capturas o PDF solicitados. Registra tus decisiones en la bitácora.',
+      description: a.practica + '\n\nEntrega: el .json del modelo (VaporGLP, GLP líquido o Isoflux) y las capturas o PDF solicitados. Registra tus decisiones en la bitácora.' + textoDrive_(a),
       workType: 'ASSIGNMENT', maxPoints: 50, topicId: t, state: ESTADO_TAREAS, materials: enlaces
     }, catDe_(cat, 1));
 
     Classroom.Courses.CourseWorkMaterials.create({
       title: '📘 ' + a.codigo + ' · ' + a.nombre + ' (' + a.horas + ' h)',
-      description: 'Temas:\n• ' + a.temas.join('\n• ') + '\n\nHerramientas: abre los enlaces adjuntos. Ayuda integrada y memoria de cálculo de cada herramienta.',
+      description: 'Temas:\n• ' + a.temas.join('\n• ') + '\n\nHerramientas: abre los enlaces adjuntos. Ayuda integrada y memoria de cálculo de cada herramienta.' + textoDrive_(a),
       topicId: t, state: 'PUBLISHED', materials: enlaces
     }, id);
   });
