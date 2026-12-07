@@ -252,3 +252,29 @@ function crearCuestionario_(m) {
   });
   return f;
 }
+
+/**
+ * Asigna la categoría de calificación a las tareas plantilla del programa.
+ * Úsala si la API no pudo crear las categorías: créalas a mano en
+ * Configuración ▸ Calificaciones (mismos nombres y pesos) y ejecuta esta función.
+ */
+function arreglarCalificaciones() {
+  var id = buscarAulaVap_().id;
+  var cat = {};
+  ((Classroom.Courses.get(id).gradebookSettings || {}).gradeCategories || []).forEach(function (g) { cat[g.name] = g.id; });
+  var faltan = PLAN.evaluacion.filter(function (e) { return !cat[e.componente]; }).map(function (e) { return e.componente; });
+  if (faltan.length) Logger.log('Categorías que no encontré en el aula: ' + faltan.join(' | '));
+  var mapa = [['📝', 0], ['🧪', 1], ['⏱️', 2], ['🏗️', 3]], tok, n = 0;
+  do {
+    var w = Classroom.Courses.CourseWork.list(id, { courseWorkStates: ['DRAFT', 'PUBLISHED'], pageSize: 100, pageToken: tok });
+    (w.courseWork || []).forEach(function (c) {
+      var k = mapa.filter(function (x) { return c.title.indexOf(x[0]) === 0; })[0];
+      var cid = k && cat[PLAN.evaluacion[k[1]].componente];
+      if (!cid || (c.gradeCategory && c.gradeCategory.id === cid)) return;
+      try { Classroom.Courses.CourseWork.patch({ gradeCategory: { id: cid } }, id, c.id, { updateMask: 'gradeCategory' }); n++; }
+      catch (e) { Logger.log('No asigné «' + c.title + '»: ' + e.message); }
+    });
+    tok = w.nextPageToken;
+  } while (tok);
+  Logger.log('Tareas con categoría asignada: ' + n);
+}
