@@ -1552,7 +1552,7 @@ function plantillas_() {
       var mod = PLAN_C.modulos.filter(function (m) { return m.id === temas[c.topicId]; })[0];
       if (!mod) return;
       var semana = mod.semanas; // autoevaluación, reto y proyecto: fin del módulo
-      var cod = (c.title.match(/ENT-\d{3}/) || [])[0];
+      var cod = (c.title.match(/[A-Z]{2,4}-\d{3}/) || [])[0];
       if (cod && /Laboratorio/.test(c.title)) {
         mod.asignaturas.forEach(function (a, i) { if (a.codigo === cod) semana = i + 1; });
       }
@@ -1654,4 +1654,31 @@ function verPlantillas() {
   var k = lunesDeCohorte_(new Date()), l = plantillas_();
   Logger.log('Próxima cohorte: ' + k + ' · plantillas encontradas: ' + l.length);
   l.forEach(function (p) { Logger.log(p.mod.id + ' · sem ' + p.semana + ' · vence ' + fechaLocal_(k, p.mod, p.semana) + ' · ' + p.c.title); });
+}
+
+
+/**
+ * Corrige las fechas de las tareas ya asignadas a las cohortes (por ejemplo, tras
+ * corregir la regla de semanas). Solo cambia fecha y hora de entrega.
+ */
+function corregirFechasCohortes() {
+  var temas = {}, tok, n = 0;
+  do { var r = Classroom.Courses.Topics.list(CURSO_ID, { pageToken: tok }); (r.topic || []).forEach(function (t) { temas[t.topicId] = t.name.split(' · ')[0]; }); tok = r.nextPageToken; } while (tok);
+  tok = null;
+  do {
+    var w = Classroom.Courses.CourseWork.list(CURSO_ID, { courseWorkStates: ['PUBLISHED'], pageToken: tok, pageSize: 100 });
+    (w.courseWork || []).forEach(function (c) {
+      var k = (c.title.match(/ · Cohorte (\d{4}-\d{2}-\d{2})$/) || [])[1];
+      var mod = PLAN_C.modulos.filter(function (m) { return m.id === temas[c.topicId]; })[0];
+      if (!k || !mod) return;
+      var semana = mod.semanas, cod = (c.title.match(/[A-Z]{2,4}-\d{3}/) || [])[0];
+      if (cod && /Laboratorio/.test(c.title)) mod.asignaturas.forEach(function (a, i) { if (a.codigo === cod) semana = i + 1; });
+      var v = vencimiento_(k, mod, semana), d = c.dueDate || {};
+      if (d.year === v.dueDate.year && d.month === v.dueDate.month && d.day === v.dueDate.day) return;
+      try { Classroom.Courses.CourseWork.patch({ dueDate: v.dueDate, dueTime: v.dueTime }, CURSO_ID, c.id, { updateMask: 'dueDate,dueTime' }); n++; Logger.log('Fecha corregida: ' + c.title + ' → ' + fechaLocal_(k, mod, semana)); }
+      catch (e) { Logger.log('No corregí «' + c.title + '»: ' + e.message); }
+    });
+    tok = w.nextPageToken;
+  } while (tok);
+  Logger.log('Tareas con fecha corregida: ' + n);
 }
