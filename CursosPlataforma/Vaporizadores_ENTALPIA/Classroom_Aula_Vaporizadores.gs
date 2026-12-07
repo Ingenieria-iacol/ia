@@ -1665,27 +1665,49 @@ function crearCuestionario_(m) {
 }
 
 /**
- * Asigna la categoría de calificación a las tareas plantilla del programa.
- * Úsala si la API no pudo crear las categorías: créalas a mano en
- * Configuración ▸ Calificaciones (mismos nombres y pesos) y ejecuta esta función.
+ * Pone la categoría de calificación a las tareas plantilla (borrador) del programa.
+ * Classroom no permite cambiar la categoría de una tarea ya creada, así que cada
+ * plantilla se RECREA con su categoría (mismo tema, texto, enlaces y orden) y se
+ * borra la original. Los materiales del tema se recrean también para conservar el orden.
+ * Requisito: las categorías deben existir en Configuración ▸ Calificaciones con los
+ * mismos nombres que la evaluación del programa.
  */
 function arreglarCalificaciones() {
   var id = buscarAulaVap_().id;
   var cat = {};
   ((Classroom.Courses.get(id).gradebookSettings || {}).gradeCategories || []).forEach(function (g) { cat[g.name] = g.id; });
   var faltan = PLAN.evaluacion.filter(function (e) { return !cat[e.componente]; }).map(function (e) { return e.componente; });
-  if (faltan.length) Logger.log('Categorías que no encontré en el aula: ' + faltan.join(' | '));
-  var mapa = [['📝', 0], ['🧪', 1], ['⏱️', 2], ['🏗️', 3]], tok, n = 0;
-  do {
-    var w = Classroom.Courses.CourseWork.list(id, { courseWorkStates: ['DRAFT', 'PUBLISHED'], pageSize: 100, pageToken: tok });
-    (w.courseWork || []).forEach(function (c) {
-      var k = mapa.filter(function (x) { return c.title.indexOf(x[0]) === 0; })[0];
-      var cid = k && cat[PLAN.evaluacion[k[1]].componente];
-      if (!cid || (c.gradeCategory && c.gradeCategory.id === cid)) return;
-      try { Classroom.Courses.CourseWork.patch({ gradeCategory: { id: cid } }, id, c.id, { updateMask: 'gradeCategory' }); n++; }
-      catch (e) { Logger.log('No asigné «' + c.title + '»: ' + e.message); }
+  if (faltan.length) { Logger.log('Faltan categorías en el aula: ' + faltan.join(' | ') + '. Créalas y repite.'); return; }
+  var mapa = [['📝', 0], ['🧪', 1], ['⏱️', 2], ['🏗️', 3]];
+  var catDe = function (t) { var k = mapa.filter(function (x) { return t.indexOf(x[0]) === 0; })[0]; return k ? cat[PLAN.evaluacion[k[1]].componente] : null; };
+  var nombresProg = PLAN.modulos.map(function (m) { return m.id + ' · ' + m.nombre + ' (' + m.codigo + ')'; });
+  var temas = (Classroom.Courses.Topics.list(id).topic || []).filter(function (t) { return nombresProg.indexOf(t.name) >= 0; });
+  var todos = [], tok;
+  do { var w = Classroom.Courses.CourseWork.list(id, { courseWorkStates: ['DRAFT'], pageSize: 100, pageToken: tok }); todos = todos.concat((w.courseWork || []).map(function (x) { x._k = 'cw'; return x; })); tok = w.nextPageToken; } while (tok);
+  do { var r = Classroom.Courses.CourseWorkMaterials.list(id, { courseWorkMaterialStates: ['PUBLISHED', 'DRAFT'], pageSize: 100, pageToken: tok }); todos = todos.concat((r.courseWorkMaterial || []).map(function (x) { x._k = 'mat'; return x; })); tok = r.nextPageToken; } while (tok);
+  var n = 0, sinCambio = 0;
+  temas.forEach(function (t) {
+    var items = todos.filter(function (x) { return x.topicId === t.topicId; });
+    var pendientes = items.filter(function (x) { return x._k === 'cw' && catDe(x.title) && !(x.gradeCategory && x.gradeCategory.id === catDe(x.title)); });
+    if (!pendientes.length) { sinCambio++; return; }
+    items.sort(function (a, b) { return a.creationTime < b.creationTime ? -1 : 1; });
+    items.forEach(function (x) {
+      var mats = (x.materials || []).filter(function (m) { return m.link || m.form; }).map(function (m) {
+        return m.link ? { link: { url: m.link.url, title: m.link.title } } : { link: { url: m.form.formUrl, title: m.form.title } };
+      });
+      try {
+        if (x._k === 'cw') {
+          var o = { title: x.title, description: x.description, workType: x.workType, maxPoints: x.maxPoints, topicId: t.topicId, state: 'DRAFT', materials: mats };
+          if (catDe(x.title)) o.gradeCategory = { id: catDe(x.title) };
+          Classroom.Courses.CourseWork.create(o, id); Classroom.Courses.CourseWork.remove(id, x.id);
+        } else {
+          Classroom.Courses.CourseWorkMaterials.create({ title: x.title, description: x.description, topicId: t.topicId, state: x.state, materials: mats }, id);
+          Classroom.Courses.CourseWorkMaterials.remove(id, x.id);
+        }
+        n++;
+      } catch (e) { Logger.log('No recreé «' + x.title + '»: ' + e.message); }
     });
-    tok = w.nextPageToken;
-  } while (tok);
-  Logger.log('Tareas con categoría asignada: ' + n);
+    Logger.log('Tema listo con categorías: ' + t.name);
+  });
+  Logger.log('Elementos recreados: ' + n + ' · temas que ya estaban bien: ' + sinCambio);
 }
