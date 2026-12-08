@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>Isoflux AR · Levantamiento isométrico · ENTALPIA LABS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<style>
+:root{--bg:#0b1220;--bg2:#111a2e;--bg3:#18233b;--line:#263452;--tx:#e6edf7;--mut:#8ea0bf;--acc:#22d3ee;--pipe:#fbbf24;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+button:active{transform:scale(.97)}
+button.pri{background:linear-gradient(180deg,#0ea5c4,#0e7490);border-color:#22d3ee;font-weight:600}
+button.on{background:#7f1d1d;border-color:#ef4444}
+button:disabled{opacity:.45}
+select,input{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:42px;width:100%}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:10px;background:conic-gradient(from 200deg,#22d3ee,#0e7490,#fbbf24,#22d3ee);display:grid;place-items:center;font-weight:800;color:#0b1220}
+.foot{color:var(--mut);font-size:12px;text-align:center;padding:18px 10px 28px}
+/* HOME */
+#home{max-width:560px;margin:0 auto;padding:18px 16px}
+#home h1{font-size:20px;margin:0}
+#home .sub{color:var(--mut);font-size:13px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.steps{margin:6px 0 0;padding-left:20px;color:#cbd5e1;font-size:14px}
+.steps li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:grid;gap:10px;margin-top:14px}
+#compat{font-size:13px;margin-top:10px;padding:10px;border-radius:10px;background:#0f172a;border:1px dashed var(--line)}
+/* AR UI */
+#ar-ui{position:fixed;inset:0;z-index:10}
+#ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cross{position:absolute;left:50%;top:25%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}
+#cross:before{left:22px;top:0;width:2px;height:46px}
+#cross:after{top:22px;left:0;height:2px;width:46px}
+#hud{position:absolute;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.chip{background:rgba(11,18,32,.78);border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:5px 10px;font-size:12px}
+#rec{color:#fca5a5}
+#dist{position:absolute;left:50%;top:calc(25% + 30px);transform:translateX(-50%);pointer-events:none}
+#panel{position:absolute;left:0;right:0;bottom:0;height:50%;background:var(--bg);border-top:2px solid var(--acc);display:flex;flex-direction:column;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#isoWrap{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+#iso{width:100%;height:100%;display:block}
+#isoInfo{position:absolute;right:6px;top:6px;font-size:11px;color:var(--mut);background:rgba(11,18,32,.8);padding:3px 7px;border-radius:8px}
+.row{display:grid;gap:5px;margin-top:5px}
+.r4{grid-template-columns:repeat(4,1fr)}
+.r6{grid-template-columns:repeat(6,1fr)}
+.row button{padding:6px 4px;font-size:12.5px;min-height:40px}
+.row select{min-height:40px;padding:4px 6px;font-size:12.5px}
+.acc button{font-size:11px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.acc button b{font-size:15px;line-height:1}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);background:rgba(15,23,42,.94);border:1px solid var(--acc);padding:10px 14px;border-radius:12px;font-size:14px;z-index:50;max-width:86vw;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+/* RESULTS */
+#results{max-width:1100px;margin:0 auto;padding:14px}
+#results h2{margin:0;font-size:18px}
+#resIsoWrap{height:58vh;min-height:320px;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+#resIso{width:100%;height:100%;display:block}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.stat b{display:block;font-size:17px;color:var(--acc)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.tbl th{color:var(--mut);font-weight:600}
+.tblwrap{overflow-x:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px 8px;margin-top:12px}
+.resbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+.snaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:10px}
+.snaps figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.snaps img{width:100%;display:block}
+.snaps figcaption{font-size:11px;padding:4px 6px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<!-- ============ INICIO ============ -->
+<section id="home">
+  <div class="brand"><div class="logo">AR</div><div><h1>Isoflux AR · Levantamiento isométrico</h1><div class="sub">ENTALPIA LABS · Dibuja la tubería caminando con la cámara</div></div></div>
+
+  <div class="card">
+    <b>Cómo se usa</b>
+    <ol class="steps">
+      <li>Mueve el celular despacio unos segundos hasta que la mira se ponga <b style="color:var(--ok)">verde</b> (ya reconoció superficies).</li>
+      <li>Apunta la mira (o el punto del láser) al inicio de la tubería y toca <b>Punto</b>.</li>
+      <li>Camina siguiendo la tubería. Toca <b>Punto</b> en cada cambio de dirección o de altura, o activa <b>Auto</b> para que la app trace sola mientras recorres.</li>
+      <li>Marca los accesorios donde están (válvula, regulador, medidor…). Usa <b>Ramal</b> para salir de una tee.</li>
+      <li>Si no hay tubería (red proyectada), la mira o el láser marcan por dónde irá.</li>
+      <li>Toca <b>Finalizar</b> para obtener el isométrico en PDF y el video del recorrido.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <b>Datos del levantamiento</b>
+    <label>Proyecto</label><input id="mProj" placeholder="Ej.: Ampliación red de gas cocina">
+    <label>Ubicación / dirección</label><input id="mLoc" placeholder="Ej.: Cra 5 # 10-20, Cali">
+    <div class="grid2">
+      <div><label>Responsable</label><input id="mResp" placeholder="Nombre"></div>
+      <div><label>Cliente</label><input id="mCli" placeholder="Opcional"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Tipo de red inicial</label><select id="mRed"><option value="existente">Existente</option><option value="proyectada">Proyectada</option></select></div>
+      <div><label>Diámetro inicial</label><select id="mDia"></select></div>
+    </div>
+    <div class="btns">
+      <button class="pri" id="bStart">▶ Iniciar levantamiento AR</button>
+      <button id="bRecover" hidden>↺ Recuperar último levantamiento</button>
+      <div class="grid2"><button id="bDemo">Ver demo</button><button id="bOpen">Abrir JSON</button></div>
+      <input type="file" id="fOpen" accept=".json,application/json" hidden>
+    </div>
+    <div id="compat">Verificando compatibilidad…</div>
+  </div>
+  <div class="foot">Un desarrollo de Industrias I.A. Col · Hub de Ingeniería Pioneer's</div>
+</section>
+
+<!-- ============ AR ============ -->
+<div id="ar-ui" hidden>
+  <canvas id="ov"></canvas>
+  <div id="cross"></div>
+  <div id="hud"><span class="chip" id="st">Iniciando…</span><span class="chip" id="rec" hidden>● REC 00:00</span></div>
+  <div id="dist" class="chip" hidden></div>
+  <div id="panel">
+    <div id="isoWrap"><canvas id="iso"></canvas><div id="isoInfo">0 tramos · 0.00 m</div></div>
+    <div class="row r4">
+      <button class="pri" id="bPoint">● Punto</button>
+      <button id="bAuto">Auto</button>
+      <button id="bBranch">⑂ Ramal</button>
+      <button id="bUndo">↶ Deshacer</button>
+    </div>
+    <div class="row r6 acc">
+      <button data-acc="valvula"><b>⋈</b>Válvula</button>
+      <button data-acc="regulador"><b>R</b>Regulador</button>
+      <button data-acc="medidor"><b>M</b>Medidor</button>
+      <button data-acc="reduccion"><b>▷</b>Reducción</button>
+      <button data-acc="union"><b>‖</b>Unión</button>
+      <button data-acc="tapon"><b>┤</b>Tapón</button>
+    </div>
+    <div class="row r4">
+      <select id="sDia" title="Diámetro para los tramos siguientes"></select>
+      <select id="sRed" title="Tipo de red"><option value="existente">Existente</option><option value="proyectada">Proyectada</option></select>
+      <select id="sLaser" title="Detección de láser"><option value="off">Láser: no</option><option value="rojo">Láser rojo</option><option value="verde">Láser verde</option></select>
+      <button class="pri" id="bFinish">■ Finalizar</button>
+    </div>
+  </div>
+  <div class="toast" id="toastAR"></div>
+</div>
+
+<!-- ============ RESULTADOS ============ -->
+<section id="results" hidden>
+  <div class="brand"><div class="logo">AR</div><div><h2 id="resTitle">Isométrico</h2><div class="sub" id="resSub"></div></div></div>
+  <div id="resIsoWrap"><canvas id="resIso"></canvas></div>
+  <div class="stats" id="resStats"></div>
+  <div class="resbtns">
+    <button class="pri" id="bPdf">⬇ PDF del isométrico</button>
+    <button id="bVid" disabled>⬇ Video del recorrido</button>
+    <button id="bJson">⬇ Guardar JSON</button>
+    <button id="bPrint">🖨 Imprimir</button>
+    <button id="bNew">Nuevo levantamiento</button>
+  </div>
+  <div class="note" id="vidNote"></div>
+  <div class="tblwrap"><table class="tbl" id="resTbl"></table></div>
+  <div class="snaps" id="resSnaps"></div>
+  <div class="foot">Isoflux AR · ENTALPIA LABS · Un desarrollo de Industrias I.A. Col · Hub de Ingeniería Pioneer's</div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   Isoflux AR V1 — Levantamiento isométrico con cámara (Android / ARCore / WebXR)
+   ENTALPIA LABS · Industrias I.A. Col
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const APP = 'Isoflux AR', VER = '1.0';
+const DIAS = ['1/2"','3/4"','1"','1-1/4"','1-1/2"','2"','2-1/2"','3"','4"','—'];
+const ACC = {
+  inicio:{n:'Acometida / inicio'}, valvula:{n:'Válvula'}, regulador:{n:'Regulador'}, medidor:{n:'Medidor'},
+  reduccion:{n:'Reducción'}, union:{n:'Unión'}, tapon:{n:'Tapón / fin'}, tee:{n:'Tee'}
+};
+const RDP_TOL = 0.12;     // m: tolerancia para simplificar el trazo automático
+const SNAP_COS = 0.90;    // ~26°: por encima se ajusta al eje isométrico
+const NEAR = 0.08;        // m: misma posición que el nodo activo
+const CROSS_Y = 0.5;      // NDC Y de la mira (centro de la mitad superior)
+const CAM_W = 400;        // px de ancho de la captura de cámara (video / fotos / láser)
+const AXN = [['Avance (X+)','Retroceso (X-)'],['Sube','Baja'],['Derecha (Z+)','Izquierda (Z-)']];
+
+/* ---------- Estado del levantamiento ---------- */
+let P = newProject({});
+let active = null, nextId = 1, undoStack = [], snaps = {}, raw = [];
+let curDia = '3/4"', curRed = 'existente', laserMode = 'off', auto = false;
+let videoBlob = null, videoExt = 'webm';
+
+function newProject(meta){ return { app:APP, v:VER, meta, nodes:[], acc:[], created:new Date().toISOString() }; }
+function getNode(id){ return P.nodes.find(n => n.id === id); }
+
+/* ---------- Vectores / matrices ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const scl=(a,k)=>[a[0]*k,a[1]*k,a[2]*k], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const len=a=>Math.hypot(a[0],a[1],a[2]), dist=(a,b)=>len(sub(a,b));
+const norm=a=>{const l=len(a)||1;return scl(a,1/l);};
+function closestOnSeg(p,a,b){ const ab=sub(b,a), l2=dot(ab,ab); if(l2<1e-9) return {q:a.slice(),t:0}; let t=dot(sub(p,a),ab)/l2; t=Math.max(0,Math.min(1,t)); return {q:add(a,scl(ab,t)),t}; }
+function distPtSeg(p,a,b){ return dist(p, closestOnSeg(p,a,b).q); }
+function mulMV(m,v){ return [m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12]*v[3], m[1]*v[0]+m[5]*v[1]+m[9]*v[2]+m[13]*v[3], m[2]*v[0]+m[6]*v[1]+m[10]*v[2]+m[14]*v[3], m[3]*v[0]+m[7]*v[1]+m[11]*v[2]+m[15]*v[3]]; }
+function inv4(a){ const o=new Float32Array(16);
+  const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+  const b00=a00*a11-a01*a10,b01=a00*a12-a02*a10,b02=a00*a13-a03*a10,b03=a01*a12-a02*a11,b04=a01*a13-a03*a11,b05=a02*a13-a03*a12,b06=a20*a31-a21*a30,b07=a20*a32-a22*a30,b08=a20*a33-a23*a30,b09=a21*a32-a22*a31,b10=a21*a33-a23*a31,b11=a22*a33-a23*a32;
+  let det=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06; if(!det) return null; det=1/det;
+  o[0]=(a11*b11-a12*b10+a13*b09)*det; o[1]=(a02*b10-a01*b11-a03*b09)*det; o[2]=(a31*b05-a32*b04+a33*b03)*det; o[3]=(a22*b04-a21*b05-a23*b03)*det;
+  o[4]=(a12*b08-a10*b11-a13*b07)*det; o[5]=(a00*b11-a02*b08+a03*b07)*det; o[6]=(a32*b02-a30*b05-a33*b01)*det; o[7]=(a20*b05-a22*b02+a23*b01)*det;
+  o[8]=(a10*b10-a11*b08+a13*b06)*det; o[9]=(a01*b08-a00*b10-a03*b06)*det; o[10]=(a30*b04-a31*b02+a33*b00)*det; o[11]=(a21*b02-a20*b04-a23*b00)*det;
+  o[12]=(a11*b07-a10*b09-a12*b06)*det; o[13]=(a00*b09-a01*b07+a02*b06)*det; o[14]=(a31*b01-a30*b03-a32*b00)*det; o[15]=(a20*b03-a21*b01+a22*b00)*det;
+  return o; }
+
+/* Ramer–Douglas–Peucker: índices que se conservan */
+function rdp(pts,tol){
+  if(pts.length<3) return pts.map((_,i)=>i);
+  const keep=new Set([0,pts.length-1]);
+  (function rec(a,b){ let md=0,mi=-1; for(let i=a+1;i<b;i++){ const d=distPtSeg(pts[i],pts[a],pts[b]); if(d>md){md=d;mi=i;} } if(md>tol){ keep.add(mi); rec(a,mi); rec(mi,b); } })(0,pts.length-1);
+  return [...keep].sort((x,y)=>x-y);
+}
+
+/* ---------- Isométrico: ajuste a ejes y proyección ---------- */
+const C30=Math.cos(Math.PI/6), S30=0.5;
+function snapDir(d){
+  const L=len(d); if(L<1e-6) return {v:[0,0,0],L:0,axis:'-',obl:false};
+  const a=[Math.abs(d[0]),Math.abs(d[1]),Math.abs(d[2])]; const i=a.indexOf(Math.max(...a));
+  if(a[i]/L>=SNAP_COS){ const v=[0,0,0]; v[i]=Math.sign(d[i])*L; return {v,L,axis:AXN[i][d[i]>0?0:1],obl:false}; }
+  return {v:d,L,axis:'Oblicuo',obl:true};
+}
+function isoLayout(nodes){
+  const by=new Map(nodes.map(n=>[n.id,n]));
+  let th=0;
+  // El primer tramo horizontal define el eje X del dibujo
+  const order=bfsOrder(nodes);
+  for(const n of order){ if(n.parent==null||!by.has(n.parent)) continue; const p=by.get(n.parent); const dx=n.p[0]-p.p[0], dz=n.p[2]-p.p[2]; if(Math.hypot(dx,dz)>0.25){ th=Math.atan2(dz,dx); break; } }
+  const c=Math.cos(th), s=Math.sin(th);
+  const rot=v=>[v[0]*c+v[2]*s, v[1], -v[0]*s+v[2]*c];
+  const pos=new Map(), info=new Map();
+  let base=null;
+  for(const n of order){
+    const par = n.parent!=null ? by.get(n.parent) : null;
+    if(!par || !pos.has(par.id)){ if(!base) base=n.p; pos.set(n.id, rot(sub(n.p,base))); continue; }
+    const sd=snapDir(rot(sub(n.p,par.p)));
+    pos.set(n.id, add(pos.get(par.id), sd.v)); info.set(n.id, sd);
+  }
+  return {pos,info,order};
+}
+function bfsOrder(nodes){
+  const by=new Map(nodes.map(n=>[n.id,n])), ch=new Map();
+  for(const n of nodes){ if(n.parent!=null&&by.has(n.parent)){ if(!ch.has(n.parent)) ch.set(n.parent,[]); ch.get(n.parent).push(n); } }
+  const roots=nodes.filter(n=>n.parent==null||!by.has(n.parent)); const out=[], seen=new Set();
+  const stack=[...roots].reverse();
+  while(stack.length){ const n=stack.pop(); if(seen.has(n.id)) continue; seen.add(n.id); out.push(n); const k=ch.get(n.id)||[]; for(let i=k.length-1;i>=0;i--) stack.push(k[i]); }
+  return out;
+}
+function accByNode(acc){ const m=new Map(); for(const a of acc){ if(!m.has(a.nodeId)) m.set(a.nodeId,[]); m.get(a.nodeId).push(a.type); } return m; }
+
+const STY_DARK ={bg:'#0b1220',pipe:'#fbbf24',proj:'#22d3ee',node:'#e6edf7',txt:'#e6edf7',mut:'#8ea0bf',labelBg:'rgba(17,26,46,.9)',sym:'#f8fafc',symFill:'#0b1220',margin:34,maxScale:140,nodeLabels:true,grid:'#16213a'};
+const STY_PRINT={bg:'#ffffff',pipe:'#111827',proj:'#0e7490',node:'#111827',txt:'#111827',mut:'#475569',labelBg:'rgba(255,255,255,.92)',sym:'#111827',symFill:'#ffffff',margin:60,maxScale:260,nodeLabels:true,grid:'#eef2f7'};
+
+function drawIso(ctx,W,H,model,st,k){
+  k=k||1; ctx.save(); ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=st.bg; ctx.fillRect(0,0,W,H);
+  // retícula isométrica suave
+  ctx.strokeStyle=st.grid; ctx.lineWidth=1;
+  const gs=40*k; for(let x=-H*2;x<W+H*2;x+=gs){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+H/Math.tan(Math.PI/6),H); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x-H/Math.tan(Math.PI/6),H); ctx.stroke(); }
+  drawGizmo(ctx,28*k,H-26*k,k,st);
+  const {nodes,acc,preview}=model;
+  if(!nodes.length){ ctx.fillStyle=st.mut; ctx.font=`${13*k}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.fillText('Apunta al inicio de la tubería y toca “Punto”',W/2,H/2); ctx.restore(); return null; }
+  const Lo=isoLayout(nodes);
+  const pr=new Map(); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const [id,v] of Lo.pos){ const q=[(v[0]-v[2])*C30,(v[0]+v[2])*S30-v[1]]; pr.set(id,q); x0=Math.min(x0,q[0]); y0=Math.min(y0,q[1]); x1=Math.max(x1,q[0]); y1=Math.max(y1,q[1]); }
+  const m=st.margin*k, bw=Math.max(x1-x0,1e-3), bh=Math.max(y1-y0,1e-3);
+  let sc=Math.min((W-2*m)/bw,(H-2*m)/bh); sc=Math.min(sc,st.maxScale*k);
+  const ox=W/2-(x0+x1)/2*sc, oy=H/2-(y0+y1)/2*sc;
+  const S=id=>{ const q=pr.get(id); return [ox+q[0]*sc, oy+q[1]*sc]; };
+  const by=new Map(nodes.map(n=>[n.id,n]));
+  const labels=[];
+  // tramos
+  for(const n of Lo.order){
+    if(n.parent==null||!pr.has(n.parent)) continue;
+    const a=S(n.parent), b=S(n.id), pv=preview&&preview.has(n.id);
+    ctx.strokeStyle = n.red==='proyectada'?st.proj:st.pipe;
+    ctx.lineWidth=(pv?2:3.6)*k; ctx.globalAlpha=pv?0.75:1; ctx.lineCap='round';
+    ctx.setLineDash(n.red==='proyectada'||pv?[8*k,5*k]:[]);
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    ctx.setLineDash([]); ctx.globalAlpha=1;
+    const inf=Lo.info.get(n.id);
+    if(inf && inf.L>=0.03){
+      const dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1; let nx=-dy/l, ny=dx/l; if(ny>0||(Math.abs(ny)<1e-3&&nx<0)){nx=-nx;ny=-ny;}
+      const par=by.get(n.parent), showDia = n.dia&&n.dia!=='—' && (!par || par.parent==null || par.dia!==n.dia);
+      let t=inf.L.toFixed(2)+' m'; if(showDia) t+='  Ø'+n.dia; if(inf.obl) t+=' *';
+      labels.push({mx:(a[0]+b[0])/2, my:(a[1]+b[1])/2, nx, ny, t, pv});
+    }
+  }
+  // nodos y accesorios
+  const am=accByNode(acc||[]);
+  for(const n of Lo.order){
+    if(!pr.has(n.id)) continue; const p=S(n.id), pv=preview&&preview.has(n.id);
+    let ang=0;
+    if(n.parent!=null&&pr.has(n.parent)){ const a=S(n.parent); ang=Math.atan2(p[1]-a[1],p[0]-a[0]); }
+    else { const c=nodes.find(o=>o.parent===n.id&&pr.has(o.id)); if(c){ const b=S(c.id); ang=Math.atan2(b[1]-p[1],b[0]-p[0]); } }
+    const types=am.get(n.id)||[];
+    if(!pv){ ctx.fillStyle=st.node; ctx.beginPath(); ctx.arc(p[0],p[1],2.6*k,0,7); ctx.fill(); }
+    for(const ty of types) drawSym(ctx,ty,p[0],p[1],ang,9*k,st,k);
+    if(st.nodeLabels && !pv){ ctx.fillStyle=st.mut; ctx.font=`${10*k}px system-ui,sans-serif`; ctx.textAlign='left'; ctx.fillText('N'+n.id,p[0]+6*k,p[1]+13*k); }
+  }
+  // cotas encima
+  ctx.font=`600 ${11.5*k}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  const boxes=[];
+  for(const L of labels){ const w=ctx.measureText(L.t).width+8*k, h=16*k; let ok=false;
+    for(const o of [13,-13,26,-26,39,-39]){ const x=L.mx+L.nx*o*k, y=L.my+L.ny*o*k; const bx=[x-w/2,y-h/2,x+w/2,y+h/2];
+      if(!boxes.some(b=>bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1])){ L.x=x; L.y=y; boxes.push(bx); ok=true; break; } }
+    if(!ok){ L.x=L.mx+L.nx*13*k; L.y=L.my+L.ny*13*k; }
+    ctx.fillStyle=st.labelBg; ctx.globalAlpha=L.pv?0.8:1; roundRect(ctx,L.x-w/2,L.y-8*k,w,16*k,4*k); ctx.fill(); ctx.fillStyle=st.txt; ctx.fillText(L.t,L.x,L.y+0.5); ctx.globalAlpha=1; }
+  ctx.restore(); return {Lo};
+}
+function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function drawGizmo(c,x,y,k,st){
+  const L=18*k; c.save(); c.lineWidth=1.5*k; c.font=`${10*k}px system-ui,sans-serif`; c.textAlign='center'; c.textBaseline='middle';
+  const ax=[[C30,S30,'X','#ef4444'],[-C30,S30,'Z','#3b82f6'],[0,-1,'Y','#22c55e']];
+  for(const [dx,dy,t,col] of ax){ c.strokeStyle=col; c.fillStyle=col; c.beginPath(); c.moveTo(x,y); c.lineTo(x+dx*L,y+dy*L); c.stroke(); c.fillText(t,x+dx*(L+7*k),y+dy*(L+7*k)); }
+  c.restore();
+}
+function drawSym(c,ty,x,y,ang,s,st,k){
+  c.save(); c.translate(x,y); c.rotate(ang); c.lineWidth=1.8*k; c.strokeStyle=st.sym; c.fillStyle=st.symFill;
+  const txt=(t)=>{ c.save(); c.rotate(-ang); c.fillStyle=st.sym; c.font=`700 ${s*0.95}px system-ui,sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,0,0.5); c.restore(); };
+  const bow=()=>{ c.beginPath(); c.moveTo(-s,-s*0.6); c.lineTo(s,s*0.6); c.lineTo(s,-s*0.6); c.lineTo(-s,s*0.6); c.closePath(); c.fill(); c.stroke(); };
+  switch(ty){
+    case 'valvula': bow(); break;
+    case 'regulador': bow(); c.beginPath(); c.moveTo(0,0); c.lineTo(0,-s*1.3); c.stroke(); c.beginPath(); c.arc(0,-s*1.75,s*0.5,0,7); c.fill(); c.stroke(); break;
+    case 'medidor': c.beginPath(); c.arc(0,0,s*1.05,0,7); c.fill(); c.stroke(); txt('M'); break;
+    case 'reduccion': c.beginPath(); c.moveTo(-s,-s*0.8); c.lineTo(s,-s*0.4); c.lineTo(s,s*0.4); c.lineTo(-s,s*0.8); c.closePath(); c.fill(); c.stroke(); break;
+    case 'union': c.beginPath(); c.moveTo(-s*0.3,-s*0.8); c.lineTo(-s*0.3,s*0.8); c.moveTo(s*0.3,-s*0.8); c.lineTo(s*0.3,s*0.8); c.stroke(); break;
+    case 'tapon': c.lineWidth=3.2*k; c.beginPath(); c.moveTo(0,-s*0.8); c.lineTo(0,s*0.8); c.stroke(); break;
+    case 'tee': c.fillStyle=st.sym; c.beginPath(); c.arc(0,0,s*0.42,0,7); c.fill(); break;
+    case 'inicio': c.beginPath(); c.rect(-s*0.8,-s*0.8,s*1.6,s*1.6); c.fill(); c.stroke(); txt('A'); break;
+  }
+  c.restore();
+}
+
+/* ---------- Tramos / resumen ---------- */
+function segments(){
+  const Lo=isoLayout(P.nodes), am=accByNode(P.acc), out=[]; let i=0;
+  for(const n of Lo.order){ const inf=Lo.info.get(n.id); if(!inf) continue; i++;
+    out.push({i, from:'N'+n.parent, to:'N'+n.id, id:n.id, dir:inf.axis, L:inf.L, dia:n.dia||'—', red:n.red||'existente', acc:(am.get(n.id)||[]).map(t=>ACC[t].n).join(', '), t:n.t}); }
+  return out;
+}
+function summary(){
+  const seg=segments(); const tot=seg.reduce((s,x)=>s+x.L,0); const byDia={}; for(const s of seg){ byDia[s.dia]=(byDia[s.dia]||0)+s.L; }
+  const cnt={}; for(const a of P.acc){ if(a.type==='inicio') continue; cnt[a.type]=(cnt[a.type]||0)+1; }
+  const ax=new Map(seg.map(x=>[x.id,x.dir]));
+  const codos = P.nodes.filter(n=>{ const ch=P.nodes.filter(o=>o.parent===n.id); return n.parent!=null && ch.length===1 && ax.get(n.id)!==ax.get(ch[0].id); }).length;
+  return {seg,tot,byDia,cnt,codos};
+}
+const fmtT = t => (t==null||isNaN(t))?'—':`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+
+/* ---------- Acciones de levantamiento ---------- */
+function mark(){ undoStack.push(JSON.stringify({nodes:P.nodes,acc:P.acc,active,nextId})); if(undoStack.length>300) undoStack.shift(); }
+function undo(){ raw=[]; const s=undoStack.pop(); if(!s){ toast('Nada que deshacer'); return; } const o=JSON.parse(s); P.nodes=o.nodes; P.acc=o.acc; active=o.active; nextId=o.nextId; if(auto) setAuto(false,true); toast('Deshecho'); autosave(); }
+function mkNode(p,parent,t){ const n={id:nextId++, p:p.map(v=>+v.toFixed(4)), parent, dia:curDia, red:curRed, t:(t!==undefined?t:recTime())}; P.nodes.push(n); return n; }
+function setAcc(id,type){ if(type!=='tee') P.acc=P.acc.filter(a=>!(a.nodeId===id&&a.type!=='tee'&&a.type!=='inicio')); if(!P.acc.some(a=>a.nodeId===id&&a.type===type)) P.acc.push({nodeId:id,type}); }
+function commitRaw(){
+  if(!raw.length||active==null){ raw=[]; return; }
+  const a=getNode(active); const pts=[a.p,...raw.map(r=>r.p)], ts=[a.t,...raw.map(r=>r.t)];
+  const keep=rdp(pts,RDP_TOL);
+  for(const i of keep){ if(i===0) continue; if(dist(pts[i],getNode(active).p)<0.1) continue; const n=mkNode(pts[i],active,ts[i]); active=n.id; }
+  raw=[];
+}
+function needTarget(){ if(!target){ toast('Aún no hay punto: mueve el celular hasta que la mira se ponga verde'); return false; } return true; }
+function actPoint(){
+  if(!needTarget()) return;
+  mark();
+  if(active==null){ const n=mkNode(target,null); setAcc(n.id,'inicio'); active=n.id; snapshot(n.id); buzz(); toast('Inicio marcado (N'+n.id+')'); }
+  else { commitRaw(); const a=getNode(active); if(dist(a.p,target)<NEAR){ toast('Ya hay un punto aquí'); undoStack.pop(); return; } const n=mkNode(target,active); active=n.id; snapshot(n.id); buzz(); }
+  autosave();
+}
+function actAcc(type){
+  if(!needTarget()) return;
+  mark(); let n;
+  if(active==null){ n=mkNode(target,null); setAcc(n.id,'inicio'); active=n.id; }
+  else { commitRaw(); const a=getNode(active); n = dist(a.p,target)<NEAR ? a : mkNode(target,active); active=n.id; }
+  setAcc(n.id,type); snapshot(n.id); buzz(); toast(ACC[type].n+' en N'+n.id); autosave();
+}
+function actBranch(){
+  if(!P.nodes.length){ toast('Primero marca el inicio con “Punto”'); return; }
+  if(!needTarget()) return;
+  mark(); commitRaw(); if(auto) setAuto(false,true);
+  // nodo o tramo más cercano a la mira
+  let best=null;
+  for(const n of P.nodes){ const d=dist(n.p,target); if(!best||d<best.d) best={d,node:n}; }
+  let segBest=null;
+  for(const n of P.nodes){ if(n.parent==null) continue; const p=getNode(n.parent); if(!p) continue; const c=closestOnSeg(target,p.p,n.p); const d=dist(c.q,target); if(c.t>0.02&&c.t<0.98&&(!segBest||d<segBest.d)) segBest={d,child:n,parent:p,q:c.q}; }
+  let id;
+  if(segBest && segBest.d < best.d-0.15){
+    const m=mkNode(segBest.q,segBest.parent.id); m.dia=segBest.child.dia; m.red=segBest.child.red; segBest.child.parent=m.id; id=m.id;
+  } else id=best.node.id;
+  setAcc(id,'tee'); active=id; snapshot(id); buzz(); toast('Ramal desde N'+id+' (tee). Sigue el nuevo tramo.'); autosave();
+}
+function setAuto(on,silent){
+  if(on && !needTarget()) return;
+  if(on && active==null){ mark(); const n=mkNode(target,null); setAcc(n.id,'inicio'); active=n.id; snapshot(n.id); }
+  if(!on && auto){ mark(); commitRaw(); autosave(); }
+  auto=on; $('#bAuto').classList.toggle('on',on); $('#bAuto').textContent=on?'■ Auto':'Auto';
+  if(!silent) toast(on?'Trazo automático: recorre la tubería con la mira':'Trazo automático detenido');
+}
+function buzz(){ try{ navigator.vibrate&&navigator.vibrate(30); }catch(e){} }
+let toastTm=null;
+function toast(msg){ const el = !$('#ar-ui').hidden ? $('#toastAR') : $('#toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastTm); toastTm=setTimeout(()=>el.classList.remove('show'),1800); }
+function autosave(){ try{ localStorage.setItem('isofluxAR_last', JSON.stringify({meta:P.meta,nodes:P.nodes,acc:P.acc,created:P.created})); }catch(e){} }
+
+/* =========================================================
+   WebXR (ARCore)
+   ========================================================= */
+let session=null, gl=null, refSpace=null, viewerSpace=null, hitSource=null, hitReq=false, binding=null, hasCam=false;
+let target=null, tgtKind='none', lastHit=null, lastHitDist=1.5, curView=null, frameN=0, hasOverlay=true;
+let camW=0, camH=0, camFbo=null, camTex=null, camProg=null, camBuf=null, pix=null, imgData=null, camCanvas=null, camCtx=null, camFresh=false;
+let recCanvas=null, recCtx=null, recorder=null, recChunks=[], recStart=null, recStopP=null;
+let laserPt=null, laserHits=0, flipCam=false;
+try{ flipCam = localStorage.getItem('isofluxAR_flip')==='1'; }catch(e){}
+const recTime=()=> recStart==null?null:+((performance.now()-recStart)/1000).toFixed(1);
+
+async function checkCompat(){
+  const el=$('#compat');
+  if(location.protocol!=='https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){ el.innerHTML='⚠️ Abriste el archivo desde <b>'+esc(location.protocol)+'</b> (WhatsApp, Descargas…). La cámara AR solo funciona abriendo la página desde una dirección <b>https://</b> (por ejemplo GitHub Pages). El <b>demo</b> sí funciona aquí.'; return false; }
+  if(!window.isSecureContext){ el.innerHTML='⚠️ Abre esta página por <b>https://</b> (por ejemplo desde GitHub Pages). La cámara AR no funciona desde un archivo local.'; return false; }
+  if(!navigator.xr){ el.innerHTML='⚠️ Este navegador no tiene WebXR. Usa <b>Chrome en Android</b> con “Servicios de Google Play para RA” instalado. Puedes probar el <b>demo</b> desde aquí.'; return false; }
+  let ok=false; try{ ok=await navigator.xr.isSessionSupported('immersive-ar'); }catch(e){}
+  el.innerHTML = ok ? '✅ Equipo compatible con realidad aumentada.' : '⚠️ Este equipo no soporta AR (ARCore). Instala/actualiza “Servicios de Google Play para RA” y Chrome. Puedes probar el <b>demo</b>.';
+  return ok;
+}
+
+async function startAR(){
+  readMeta();
+  if(!navigator.xr){ toast('Este navegador no soporta WebXR'); return; }
+  let ok=false; try{ ok=await navigator.xr.isSessionSupported('immersive-ar'); }catch(e){}
+  if(!ok){ toast('Este equipo no soporta realidad aumentada'); return; }
+  resetSurvey();
+  $('#ar-ui').hidden=false;
+  // Se prueban configuraciones de la más completa a la más simple
+  const root=$('#ar-ui');
+  const configs=[
+    { requiredFeatures:['hit-test'], optionalFeatures:['dom-overlay','camera-access'], domOverlay:{root} },
+    { requiredFeatures:['hit-test'], optionalFeatures:['dom-overlay'], domOverlay:{root} },
+    { optionalFeatures:['hit-test','dom-overlay'], domOverlay:{root} },
+    { optionalFeatures:['hit-test'] },
+    {}
+  ];
+  let lastErr=null; session=null;
+  for(const cfg of configs){ try{ session=await navigator.xr.requestSession('immersive-ar',cfg); break; }catch(e){ lastErr=e; console.warn('Config AR no soportada',cfg,e); } }
+  if(!session){ $('#ar-ui').hidden=true; alert('No se pudo iniciar la cámara AR: '+(lastErr?lastErr.message:'')+(location.protocol!=='https:'?'\n\nAbriste el archivo desde '+location.protocol+'//. Ábrelo desde una dirección https:// (GitHub Pages).':'')); return; }
+  $('#home').hidden=true; $('#results').hidden=true;
+  const cv=document.createElement('canvas');
+  gl = cv.getContext('webgl2',{xrCompatible:true,alpha:true,antialias:false}) || cv.getContext('webgl',{xrCompatible:true,alpha:true,antialias:false});
+  try{ if(gl.makeXRCompatible) await gl.makeXRCompatible(); }catch(e){}
+  session.updateRenderState({ baseLayer:new XRWebGLLayer(session,gl,{alpha:true}) });
+  refSpace = await session.requestReferenceSpace('local');
+  viewerSpace = await session.requestReferenceSpace('viewer');
+  const feats = session.enabledFeatures || [];
+  hasCam = feats.includes('camera-access') && typeof XRWebGLBinding!=='undefined';
+  if(hasCam){ try{ binding=new XRWebGLBinding(session,gl); setupCamGL(); }catch(e){ hasCam=false; } }
+  hasOverlay = !!session.domOverlayState;
+  if(!hasOverlay){ session.addEventListener('select',()=>actPoint()); }
+  session.addEventListener('end',onSessionEnd);
+  sizeCanvases();
+  session.requestAnimationFrame(onFrame);
+  setTimeout(()=>toast(hasCam?'Mueve el celular despacio para reconocer el lugar':'Sin imagen de cámara en este equipo: no habrá video ni láser, el dibujo sí funciona'),400);
+}
+function resetSurvey(){
+  P=newProject(P.meta); active=null; nextId=1; undoStack=[]; snaps={}; raw=[]; auto=false; target=null; lastHit=null; lastHitDist=1.5;
+  hitSource=null; hitReq=false; videoBlob=null; recStart=null; recorder=null; camW=0; camFresh=false; laserPt=null; frameN=0;
+  curDia=$('#mDia').value; curRed=$('#mRed').value; $('#sDia').value=curDia; $('#sRed').value=curRed; $('#bAuto').classList.remove('on'); $('#bAuto').textContent='Auto';
+}
+function readMeta(){ P.meta={ proyecto:$('#mProj').value.trim()||'Levantamiento sin nombre', ubicacion:$('#mLoc').value.trim(), responsable:$('#mResp').value.trim(), cliente:$('#mCli').value.trim(), fecha:new Date().toLocaleString('es-CO') }; }
+
+function setupCamGL(){
+  const vs='attribute vec2 p;varying vec2 uv;void main(){uv=p*0.5+0.5;gl_Position=vec4(p,0.0,1.0);}';
+  const fs='precision mediump float;varying vec2 uv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,uv);}';
+  const sh=(type,src)=>{ const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  camProg=gl.createProgram(); gl.attachShader(camProg,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(camProg,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(camProg);
+  camBuf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,camBuf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+}
+function initCamTargets(cw,ch){
+  camW=CAM_W; camH=Math.round(CAM_W*ch/cw);
+  camTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,camTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,camW,camH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  camFbo=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,camFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,camTex,0);
+  pix=new Uint8Array(camW*camH*4); imgData=new ImageData(camW,camH);
+  camCanvas=document.createElement('canvas'); camCanvas.width=camW; camCanvas.height=camH; camCtx=camCanvas.getContext('2d');
+  recCanvas=document.createElement('canvas'); recCanvas.width=camW; recCanvas.height=camH; recCtx=recCanvas.getContext('2d');
+  startRecorder();
+}
+function readCamera(view,layer){
+  const tex=binding.getCameraImage(view.camera); if(!tex) return;
+  if(!camW) initCamTargets(view.camera.width,view.camera.height);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,camFbo); gl.viewport(0,0,camW,camH); gl.disable(gl.BLEND);
+  gl.useProgram(camProg); gl.bindBuffer(gl.ARRAY_BUFFER,camBuf); const loc=gl.getAttribLocation(camProg,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,tex); gl.uniform1i(gl.getUniformLocation(camProg,'t'),0);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  gl.readPixels(0,0,camW,camH,gl.RGBA,gl.UNSIGNED_BYTE,pix);
+  gl.bindTexture(gl.TEXTURE_2D,null); gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
+  const row=camW*4, d=imgData.data;
+  for(let y=0;y<camH;y++){ const src = flipCam ? y : (camH-1-y); d.set(pix.subarray(src*row,(src+1)*row), y*row); }
+  camCtx.putImageData(imgData,0,0); camFresh=true;
+}
+function detectLaser(){
+  if(!imgData) return null;
+  const d=imgData.data, W=camW, H=camH, yMax=Math.floor(H*0.5); let c=0,sx=0,sy=0,sxx=0,syy=0;
+  for(let y=0;y<yMax;y+=2) for(let x=0;x<W;x+=2){ const i=(y*W+x)*4, r=d[i], g=d[i+1], b=d[i+2];
+    const ok = laserMode==='rojo' ? (r>185&&r-g>70&&r-b>45) : (g>185&&g-r>60&&g-b>25);
+    if(ok){ c++; sx+=x; sy+=y; sxx+=x*x; syy+=y*y; } }
+  if(c<2||c>350) return null;
+  const mx=sx/c, my=sy/c, sd=Math.sqrt(Math.max(0,sxx/c-mx*mx+syy/c-my*my));
+  if(sd>W*0.06) return null;
+  return {x:mx/W*2-1, y:1-my/H*2};
+}
+function startRecorder(){
+  try{
+    const stream=recCanvas.captureStream(15);
+    const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+    const mt=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+    videoExt = mt.startsWith('video/mp4')?'mp4':'webm';
+    recorder=new MediaRecorder(stream, mt?{mimeType:mt,videoBitsPerSecond:2500000}:undefined); recChunks=[];
+    recorder.ondataavailable=e=>{ if(e.data&&e.data.size) recChunks.push(e.data); };
+    recStopP=new Promise(res=>{ recorder.onstop=()=>{ videoBlob=new Blob(recChunks,{type:mt||'video/webm'}); res(); }; });
+    recorder.start(1000); recStart=performance.now(); $('#rec').hidden=false;
+  }catch(e){ console.warn('Sin grabación',e); recorder=null; }
+}
+function rayWorld(nx,ny){
+  const ip=curView.invProj; const v=mulMV(ip,[nx,ny,-1,1]); const dc=norm([v[0]/v[3],v[1]/v[3],v[2]/v[3]]);
+  const w=mulMV(curView.camM,[dc[0],dc[1],dc[2],0]); return {o:curView.pos, d:norm([w[0],w[1],w[2]])};
+}
+function projectPt(p){ const c=mulMV(curView.proj, mulMV(curView.viewInv,[p[0],p[1],p[2],1])); if(c[3]<=0.05) return null; return [c[0]/c[3], c[1]/c[3]]; }
+
+function onFrame(t,frame){
+  if(!session) return;
+  session.requestAnimationFrame(onFrame);
+  const layer=session.renderState.baseLayer;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const pose=frame.getViewerPose(refSpace);
+  frameN++;
+  if(!pose){ setStatus('Buscando el entorno… mueve el celular despacio','warn'); target=null; drawScreen(); return; }
+  const view=pose.views[0];
+  curView={ proj:Float32Array.from(view.projectionMatrix), viewInv:Float32Array.from(view.transform.inverse.matrix), camM:Float32Array.from(view.transform.matrix), pos:[view.transform.position.x,view.transform.position.y,view.transform.position.z] };
+  curView.invProj=inv4(curView.proj);
+  // fuente de hit-test con rayo hacia la mira (mitad superior)
+  if(!hitSource && !hitReq && curView.invProj){
+    hitReq=true; const v=mulMV(curView.invProj,[0,CROSS_Y,-1,1]); const dc=norm([v[0]/v[3],v[1]/v[3],v[2]/v[3]]);
+    session.requestHitTestSource({space:viewerSpace, offsetRay:new XRRay({x:0,y:0,z:0,w:1},{x:dc[0],y:dc[1],z:dc[2],w:0})})
+      .then(s=>hitSource=s).catch(()=>session.requestHitTestSource({space:viewerSpace}).then(s=>hitSource=s).catch(()=>{ toast('Este equipo no detecta superficies: el punto se estima a distancia fija'); }));
+  }
+  let hit=null;
+  if(hitSource){ const r=frame.getHitTestResults(hitSource); if(r.length){ const hp=r[0].getPose(refSpace); if(hp){ const m=hp.transform.matrix; hit={p:[m[12],m[13],m[14]], n:norm([m[4],m[5],m[6]])}; lastHit=hit; lastHitDist=Math.max(0.2,dist(curView.pos,hit.p)); } } }
+  // cámara (cada 2 cuadros)
+  if(hasCam && view.camera && frameN%2===0){ try{ readCamera(view,layer); }catch(e){ console.warn(e); } }
+  // láser
+  laserPt=null;
+  if(laserMode!=='off' && camFresh && frameN%2===0){ const l=detectLaser(); laserHits = l? Math.min(laserHits+1,5) : 0; if(l&&laserHits>=2) laserPt=l; else laserPt=null; }
+  else if(laserMode!=='off' && window._lastLaser && laserHits>=2) laserPt=window._lastLaser;
+  window._lastLaser=laserPt;
+  // objetivo
+  const cr=rayWorld(0,CROSS_Y);
+  if(laserPt){
+    const lr=rayWorld(laserPt.x,laserPt.y); let p=null;
+    if(lastHit){ const den=dot(lastHit.n,lr.d); if(Math.abs(den)>1e-3){ const tt=dot(lastHit.n,sub(lastHit.p,lr.o))/den; if(tt>0.1&&tt<20) p=add(lr.o,scl(lr.d,tt)); } }
+    target = p || add(lr.o,scl(lr.d,lastHitDist)); tgtKind='laser';
+  } else if(hit){ target=hit.p; tgtKind='surface'; }
+  else { target=add(cr.o,scl(cr.d,lastHitDist)); tgtKind='est'; }
+  // tracking
+  if(pose.emulatedPosition) setStatus('Seguimiento perdido: apunta a zonas con textura y buena luz','bad');
+  else if(tgtKind==='surface') setStatus('Superficie detectada','ok');
+  else if(tgtKind==='laser') setStatus('Láser detectado','ok');
+  else setStatus('Sin superficie: punto estimado a '+lastHitDist.toFixed(1)+' m','warn');
+  // trazo automático
+  if(auto && active!=null && target && tgtKind!=='est'){
+    const last = raw.length? raw[raw.length-1].p : getNode(active).p;
+    if(dist(last,target)>0.05) raw.push({p:target.slice(), t:recTime()});
+    if(raw.length>1200){ commitRaw(); autosave(); }
+  }
+  drawScreen();
+}
+let stCache='';
+function setStatus(txt,kind){ const k=txt+kind; if(k===stCache) return; stCache=k; const el=$('#st'); el.textContent=txt; el.style.color = kind==='ok'?'#86efac':kind==='bad'?'#fca5a5':'#fde68a'; }
+
+/* ---------- Dibujo en pantalla, isométrico en vivo y video ---------- */
+let ovCtx=null, isoCtx=null, dpr=1;
+function sizeCanvases(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const ov=$('#ov'); ov.width=innerWidth*dpr; ov.height=innerHeight*dpr; ovCtx=ov.getContext('2d');
+  const iso=$('#iso'), r=iso.getBoundingClientRect(); iso.width=Math.max(10,r.width*dpr); iso.height=Math.max(10,r.height*dpr); isoCtx=iso.getContext('2d');
+}
+window.addEventListener('resize',()=>{ if(session) sizeCanvases(); if(!$('#results').hidden) renderResults(); });
+
+function liveModel(){
+  const nodes=P.nodes.slice(), prev=new Set(); let pid=-1;
+  if(active!=null && getNode(active)){
+    let par=active;
+    if(raw.length){ const a=getNode(active); const pts=[a.p,...raw.map(r=>r.p)]; for(const i of rdp(pts,RDP_TOL)){ if(i===0) continue; const n={id:pid--,p:pts[i],parent:par,dia:curDia,red:curRed}; nodes.push(n); prev.add(n.id); par=n.id; } }
+    if(target){ const n={id:pid--,p:target,parent:par,dia:curDia,red:curRed}; nodes.push(n); prev.add(n.id); }
+  }
+  return {nodes,acc:P.acc,preview:prev};
+}
+function drawScreen(){
+  if(!ovCtx) return;
+  drawOverlay(ovCtx,ovCtx.canvas.width,ovCtx.canvas.height,dpr,true);
+  const m = liveModel();
+  if(frameN%3===0){ drawIso(isoCtx,isoCtx.canvas.width,isoCtx.canvas.height,m,STY_DARK,dpr); }
+  const s=summary();
+  $('#isoInfo').textContent=`${s.seg.length} tramos · ${s.tot.toFixed(2)} m`;
+  const dEl=$('#dist');
+  if(target&&curView){ dEl.hidden=false; let t=dist(curView.pos,target).toFixed(2)+' m'; if(active!=null&&getNode(active)) t+=' · tramo '+dist(getNode(active).p,target).toFixed(2)+' m'; dEl.textContent=t; } else dEl.hidden=true;
+  if(recStart!=null) $('#rec').textContent='● REC '+fmtT(recTime());
+  // composición del video
+  if(camFresh && recCtx && frameN%2===0){
+    recCtx.drawImage(camCanvas,0,0);
+    drawOverlay(recCtx,camW,camH,camW/innerWidth,false);
+    const ih=Math.round(camH*0.36), iy=camH-ih;
+    recCtx.globalAlpha=0.92; drawIso(recCtx.__isoBuf||(recCtx.__isoBuf=mkBuf(camW,ih)),camW,ih,m,STY_DARK,camW/innerWidth*0.9); recCtx.globalAlpha=1;
+    recCtx.drawImage(recCtx.__isoBuf.canvas,0,iy);
+    recCtx.fillStyle='rgba(11,18,32,.75)'; recCtx.fillRect(0,0,camW,18); recCtx.fillStyle='#e6edf7'; recCtx.font='11px system-ui,sans-serif'; recCtx.textAlign='left'; recCtx.textBaseline='middle';
+    recCtx.fillText(`${P.meta.proyecto||''} · ${fmtT(recTime())} · ${s.tot.toFixed(2)} m`,6,9);
+  }
+}
+function mkBuf(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c.getContext('2d'); }
+function drawOverlay(ctx,W,H,k,screen){
+  if(screen) ctx.clearRect(0,0,W,H);
+  if(!curView) return;
+  const toPx=ndc=>[(ndc[0]+1)/2*W,(1-ndc[1])/2*H];
+  const line=(a,b,col,w,dash)=>{ const pa=projectPt(a), pb=projectPt(b); if(!pa||!pb) return; const A=toPx(pa),B=toPx(pb); ctx.strokeStyle=col; ctx.lineWidth=w*k; ctx.setLineDash(dash?[8*k,6*k]:[]); ctx.beginPath(); ctx.moveTo(A[0],A[1]); ctx.lineTo(B[0],B[1]); ctx.stroke(); ctx.setLineDash([]); };
+  ctx.lineCap='round';
+  for(const n of P.nodes){ if(n.parent==null) continue; const p=getNode(n.parent); if(!p) continue; line(p.p,n.p,'rgba(0,0,0,.55)',7,false); line(p.p,n.p,n.red==='proyectada'?'#22d3ee':'#fbbf24',4,n.red==='proyectada'); }
+  if(active!=null&&getNode(active)){
+    let prev=getNode(active).p; for(const r of raw){ line(prev,r.p,'#fde68a',2.5,false); prev=r.p; }
+    if(target) line(prev,target,'#ffffff',2,true);
+  }
+  const am=accByNode(P.acc);
+  ctx.font=`600 ${11*k}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(const n of P.nodes){ const q=projectPt(n.p); if(!q) continue; const p=toPx(q); ctx.fillStyle=n.id===active?'#22d3ee':'#ffffff'; ctx.beginPath(); ctx.arc(p[0],p[1],(n.id===active?6:4)*k,0,7); ctx.fill();
+    const tps=(am.get(n.id)||[]).filter(t=>t!=='inicio'); const lab='N'+n.id+(tps.length?' · '+tps.map(t=>ACC[t].n).join(', '):'');
+    const w=ctx.measureText(lab).width+8*k; ctx.fillStyle='rgba(11,18,32,.75)'; roundRect(ctx,p[0]-w/2,p[1]-22*k,w,15*k,4*k); ctx.fill(); ctx.fillStyle='#e6edf7'; ctx.fillText(lab,p[0],p[1]-14.5*k); }
+  if(target){ const q=projectPt(target); if(q){ const p=toPx(q); const dd=dist(curView.pos,target); const r=Math.max(7,Math.min(34,26/dd))*k;
+    const col= tgtKind==='surface'?'#22c55e': tgtKind==='laser'?'#ef4444':'#f59e0b';
+    ctx.strokeStyle=col; ctx.lineWidth=3*k; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,7); ctx.stroke(); ctx.fillStyle=col; ctx.beginPath(); ctx.arc(p[0],p[1],2.5*k,0,7); ctx.fill(); } }
+  if(laserPt){ const p=toPx([laserPt.x,laserPt.y]); ctx.strokeStyle='#ef4444'; ctx.lineWidth=2*k; ctx.setLineDash([4*k,4*k]); ctx.beginPath(); ctx.arc(p[0],p[1],16*k,0,7); ctx.stroke(); ctx.setLineDash([]); }
+  if(!screen){ // mira en el video
+    const cx=W/2, cy=H*0.25; ctx.strokeStyle='#fff'; ctx.lineWidth=1.5*k; ctx.beginPath(); ctx.moveTo(cx-12*k,cy); ctx.lineTo(cx+12*k,cy); ctx.moveTo(cx,cy-12*k); ctx.lineTo(cx,cy+12*k); ctx.stroke(); }
+}
+function snapshot(id){ if(!camFresh||!recCanvas) return; try{ snaps[id]=recCanvas.toDataURL('image/jpeg',0.72); }catch(e){} }
+
+async function finish(){
+  if(auto) setAuto(false,true); else { if(raw.length){ mark(); commitRaw(); } }
+  autosave();
+  if(session){ try{ await session.end(); }catch(e){ onSessionEnd(); } } else showResults();
+}
+async function onSessionEnd(){
+  const s=session; session=null; if(!s && $('#ar-ui').hidden) return;
+  try{ hitSource&&hitSource.cancel(); }catch(e){}
+  hitSource=null; $('#ar-ui').hidden=true; $('#rec').hidden=true;
+  if(raw.length){ commitRaw(); autosave(); }
+  showResults();
+  if(recorder && recorder.state!=='inactive'){ recorder.stop(); await recStopP; }
+  updateVideoBtn();
+}
+
+/* =========================================================
+   Resultados, PDF, JSON
+   ========================================================= */
+function slug(){ return (P.meta.proyecto||'levantamiento').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _-]/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'levantamiento'; }
+function showResults(){
+  $('#home').hidden=true; $('#ar-ui').hidden=true; $('#results').hidden=false;
+  renderResults(); updateVideoBtn(); window.scrollTo(0,0);
+}
+function updateVideoBtn(){
+  $('#bVid').disabled=!videoBlob;
+  $('#vidNote').textContent = videoBlob ? `Video: ${slug()}_recorrido.${videoExt} (${(videoBlob.size/1048576).toFixed(1)} MB). El PDF indica el minuto del video de cada nodo.` : (recorder? 'Preparando video…' : 'Este levantamiento no tiene video (equipo sin acceso a la imagen de cámara, demo o archivo abierto).');
+}
+function renderResults(){
+  const m=P.meta||{};
+  $('#resTitle').textContent=m.proyecto||'Isométrico';
+  $('#resSub').textContent=[m.ubicacion,m.responsable,m.fecha].filter(Boolean).join(' · ');
+  const c=$('#resIso'), r=c.getBoundingClientRect(), k=Math.min(2,devicePixelRatio||1);
+  c.width=r.width*k; c.height=r.height*k;
+  drawIso(c.getContext('2d'),c.width,c.height,{nodes:P.nodes,acc:P.acc,preview:null},STY_DARK,k*1.1);
+  const s=summary();
+  let h=`<div class="stat"><b>${s.tot.toFixed(2)} m</b>Longitud total</div><div class="stat"><b>${s.seg.length}</b>Tramos</div><div class="stat"><b>${s.codos}</b>Cambios de dirección</div>`;
+  for(const [d,l] of Object.entries(s.byDia)) h+=`<div class="stat"><b>${l.toFixed(2)} m</b>Ø ${d}</div>`;
+  for(const [t,n] of Object.entries(s.cnt)) h+=`<div class="stat"><b>${n}</b>${ACC[t].n}</div>`;
+  $('#resStats').innerHTML=h;
+  let t='<tr><th>#</th><th>Desde</th><th>Hasta</th><th>Dirección</th><th>Longitud</th><th>Ø</th><th>Red</th><th>Accesorio</th><th>Video</th></tr>';
+  for(const x of s.seg) t+=`<tr><td>${x.i}</td><td>${x.from}</td><td>${x.to}</td><td>${x.dir}</td><td>${x.L.toFixed(2)} m</td><td>${esc(x.dia)}</td><td>${x.red}</td><td>${esc(x.acc)}</td><td>${fmtT(x.t)}</td></tr>`;
+  if(!s.seg.length) t+='<tr><td colspan="9">Sin tramos registrados.</td></tr>';
+  $('#resTbl').innerHTML=t;
+  $('#resSnaps').innerHTML=Object.entries(snaps).filter(([id])=>getNode(+id)).map(([id,src])=>`<figure><img src="${src}" alt="Nodo N${id}"><figcaption>N${id} · ${fmtT(getNode(+id).t)}</figcaption></figure>`).join('');
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function dl(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000); }
+function isoImage(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; drawIso(c.getContext('2d'),w,h,{nodes:P.nodes,acc:P.acc,preview:null},STY_PRINT,2.2); return c.toDataURL('image/png'); }
+const pdfTxt = s => String(s==null?'':s).replace(/[−–—]/g,'-').replace(/[“”]/g,'"').replace(/[^\x20-\xFF]/g,'');
+
+function makePDF(){
+  const J = window.jspdf && window.jspdf.jsPDF;
+  if(!J){ toast('Sin conexión para el generador de PDF: se abrirá la impresión (elige “Guardar como PDF”)'); return printReport(); }
+  const doc=new J({orientation:'landscape',unit:'mm',format:'a4'}); const m=P.meta||{}, s=summary();
+  const frame=(title)=>{ doc.setDrawColor(17,24,39); doc.setLineWidth(0.5); doc.rect(8,8,281,194); doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text(pdfTxt(title),12,15); doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(90); doc.text('Isoflux AR · ENTALPIA LABS · Un desarrollo de Industrias I.A. Col · Hub de Ingeniería Pioneer\'s',285,15,{align:'right'}); doc.setTextColor(0); doc.line(8,18,289,18); };
+  // Página 1: isométrico + rótulo
+  frame('ISOMÉTRICO DE TUBERÍA');
+  doc.addImage(isoImage(2600,1300),'PNG',11,20,275,137.5);
+  const y0=160; doc.setLineWidth(0.3); doc.rect(8,y0,281,42);
+  const cells=[['Proyecto',m.proyecto],['Ubicación',m.ubicacion],['Cliente',m.cliente],['Responsable',m.responsable],['Fecha',m.fecha],['Escala','Sin escala (isométrico)'],['Longitud total',s.tot.toFixed(2)+' m'],['Tramos',String(s.seg.length)]];
+  cells.forEach((c,i)=>{ const col=i%4, row=Math.floor(i/4), x=8+col*70.25, y=y0+row*21; doc.rect(x,y,70.25,21); doc.setFontSize(7); doc.setTextColor(100); doc.text(pdfTxt(c[0]).toUpperCase(),x+2,y+4.5); doc.setTextColor(0); doc.setFontSize(9.5); doc.text(doc.splitTextToSize(pdfTxt(c[1]||'-'),66).slice(0,3),x+2,y+10); });
+  doc.setFontSize(7); doc.setTextColor(90);
+  doc.text(pdfTxt('Longitudes medidas con realidad aumentada (ARCore), precisión aproximada ±1-2 % del recorrido. Verificar cotas críticas en obra. * = tramo oblicuo.'),12,y0-1.5); doc.setTextColor(0);
+  // Página 2: tabla de tramos
+  doc.addPage(); frame('TABLA DE TRAMOS Y ACCESORIOS');
+  const cols=[['#',10],['Desde',18],['Hasta',18],['Dirección',36],['Long. (m)',22],['Ø',20],['Red',26],['Accesorio en destino',80],['Video',18]];
+  let y=26; const head=()=>{ let x=12; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); for(const [h,w] of cols){ doc.text(pdfTxt(h),x,y); x+=w; } doc.setFont('helvetica','normal'); doc.line(12,y+1.5,285,y+1.5); y+=7; };
+  head();
+  for(const x of s.seg){ if(y>190){ doc.addPage(); frame('TABLA DE TRAMOS (cont.)'); y=26; head(); }
+    const vals=[x.i,x.from,x.to,x.dir,x.L.toFixed(2),x.dia,x.red,x.acc||'-',fmtT(x.t)]; let cx=12; doc.setFontSize(8.5);
+    vals.forEach((v,i)=>{ doc.text(doc.splitTextToSize(pdfTxt(v),cols[i][1]-2)[0]||'',cx,y); cx+=cols[i][1]; }); y+=6; }
+  y+=4; if(y>170){ doc.addPage(); frame('RESUMEN'); y=26; }
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.text('Resumen',12,y); doc.setFont('helvetica','normal'); doc.setFontSize(9); y+=6;
+  doc.text(pdfTxt(`Longitud total: ${s.tot.toFixed(2)} m · Cambios de dirección: ${s.codos}`),12,y); y+=5.5;
+  for(const [d,l] of Object.entries(s.byDia)){ doc.text(pdfTxt(`Ø ${d}: ${l.toFixed(2)} m`),12,y); y+=5; }
+  for(const [t,n] of Object.entries(s.cnt)){ doc.text(pdfTxt(`${ACC[t].n}: ${n}`),12,y); y+=5; }
+  y+=2; doc.setTextColor(90); doc.text(pdfTxt(videoBlob?`Video del recorrido: ${slug()}_recorrido.${videoExt} (archivo entregado junto a este PDF). La columna "Video" indica el minuto de cada nodo.`:'Este levantamiento no tiene video asociado.'),12,Math.min(y,198)); doc.setTextColor(0);
+  // Fotos de nodos
+  const ph=Object.entries(snaps).filter(([id])=>getNode(+id));
+  if(ph.length){
+    const perPage=5, w=52; let i=0;
+    for(const [id,src] of ph){
+      if(i%perPage===0){ doc.addPage(); frame('REGISTRO FOTOGRÁFICO DE NODOS'); }
+      const col=i%perPage, x=12+col*(w+3.5), h=Math.min(160, w*(camH&&camW?camH/camW:2));
+      try{ doc.addImage(src,'JPEG',x,24,w,h); }catch(e){}
+      const n=getNode(+id); const types=(accByNode(P.acc).get(+id)||[]).map(t=>ACC[t].n).join(', ');
+      doc.setFontSize(8.5); doc.text(pdfTxt(`N${id} · video ${fmtT(n.t)}`),x,24+h+5); if(types) doc.text(doc.splitTextToSize(pdfTxt(types),w),x,24+h+9.5);
+      i++;
+    }
+  }
+  doc.save(slug()+'_isometrico.pdf');
+}
+function printReport(){
+  const s=summary(), m=P.meta||{}, w=window.open('','_blank'); if(!w){ toast('Permite ventanas emergentes para imprimir'); return; }
+  const rows=s.seg.map(x=>`<tr><td>${x.i}</td><td>${x.from}</td><td>${x.to}</td><td>${x.dir}</td><td>${x.L.toFixed(2)}</td><td>${esc(x.dia)}</td><td>${x.red}</td><td>${esc(x.acc)}</td><td>${fmtT(x.t)}</td></tr>`).join('');
+  const ph=Object.entries(snaps).filter(([id])=>getNode(+id)).map(([id,src])=>`<figure><img src="${src}"><figcaption>N${id} · ${fmtT(getNode(+id).t)}</figcaption></figure>`).join('');
+  w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(slug())}_isometrico</title><style>@page{size:A4 landscape;margin:10mm}body{font:12px system-ui,sans-serif;color:#111}h1{font-size:16px;margin:0 0 4px}img.iso{width:100%;border:1px solid #333}table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border:1px solid #999;padding:3px 5px;text-align:left}.pb{page-break-before:always}.ph{display:flex;flex-wrap:wrap;gap:8px}.ph figure{width:150px;margin:0}.ph img{width:100%}</style></head><body>
+  <h1>Isométrico de tubería · ${esc(m.proyecto)}</h1><div>${esc([m.ubicacion,m.cliente,m.responsable,m.fecha].filter(Boolean).join(' · '))} · Longitud total ${s.tot.toFixed(2)} m · Sin escala</div>
+  <img class="iso" src="${isoImage(2600,1300)}"><div style="font-size:10px;color:#555">Isoflux AR · ENTALPIA LABS · Un desarrollo de Industrias I.A. Col · Hub de Ingeniería Pioneer's</div>
+  <div class="pb"><h1>Tabla de tramos</h1><table><tr><th>#</th><th>Desde</th><th>Hasta</th><th>Dirección</th><th>Long. (m)</th><th>Ø</th><th>Red</th><th>Accesorio</th><th>Video</th></tr>${rows}</table></div>
+  ${ph?`<div class="pb"><h1>Registro fotográfico</h1><div class="ph">${ph}</div></div>`:''}
+  <script>setTimeout(()=>print(),600)<\/script></body></html>`);
+  w.document.close();
+}
+function exportJSON(){
+  const s=summary(); const Lo=isoLayout(P.nodes);
+  const data={...P, exported:new Date().toISOString(), units:'m',
+    nota:'Coordenadas p en metros (espacio AR local, Y vertical). iso = posición ajustada a ejes isométricos (X avance, Y vertical, Z derecha).',
+    iso:Object.fromEntries([...Lo.pos].map(([id,v])=>[id,v.map(x=>+x.toFixed(3))])),
+    tramos:s.seg.map(x=>({desde:x.from,hasta:x.to,direccion:x.dir,longitud_m:+x.L.toFixed(3),diametro:x.dia,red:x.red,accesorio:x.acc,video_s:x.t})),
+    resumen:{longitud_total_m:+s.tot.toFixed(3),por_diametro:s.byDia,accesorios:s.cnt},
+    video: videoBlob?`${slug()}_recorrido.${videoExt}`:null, fotos:snaps };
+  dl(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}), slug()+'_isoflux_ar.json');
+}
+function loadData(o){
+  if(!o||!Array.isArray(o.nodes)) throw new Error('El archivo no es un levantamiento de Isoflux AR');
+  P={app:APP,v:VER,meta:o.meta||{},nodes:o.nodes,acc:o.acc||[],created:o.created||new Date().toISOString()};
+  snaps=o.fotos||{}; nextId=Math.max(0,...P.nodes.map(n=>n.id))+1; active=null; videoBlob=null; recorder=null; undoStack=[];
+  showResults();
+}
+
+/* ---------- Demo (para ver el resultado sin AR) ---------- */
+function demo(){
+  readMeta(); if(!$('#mProj').value.trim()) P.meta.proyecto='Demo · Red interna de gas';
+  P=newProject(P.meta); snaps={}; videoBlob=null; recorder=null; undoStack=[]; nextId=1; active=null;
+  const th=0.35, c=Math.cos(th), s=Math.sin(th), j=()=> (Math.random()-0.5)*0.06;
+  const W=(x,y,z)=>[x*c-z*s+j(), y+j()*0.5, x*s+z*c+j()];
+  const add=(p,par,dia,red,t)=>{ const n={id:nextId++,p:W(...p),parent:par,dia,red,t}; P.nodes.push(n); return n.id; };
+  const a=add([0,0.3,0],null,'1"','existente',0); P.acc.push({nodeId:a,type:'inicio'});
+  const b=add([0.6,0.3,0],a,'1"','existente',6); P.acc.push({nodeId:b,type:'valvula'});
+  const r=add([0.9,0.3,0],b,'1"','existente',9); P.acc.push({nodeId:r,type:'regulador'});
+  const t1=add([3.2,0.3,0],r,'3/4"','existente',21); P.acc.push({nodeId:t1,type:'tee'});
+  const e1=add([3.2,2.4,0],t1,'3/4"','existente',30);
+  const e2=add([3.2,2.4,4.5],e1,'3/4"','existente',44);
+  const e3=add([6.0,2.4,4.5],e2,'3/4"','existente',58);
+  const v2=add([6.0,1.1,4.5],e3,'1/2"','existente',66); P.acc.push({nodeId:v2,type:'valvula'});
+  const m1=add([6.0,0.9,4.5],v2,'1/2"','existente',70); P.acc.push({nodeId:m1,type:'medidor'});
+  const f1=add([5.0,0.3,0],t1,'1/2"','proyectada',85);
+  const f2=add([5.0,0.3,-2.2],f1,'1/2"','proyectada',95); P.acc.push({nodeId:f2,type:'valvula'});
+  const f3=add([5.0,0.9,-2.2],f2,'1/2"','proyectada',101); P.acc.push({nodeId:f3,type:'tapon'});
+  P.meta.fecha=new Date().toLocaleString('es-CO');
+  showResults();
+}
+
+/* ---------- Interfaz ---------- */
+function fillDias(sel,def){ sel.innerHTML=DIAS.map(d=>`<option${d===def?' selected':''}>${d}</option>`).join(''); }
+fillDias($('#mDia'),'3/4"'); fillDias($('#sDia'),'3/4"');
+$('#bStart').onclick=startAR;
+$('#bDemo').onclick=demo;
+$('#bOpen').onclick=()=>$('#fOpen').click();
+$('#fOpen').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ loadData(JSON.parse(t)); }catch(err){ toast('No se pudo abrir: '+err.message); } }); e.target.value=''; };
+$('#bRecover').onclick=()=>{ try{ loadData(JSON.parse(localStorage.getItem('isofluxAR_last'))); }catch(e){ toast('No hay levantamiento guardado'); } };
+$('#bPoint').onclick=actPoint;
+$('#bAuto').onclick=()=>setAuto(!auto);
+$('#bBranch').onclick=actBranch;
+$('#bUndo').onclick=undo;
+$('#bFinish').onclick=finish;
+document.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>actAcc(b.dataset.acc));
+$('#sDia').onchange=e=>{ curDia=e.target.value; if(raw.length){ mark(); commitRaw(); } toast('Tramos siguientes: Ø'+curDia); };
+$('#sRed').onchange=e=>{ curRed=e.target.value; if(raw.length){ mark(); commitRaw(); } toast('Tramos siguientes: red '+curRed); };
+$('#sLaser').onchange=e=>{ laserMode=e.target.value; laserHits=0; toast(laserMode==='off'?'Se usa la mira':'Buscando punto de láser '+laserMode+' en la mitad superior'); };
+$('#ar-ui').addEventListener('beforexrselect',e=>e.preventDefault());
+// tocar 3 veces el estado alterna el volteo de la imagen de cámara (por si un equipo la entrega invertida)
+let stTaps=0,stTm=null; $('#st').style.pointerEvents='auto'; $('#st').onclick=()=>{ stTaps++; clearTimeout(stTm); stTm=setTimeout(()=>stTaps=0,800); if(stTaps>=3){ flipCam=!flipCam; try{localStorage.setItem('isofluxAR_flip',flipCam?'1':'0');}catch(e){} toast('Imagen de cámara '+(flipCam?'volteada':'normal')); stTaps=0; } };
+$('#bPdf').onclick=makePDF;
+$('#bPrint').onclick=printReport;
+$('#bJson').onclick=exportJSON;
+$('#bVid').onclick=()=>{ if(videoBlob) dl(videoBlob,`${slug()}_recorrido.${videoExt}`); };
+$('#bNew').onclick=()=>{ $('#results').hidden=true; $('#home').hidden=false; window.scrollTo(0,0); };
+try{ if(localStorage.getItem('isofluxAR_last')) $('#bRecover').hidden=false; }catch(e){}
+checkCompat();
+</script>
+</body>
+</html>
