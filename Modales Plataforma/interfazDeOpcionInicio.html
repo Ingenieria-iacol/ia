@@ -8,37 +8,6 @@
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        netflix: { dark: '#141414', card: 'rgba(0, 0, 0, 0.75)', input: '#333333' },
-                        metal: { light: '#60a5fa', DEFAULT: '#2563eb', dark: '#1e3a8a' }
-                    },
-                    boxShadow: {
-                        'neon-blue': '0 0 20px rgba(37, 99, 235, 0.5)',
-                    },
-                    animation: {
-                        'logo-entry': 'logoFadeIn 1.5s ease-out forwards',
-                        'card-entry': 'cardFadeIn 1.2s ease-out 0.8s forwards',
-                    },
-                    keyframes: {
-                        logoFadeIn: {
-                            '0%': { opacity: '0', transform: 'scale(0.8)' },
-                            '100%': { opacity: '0.4', transform: 'scale(1)' },
-                        },
-                        cardFadeIn: {
-                            '0%': { opacity: '0', transform: 'translateY(20px)' },
-                            '100%': { opacity: '1', transform: 'translateY(0)' },
-                        }
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         body {
@@ -125,6 +94,9 @@
             *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
     </style>
+
+    <!-- Tailwind compilado y alojado en el repo (antes venía de cdn.tailwindcss.com y, si ese CDN fallaba, el modal quedaba sin estilos) -->
+    <link rel="stylesheet" href="vendor/tailwind-interfazDeOpcionInicio.css">
 </head>
 <body>
     <div id="root" class="w-full min-h-screen flex items-center justify-center p-4"></div>
